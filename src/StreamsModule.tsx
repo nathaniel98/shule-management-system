@@ -58,6 +58,31 @@ export default function StreamsModule() {
 
   async function loadSchools() {
     setMessage('');
+    const { data: roleRows, error: roleError } = await supabase.rpc('get_my_staff_role');
+    if (roleError) {
+      setMessage('Imeshindikana kutambua ruhusa za akaunti: ' + roleError.message);
+      return;
+    }
+    const staff = Array.isArray(roleRows) ? roleRows[0] : roleRows;
+
+    if (staff?.is_active && staff.role === 'academic') {
+      const { data: assignedData, error: assignedError } = await supabase.rpc('get_my_school_for_staff');
+      if (assignedError) {
+        setMessage('Imeshindikana kupata shule ya Academic: ' + assignedError.message);
+        return;
+      }
+      const assigned = Array.isArray(assignedData) ? assignedData[0] : assignedData;
+      if (!assigned?.id) {
+        setMessage('Akaunti hii ya Academic haijaunganishwa na shule.');
+        return;
+      }
+      const assignedSchool = [{ id: assigned.id, school_name: assigned.school_name || 'Shule yangu' }];
+      setSchools(assignedSchool);
+      setIsPlatformAdmin(false);
+      setSchoolId(assigned.id);
+      return;
+    }
+
     const [{ data: schoolData, error: schoolsError }, { data: userData }] = await Promise.all([
       supabase.from('schools').select('id, school_name').order('school_name'),
       supabase.auth.getUser(),
