@@ -905,9 +905,9 @@ autoComplete="username"
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
             <AccountantStaffDirectory isSuperAdmin={isSuperAdmin} />
           ) : section === 'staff-payments' && (isAccountant || isSuperAdmin) ? (
-            <AccountantPayrollModule />
+            <AccountantPayrollModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'salary-setup' && !isAccountant ? (
-            <StaffSalarySetupModule />
+            <StaffSalarySetupModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'settings' ? (
             <SchoolSettingsModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'users' && isSuperAdmin ? (
