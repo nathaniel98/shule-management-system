@@ -171,14 +171,32 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
     setError('');
 
     try {
-      const { data, error } = await supabase
-        .from('schools')
-        .select('id,school_name,email,phone,address')
-        .order('school_name');
+      const { data: roleRows, error: roleError } = await supabase.rpc('get_my_staff_role');
+      if (roleError) throw roleError;
+      const staff = Array.isArray(roleRows) ? roleRows[0] : roleRows;
+      let list: School[] = [];
 
-      if (error) throw error;
-
-      const list = (data || []) as School[];
+      if (staff?.is_active && staff.role === 'academic') {
+        const { data, error } = await supabase.rpc('get_my_school_for_staff');
+        if (error) throw error;
+        const assigned = Array.isArray(data) ? data[0] : data;
+        if (assigned?.id) {
+          list = [{
+            id: assigned.id,
+            school_name: assigned.school_name || 'Shule yangu',
+            email: assigned.email || '',
+            phone: assigned.phone || '',
+            address: assigned.address || ''
+          }];
+        }
+      } else {
+        const { data, error } = await supabase
+          .from('schools')
+          .select('id,school_name,email,phone,address')
+          .order('school_name');
+        if (error) throw error;
+        list = (data || []) as School[];
+      }
       setSchools(list);
 
       if (list.length) {

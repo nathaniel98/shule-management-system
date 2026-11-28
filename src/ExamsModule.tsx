@@ -449,8 +449,9 @@ export default function ExamsModule() {
       if (roleError) throw roleError;
       const staff = Array.isArray(roleData) ? roleData[0] : roleData;
       const teacher = !!(staff?.is_active && staff.role === 'teacher');
+      const academicStaff = !!(staff?.is_active && staff.role === 'academic');
       let schoolRows: School[] = [];
-      if (teacher) {
+      if (teacher || academicStaff) {
         const { data: assignedSchool, error: schoolError } = await supabase.rpc('get_my_school_for_staff');
         if (schoolError) throw schoolError;
         schoolRows = (Array.isArray(assignedSchool) ? assignedSchool : assignedSchool ? [assignedSchool] : [])
@@ -672,10 +673,15 @@ export default function ExamsModule() {
       const [
         { data: isSuperAdmin, error: adminCheckError },
         { data: canManageSchool, error: schoolAccessError },
+        { data: canAcademicManage, error: academicAccessError },
       ] = await Promise.all([
         supabase.rpc('is_super_admin'),
         supabase.rpc('is_active_school_admin_for_school', {
           p_school_id: form.school_id,
+        }),
+        supabase.rpc('is_active_school_staff_for_school', {
+          p_school_id: form.school_id,
+          p_roles: ['academic'],
         }),
       ]);
 
@@ -690,10 +696,15 @@ export default function ExamsModule() {
           `Imeshindikana kuthibitisha ruhusa za shule hii: ${schoolAccessError.message}`
         );
       }
-
-      if (isSuperAdmin !== true && canManageSchool !== true) {
+      if (academicAccessError) {
         throw new Error(
-          'Akaunti hii haina ruhusa ya kusajili mtihani katika shule uliyochagua. Hakikisha umeunganishwa na shule hiyo kama School Admin.'
+          `Imeshindikana kuthibitisha ruhusa za Academic: ${academicAccessError.message}`
+        );
+      }
+
+      if (isSuperAdmin !== true && canManageSchool !== true && canAcademicManage !== true) {
+        throw new Error(
+          'Akaunti hii haina ruhusa ya kusajili mtihani katika shule uliyochagua.'
         );
       }
 
