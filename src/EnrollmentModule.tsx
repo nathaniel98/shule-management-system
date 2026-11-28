@@ -806,12 +806,14 @@ export default function EnrollmentModule() {
                         padding: '10px 12px',
                       }}
                     >
-                      <strong style={{
+                      <span style={{
                         whiteSpace: 'nowrap',
                         flex: '0 0 auto',
+                        fontWeight: 400,
+                        textDecoration: 'none',
                       }}>
                         {studentName(student)}
-                      </strong>
+                      </span>
 
                       <span style={{
                         color: '#64748b',
