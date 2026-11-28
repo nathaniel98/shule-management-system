@@ -6,6 +6,7 @@ import {
   type FormEvent,
   type CSSProperties
 } from 'react';
+import { Printer, FileDown, FileSpreadsheet, ChevronDown } from 'lucide-react';
 import { supabase } from './supabase';
 import BulkImportPanel from './BulkImportPanel';
 
@@ -119,6 +120,7 @@ export default function TeachersModule() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   async function loadTeachers(id: string) {
     if (!id) {
@@ -404,6 +406,56 @@ export default function TeachersModule() {
       return matchesSearch && matchesStatus;
     });
   }, [teachers, search, statusFilter]);
+
+  function exportTeachersExcel() {
+    const headers = ['Namba ya ajira', 'Jina kamili', 'Simu', 'Barua pepe', 'Tarehe ya kuajiriwa', 'Hali'];
+    const rows = visibleTeachers.map(t => [
+      t.employee_no || '',
+      [t.first_name, t.middle_name, t.last_name].filter(Boolean).join(' '),
+      t.phone || '',
+      t.email || '',
+      t.employment_date || '',
+      t.status || ''
+    ]);
+    const escape = (value: unknown) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const table = `<table><thead><tr>${headers.map(h => `<th>${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const content = `<html><head><meta charset="UTF-8"></head><body><h2>Orodha ya Walimu</h2>${table}</body></html>`;
+    const blob = new Blob(['\\ufeff', content], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'orodha-ya-walimu.xls';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setShowExportMenu(false);
+  }
+
+  function downloadTeachersPdf() {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      setError('Ruhusu popup kwenye kivinjari ili kufungua ukurasa wa PDF.');
+      return;
+    }
+    const headers = ['Namba ya ajira', 'Jina kamili', 'Simu', 'Barua pepe', 'Tarehe ya kuajiriwa', 'Hali'];
+    const rows = visibleTeachers.map(t => [
+      t.employee_no || '—',
+      [t.first_name, t.middle_name, t.last_name].filter(Boolean).join(' '),
+      t.phone || '—',
+      t.email || '—',
+      t.employment_date || '—',
+      t.status || '—'
+    ]);
+    const escape = (value: unknown) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    printWindow.document.write(`<!doctype html><html><head><meta charset="UTF-8"><title>Orodha ya Walimu</title><style>
+      body{font-family:Arial,sans-serif;padding:24px;color:#1e293b}h2{margin:0 0 6px}p{color:#64748b;margin:0 0 18px}
+      table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#eef3f8}
+      @media print{body{padding:0}thead{display:table-header-group}tr{break-inside:avoid}}
+    </style></head><body><h2>Orodha ya Walimu</h2><p>Jumla: ${rows.length}</p><table><thead><tr>${headers.map(h => `<th>${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>{window.print()}</script></body></html>`);
+    printWindow.document.close();
+    setShowExportMenu(false);
+  }
 
   async function refresh() {
     try {
@@ -752,7 +804,30 @@ export default function TeachersModule() {
           alignItems: 'center',
           flexWrap: 'wrap'
         }}>
-          <h2>Walimu ({visibleTeachers.length})</h2>
+          <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}>
+            <h2 style={{margin:0}}>Walimu ({visibleTeachers.length})</h2>
+            <div style={{position:'relative'}}>
+              <button
+                type="button"
+                aria-label="Chapisha au pakua orodha ya walimu"
+                title="Chapisha au pakua"
+                onClick={() => setShowExportMenu(value => !value)}
+                style={{...buttonStyle,display:'inline-flex',alignItems:'center',gap:8,background:'#eaf1f7',color:'#173b5e'}}
+              >
+                <Printer size={19}/> <ChevronDown size={16}/>
+              </button>
+              {showExportMenu && (
+                <div style={{position:'absolute',top:'calc(100% + 8px)',left:0,zIndex:20,minWidth:210,background:'#fff',border:'1px solid #dbe3ec',borderRadius:12,boxShadow:'0 12px 28px rgba(15,23,42,.16)',padding:7}}>
+                  <button type="button" onClick={downloadTeachersPdf} style={{width:'100%',border:0,background:'transparent',padding:'12px 10px',display:'flex',alignItems:'center',gap:10,textAlign:'left',color:'#173b5e',cursor:'pointer',borderRadius:8}}>
+                    <FileDown size={18}/> Pakua PDF / Chapisha
+                  </button>
+                  <button type="button" onClick={exportTeachersExcel} style={{width:'100%',border:0,background:'transparent',padding:'12px 10px',display:'flex',alignItems:'center',gap:10,textAlign:'left',color:'#173b5e',cursor:'pointer',borderRadius:8}}>
+                    <FileSpreadsheet size={18}/> Export to Excel
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
 
           <button
             type="button"
