@@ -126,3 +126,10 @@ WITH CHECK (
       AND public.is_active_school_staff_for_school(e.school_id, ARRAY['academic']::text[])
   )
 );
+
+-- Academic can use school identity assets when generating academic reports.
+DROP POLICY IF EXISTS academic_read_school_branding ON public.school_branding;
+CREATE POLICY academic_read_school_branding
+ON public.school_branding
+FOR SELECT TO authenticated
+USING (public.is_active_school_staff_for_school(school_id, ARRAY['academic']::text[]));
