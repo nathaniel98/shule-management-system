@@ -156,31 +156,49 @@ export default function EnrollmentModule() {
     setError('');
 
     try {
-      const [schoolResult, classResult, streamResult, yearResult] =
-        await Promise.all([
-          supabase.from('schools')
-            .select('id,school_name')
-            .order('school_name'),
+      // School staff (including Academic) must use their assigned school.
+      // Only the platform owner may browse the full schools list.
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error('Tafadhali ingia tena kwenye mfumo.');
 
-          supabase.from('classes')
-            .select('id,school_id,class_name,education_level')
-            .order('sort_order'),
+      let schoolRows: School[] = [];
+      if ((user.email || '').toLowerCase() === 'goodlucknoel19@gmail.com') {
+        const { data, error } = await supabase
+          .from('schools')
+          .select('id,school_name')
+          .order('school_name');
+        if (error) throw error;
+        schoolRows = (data || []) as School[];
+      } else {
+        const { data, error } = await supabase.rpc('get_my_school_for_staff');
+        if (error) throw error;
+        const assigned = Array.isArray(data) ? data[0] : data;
+        if (assigned?.id) {
+          schoolRows = [{
+            id: assigned.id,
+            school_name: assigned.school_name,
+          }];
+        }
+      }
 
-          supabase.from('streams')
-            .select('id,class_id,stream_name')
-            .order('stream_name'),
+      const [classResult, streamResult, yearResult] = await Promise.all([
+        supabase.from('classes')
+          .select('id,school_id,class_name,education_level')
+          .order('sort_order'),
 
-          supabase.from('academic_years')
-            .select('id,school_id,year_name,is_current')
-            .order('year_name', { ascending: false }),
-        ]);
+        supabase.from('streams')
+          .select('id,class_id,stream_name')
+          .order('stream_name'),
 
-      if (schoolResult.error) throw schoolResult.error;
+        supabase.from('academic_years')
+          .select('id,school_id,year_name,is_current')
+          .order('year_name', { ascending: false }),
+      ]);
+
       if (classResult.error) throw classResult.error;
       if (streamResult.error) throw streamResult.error;
       if (yearResult.error) throw yearResult.error;
-
-      const schoolRows = (schoolResult.data || []) as School[];
 
       setSchools(schoolRows);
       setClasses((classResult.data || []) as SchoolClass[]);
