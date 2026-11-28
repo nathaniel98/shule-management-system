@@ -90,35 +90,42 @@ export default function ClassesModule() {
 
     async function initialise() {
       try {
-        const { data, error } = await supabase
-          .from('schools')
-          .select('id,school_name,school_code')
-          .order('school_name');
+        // School staff (including Academic) must use their assigned school.
+        // Only the platform owner may browse the full schools list.
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) throw new Error('Tafadhali ingia tena kwenye mfumo.');
 
-        if (error) throw error;
+        let rows: School[] = [];
+        if ((user.email || '').toLowerCase() === 'goodlucknoel19@gmail.com') {
+          const { data, error } = await supabase
+            .from('schools')
+            .select('id,school_name,school_code')
+            .order('school_name');
+          if (error) throw error;
+          rows = (data || []) as School[];
+        } else {
+          const { data, error } = await supabase.rpc('get_my_school_for_staff');
+          if (error) throw error;
+          const assigned = Array.isArray(data) ? data[0] : data;
+          if (assigned?.id) {
+            rows = [{
+              id: assigned.id,
+              school_name: assigned.school_name,
+              school_code: assigned.school_code || null
+            }];
+          }
+          if (!rows.length) {
+            throw new Error('Akaunti hii haijaunganishwa na shule. Wasiliana na msimamizi wa shule.');
+          }
+        }
+
         if (!active) return;
-
-        const rows = (data || []) as School[];
-
         setSchools(rows);
 
         if (rows.length > 0) {
           setSchoolId(rows[0].id);
-
-          const result = await supabase
-            .from('classes')
-            .select('id,school_id,class_name,education_level,sort_order')
-            .eq('school_id', rows[0].id)
-            .order('sort_order', {
-              ascending: true,
-              nullsFirst: false
-            });
-
-          if (result.error) throw result.error;
-
-          if (active) {
-            setClasses((result.data || []) as SchoolClass[]);
-          }
+          await loadClasses(rows[0].id);
         }
       } catch (e) {
         if (active) {
