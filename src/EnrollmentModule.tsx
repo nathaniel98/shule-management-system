@@ -372,7 +372,8 @@ export default function EnrollmentModule() {
       }
 
       const selectedStudents: { id: string; school_id: string }[] = [];
-      const existingIds = new Set<string>();
+      const existingEnrollmentIds: string[] = [];
+      const studentsWithEnrollment = new Set<string>();
 
       for (const chunk of chunks) {
         const { data: studentRows, error: studentError } =
@@ -382,14 +383,18 @@ export default function EnrollmentModule() {
         if (studentError) throw studentError;
         selectedStudents.push(...(studentRows || []));
 
+        // Unique constraint is one enrollment per student per academic year.
+        // Find any existing year record, not just records in the destination class.
         const { data: existingRows, error: checkError } =
           await supabase.from('student_enrollments')
-            .select('student_id')
-            .eq('class_id', classId)
+            .select('id,student_id')
             .eq('academic_year_id', currentYear.id)
             .in('student_id', chunk);
         if (checkError) throw checkError;
-        (existingRows || []).forEach(row => existingIds.add(row.student_id));
+        (existingRows || []).forEach(row => {
+          existingEnrollmentIds.push(row.id);
+          studentsWithEnrollment.add(row.student_id);
+        });
       }
 
       if (
@@ -401,13 +406,22 @@ export default function EnrollmentModule() {
         );
       }
 
-      const newIds = selectedIds.filter(id => !existingIds.has(id));
+      const newIds = selectedIds.filter(id => !studentsWithEnrollment.has(id));
+      const existingPayload = {
+        class_id: classId,
+        stream_id: streamId || null,
+        accommodation_type: accommodationType,
+        status: 'Active',
+      };
 
-      if (!newIds.length) {
-        setMessage('Wanafunzi wote tayari wamesajiliwa kwenye darasa hili.');
-        setSelectedIds([]);
-        await loadClassData();
-        return;
+      // Update existing year records (move student to the chosen class/stream)
+      // rather than inserting a second row that violates the unique constraint.
+      for (let index = 0; index < existingEnrollmentIds.length; index += 40) {
+        const { error: updateError } = await supabase
+          .from('student_enrollments')
+          .update(existingPayload)
+          .in('id', existingEnrollmentIds.slice(index, index + 40));
+        if (updateError) throw updateError;
       }
 
       const payload = newIds.map(studentId => ({
@@ -420,8 +434,7 @@ export default function EnrollmentModule() {
         status: 'Active',
       }));
 
-      // Ingiza kwa mafungu madogo pia ili usajili wa wanafunzi wengi
-      // usizidi ukubwa wa ombi moja la database.
+      // Insert only students with no enrollment in this academic year.
       for (let index = 0; index < payload.length; index += 40) {
         const { error: insertError } = await supabase
           .from('student_enrollments')
@@ -430,7 +443,7 @@ export default function EnrollmentModule() {
       }
 
       setMessage(
-        `${newIds.length} mwanafunzi wameunganishwa na darasa.`
+        `${selectedIds.length} mwanafunzi wamepangiwa darasa na mkondo.`
       );
       setSelectedIds([]);
       await loadClassData();
