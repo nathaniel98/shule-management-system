@@ -447,9 +447,28 @@ function App() {
         return;
       }
       const staff = Array.isArray(data) ? data[0] : data;
-      setStaffRole(staff?.is_active ? staff.role : null);
-      setStaffClassId(staff?.is_active ? staff.class_id || null : null);
-      setStaffDisplayName(staff?.is_active ? staff.display_name || '' : '');
+      if (staff?.is_active) {
+        setStaffRole(staff.role);
+        setStaffClassId(staff.class_id || null);
+        setStaffDisplayName(staff.display_name || '');
+      } else {
+        // School administrators are stored separately from staff accounts.
+        const { data: adminProfile, error: adminProfileError } = await supabase
+          .from('school_admin_profiles')
+          .select('username')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+        if (cancelled) return;
+        if (!adminProfileError && adminProfile) {
+          setStaffRole('school_admin');
+          setStaffClassId(null);
+          setStaffDisplayName(adminProfile.username || '');
+        } else {
+          setStaffRole(null);
+          setStaffClassId(null);
+          setStaffDisplayName('');
+        }
+      }
       setStaffRoleLoading(false);
     }
     void loadStaffRole();
