@@ -555,7 +555,7 @@ function App() {
   const academicSections = ['dashboard', 'students', 'enrollment', 'teachers', 'classes', 'streams', 'subjects', 'academic-years', 'exams', 'results', 'reports'];
   const accountantSections = ['dashboard', 'students', 'academic-years', 'fees', 'staff-directory', 'staff-payments'];
   const visibleNav = isSuperAdmin
-    ? nav.filter(item => !['users', 'staff-directory', 'staff-payments', 'salary-setup'].includes(item.id))
+    ? nav
     : isAccountant
       ? nav.filter(item => accountantSections.includes(item.id))
     : isAcademic
@@ -902,15 +902,15 @@ autoComplete="username"
             <ReportsModule onEditResults={() => setSection('results')} />
           ) : section === 'fees' ? (
             <FeesModule isAccountant={isAccountant} />
-          ) : section === 'staff-directory' && isAccountant ? (
+          ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
             <AccountantStaffDirectory />
-          ) : section === 'staff-payments' && isAccountant ? (
+          ) : section === 'staff-payments' && (isAccountant || isSuperAdmin) ? (
             <AccountantPayrollModule />
           ) : section === 'salary-setup' && !isAccountant ? (
             <StaffSalarySetupModule />
           ) : section === 'settings' ? (
             <SchoolSettingsModule isSuperAdmin={isSuperAdmin} />
-          ) : section === 'users' && !isSuperAdmin ? (
+          ) : section === 'users' && isSuperAdmin ? (
             <StaffUsersModule />
           ) : (
             <section className="panel module-panel">
