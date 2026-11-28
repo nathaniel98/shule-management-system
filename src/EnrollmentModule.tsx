@@ -795,11 +795,10 @@ export default function EnrollmentModule() {
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        flexWrap: 'nowrap',
-                        gap: 12,
+                        flexWrap: 'wrap',
+                        gap: 10,
                         width: '100%',
                         minWidth: 0,
-                        overflowX: 'auto',
                         boxSizing: 'border-box',
                         border: '1px solid #e2e8f0',
                         borderRadius: 9,
@@ -807,8 +806,10 @@ export default function EnrollmentModule() {
                       }}
                     >
                       <span style={{
-                        whiteSpace: 'nowrap',
-                        flex: '0 0 auto',
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere',
+                        minWidth: 0,
+                        flex: '1 1 180px',
                         fontWeight: 400,
                         textDecoration: 'none',
                       }}>
@@ -839,9 +840,10 @@ export default function EnrollmentModule() {
                         <div style={{
                           display: 'flex',
                           alignItems: 'center',
-                          flexWrap: 'nowrap',
+                          flexWrap: 'wrap',
                           gap: 8,
-                          flex: '0 0 auto',
+                          flex: '1 1 100%',
+                          minWidth: 0,
                         }}>
                           <select
                             aria-label="Darasa"
@@ -908,10 +910,10 @@ export default function EnrollmentModule() {
                         <div style={{
                           display: 'flex',
                           alignItems: 'center',
-                          flexWrap: 'nowrap',
+                          flexWrap: 'wrap',
                           gap: 7,
                           marginLeft: 'auto',
-                          flex: '0 0 auto',
+                          flex: '0 1 auto',
                         }}>
                           <button
                             type="button"
