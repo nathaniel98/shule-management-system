@@ -363,34 +363,43 @@ export default function EnrollmentModule() {
         throw new Error('Darasa ulilochagua si la shule hii.');
       }
 
-      const { data: selectedStudents, error: studentError } =
-        await supabase.from('students')
-          .select('id,school_id')
-          .in('id', selectedIds);
+      // Gawa IDs katika mafungu madogo. Orodha ndefu ya UUID 198+
+      // kwenye .in() inaweza kuzidi kikomo cha URL cha PostgREST na
+      // kurudisha Bad Request wakati wa usajili wa darasa zima.
+      const chunks: string[][] = [];
+      for (let index = 0; index < selectedIds.length; index += 40) {
+        chunks.push(selectedIds.slice(index, index + 40));
+      }
 
-      if (studentError) throw studentError;
+      const selectedStudents: { id: string; school_id: string }[] = [];
+      const existingIds = new Set<string>();
+
+      for (const chunk of chunks) {
+        const { data: studentRows, error: studentError } =
+          await supabase.from('students')
+            .select('id,school_id')
+            .in('id', chunk);
+        if (studentError) throw studentError;
+        selectedStudents.push(...(studentRows || []));
+
+        const { data: existingRows, error: checkError } =
+          await supabase.from('student_enrollments')
+            .select('student_id')
+            .eq('class_id', classId)
+            .eq('academic_year_id', currentYear.id)
+            .in('student_id', chunk);
+        if (checkError) throw checkError;
+        (existingRows || []).forEach(row => existingIds.add(row.student_id));
+      }
 
       if (
-        (selectedStudents || []).length !== selectedIds.length ||
-        (selectedStudents || []).some(s => s.school_id !== schoolId)
+        selectedStudents.length !== selectedIds.length ||
+        selectedStudents.some(s => s.school_id !== schoolId)
       ) {
         throw new Error(
           'Mwanafunzi na darasa lazima viwe vya shule moja.'
         );
       }
-
-      const { data: existing, error: checkError } =
-        await supabase.from('student_enrollments')
-          .select('student_id')
-          .eq('class_id', classId)
-          .eq('academic_year_id', currentYear.id)
-          .in('student_id', selectedIds);
-
-      if (checkError) throw checkError;
-
-      const existingIds = new Set(
-        (existing || []).map(row => row.student_id)
-      );
 
       const newIds = selectedIds.filter(id => !existingIds.has(id));
 
@@ -411,11 +420,14 @@ export default function EnrollmentModule() {
         status: 'Active',
       }));
 
-      const { error: insertError } = await supabase
-        .from('student_enrollments')
-        .insert(payload);
-
-      if (insertError) throw insertError;
+      // Ingiza kwa mafungu madogo pia ili usajili wa wanafunzi wengi
+      // usizidi ukubwa wa ombi moja la database.
+      for (let index = 0; index < payload.length; index += 40) {
+        const { error: insertError } = await supabase
+          .from('student_enrollments')
+          .insert(payload.slice(index, index + 40));
+        if (insertError) throw insertError;
+      }
 
       setMessage(
         `${newIds.length} mwanafunzi wameunganishwa na darasa.`
