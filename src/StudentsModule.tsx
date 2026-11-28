@@ -69,6 +69,18 @@ const buttonStyle: React.CSSProperties = {
   cursor: 'pointer'
 };
 
+function normalizeStudentName(first?: string | null, middle?: string | null, last?: string | null) {
+  return [first, middle, last]
+    .filter(Boolean)
+    .join(' ')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[‐‑‒–—-]/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
 export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeacher?: boolean }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
@@ -368,6 +380,27 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
     let uploadedPath: string | null = null;
 
     try {
+      if (!editingId) {
+        const targetName = normalizeStudentName(form.first_name, form.middle_name, form.last_name);
+        const pageSize = 500;
+        for (let from = 0; ; from += pageSize) {
+          const { data: existingRows, error: duplicateCheckError } = await supabase
+            .from('students')
+            .select('id,admission_no,first_name,middle_name,last_name')
+            .eq('school_id', schoolId)
+            .order('id')
+            .range(from, from + pageSize - 1);
+          if (duplicateCheckError) throw duplicateCheckError;
+          const duplicate = (existingRows || []).find(student =>
+            normalizeStudentName(student.first_name, student.middle_name, student.last_name) === targetName
+          );
+          if (duplicate) {
+            throw new Error(`Mwanafunzi mwenye majina haya tayari yupo (Namba: ${duplicate.admission_no}). Hakiki kabla ya kusajili tena.`);
+          }
+          if ((existingRows || []).length < pageSize) break;
+        }
+      }
+
       if (photoFile) uploadedPath = await uploadPhoto();
 
       const payload: Record<string, unknown> = {
