@@ -792,13 +792,19 @@ export default function EnrollmentModule() {
                   return (
                     <div
                       key={enrollment.id}
+                      className="class-roster-student-row"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: 10,
+                        flexWrap: 'nowrap',
+                        gap: 12,
                         width: '100%',
+                        maxWidth: '100%',
                         minWidth: 0,
+                        overflowX: 'auto',
+                        overflowY: 'hidden',
+                        WebkitOverflowScrolling: 'touch',
+                        scrollbarWidth: 'none',
                         boxSizing: 'border-box',
                         border: '1px solid #e2e8f0',
                         borderRadius: 9,
@@ -806,10 +812,9 @@ export default function EnrollmentModule() {
                       }}
                     >
                       <span style={{
-                        whiteSpace: 'normal',
-                        overflowWrap: 'anywhere',
-                        minWidth: 0,
-                        flex: '1 1 180px',
+                        whiteSpace: 'nowrap',
+                        minWidth: 'max-content',
+                        flex: '0 0 auto',
                         fontWeight: 400,
                         textDecoration: 'none',
                       }}>
@@ -840,10 +845,10 @@ export default function EnrollmentModule() {
                         <div style={{
                           display: 'flex',
                           alignItems: 'center',
-                          flexWrap: 'wrap',
+                          flexWrap: 'nowrap',
                           gap: 8,
-                          flex: '1 1 100%',
-                          minWidth: 0,
+                          flex: '0 0 auto',
+                          minWidth: 'max-content',
                         }}>
                           <select
                             aria-label="Darasa"
@@ -910,10 +915,10 @@ export default function EnrollmentModule() {
                         <div style={{
                           display: 'flex',
                           alignItems: 'center',
-                          flexWrap: 'wrap',
+                          flexWrap: 'nowrap',
                           gap: 7,
                           marginLeft: 'auto',
-                          flex: '0 1 auto',
+                          flex: '0 0 auto',
                         }}>
                           <button
                             type="button"
