@@ -22,8 +22,9 @@ const roleLabels: Record<StaffRole, string> = {
   academic: 'Academic',
 };
 
-export default function StaffUsersModule() {
+export default function StaffUsersModule({ isSuperAdmin = false }: { isSuperAdmin?: boolean }) {
   const [schoolId, setSchoolId] = useState('');
+  const [schools, setSchools] = useState<{ id: string; school_name: string; school_code: string }[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [accounts, setAccounts] = useState<StaffAccount[]>([]);
   const [registeredTeachers, setRegisteredTeachers] = useState<RegisteredTeacher[]>([]);
@@ -82,69 +83,88 @@ export default function StaffUsersModule() {
     setAccounts((data || []) as StaffAccount[]);
   }
 
+  async function loadSchoolData(id: string, activeCheck: () => boolean = () => true) {
+    setLoading(true);
+    setError('');
+    try {
+      const [classResult, staffResult, subjectResult, assignmentResult, directoryResult] = await Promise.all([
+        supabase!.from('classes').select('id, class_name').eq('school_id', id).order('class_name'),
+        supabase!.from('school_staff_accounts').select('id, display_name, email, phone, role, class_id, teacher_id, staff_member_id, is_active, created_at').eq('school_id', id).eq('is_active', true).order('created_at', { ascending: false }),
+        supabase!.from('subjects').select('id, subject_name').eq('school_id', id).order('subject_name'),
+        supabase!.from('school_staff_teaching_assignments').select('id, staff_account_id, class_id, subject_id').eq('school_id', id),
+        supabase!.from('school_staff_directory').select('id, full_name, employee_no, staff_category, job_title, phone, email, status, teacher_id').eq('school_id', id).order('full_name'),
+      ]);
+      if (classResult.error) throw classResult.error;
+      if (staffResult.error) throw staffResult.error;
+      if (subjectResult.error) throw subjectResult.error;
+      if (assignmentResult.error) throw assignmentResult.error;
+      if (directoryResult.error) throw directoryResult.error;
+      let teachers: RegisteredTeacher[] = [];
+      if (!isSuperAdmin) {
+        const teacherResponse = await supabase!.functions.invoke('list-school-teachers', { body: { school_id: id } });
+        if (teacherResponse.error) throw new Error(await getFunctionErrorMessage(teacherResponse.error));
+        if (teacherResponse.data?.error) throw new Error(String(teacherResponse.data.error));
+        teachers = (teacherResponse.data?.teachers || []) as RegisteredTeacher[];
+      }
+      if (!activeCheck()) return;
+      setClasses((classResult.data || []) as SchoolClass[]);
+      setAccounts((staffResult.data || []) as StaffAccount[]);
+      setRegisteredTeachers(teachers);
+      setStaffDirectory((directoryResult.data || []) as StaffDirectoryMember[]);
+      setSubjects((subjectResult.data || []) as Subject[]);
+      setAssignments((assignmentResult.data || []) as TeachingAssignment[]);
+    } catch (e) {
+      if (activeCheck()) setError(e instanceof Error ? e.message : 'Imeshindikana kupakia watumiaji.');
+    } finally {
+      if (activeCheck()) setLoading(false);
+    }
+  }
+
   useEffect(() => {
     let active = true;
-    async function load() {
+    async function init() {
       try {
-        // School Admin accounts are stored in school_members, while staff
-        // accounts are stored in school_staff_accounts. Support both identities.
-        const { data: staffSchoolData, error: staffSchoolError } =
-          await supabase!.rpc('get_my_school_for_staff');
+        if (isSuperAdmin) {
+          const q = await supabase!.from('schools').select('id, school_name, school_code').order('school_name');
+          if (q.error) throw q.error;
+          const rows = (q.data || []) as { id: string; school_name: string; school_code: string }[];
+          if (active) {
+            setSchools(rows);
+            if (rows[0]) setSchoolId(rows[0].id);
+            else setLoading(false);
+          }
+          return;
+        }
+        const { data: staffSchoolData, error: staffSchoolError } = await supabase!.rpc('get_my_school_for_staff');
         if (staffSchoolError) throw staffSchoolError;
-        const staffSchool = Array.isArray(staffSchoolData)
-          ? staffSchoolData[0]
-          : staffSchoolData;
-
+        const staffSchool = Array.isArray(staffSchoolData) ? staffSchoolData[0] : staffSchoolData;
         let id = staffSchool?.id || staffSchool?.school_id || '';
-
         if (!id) {
           const { data: { user }, error: userError } = await supabase!.auth.getUser();
           if (userError) throw userError;
           if (!user) throw new Error('Tafadhali ingia tena kwenye mfumo.');
-
-          const { data: memberships, error: membershipError } = await supabase!
-            .from('school_members')
-            .select('school_id')
-            .eq('user_id', user.id)
-            .eq('role', 'school_admin')
-            .eq('is_active', true)
-            .order('created_at', { ascending: true })
-            .limit(1);
+          const { data: memberships, error: membershipError } = await supabase!.from('school_members')
+            .select('school_id').eq('user_id', user.id).eq('role', 'school_admin').eq('is_active', true)
+            .order('created_at', { ascending: true }).limit(1);
           if (membershipError) throw membershipError;
           id = memberships?.[0]?.school_id || '';
         }
-
         if (!id) throw new Error('Akaunti hii haijaunganishwa na shule kama School Admin au mtumishi.');
-        const [classResult, staffResult, subjectResult, assignmentResult, teacherResponse, directoryResult] = await Promise.all([
-          supabase!.from('classes').select('id, class_name').eq('school_id', id).order('class_name'),
-          supabase!.from('school_staff_accounts').select('id, display_name, email, phone, role, class_id, teacher_id, staff_member_id, is_active, created_at').eq('school_id', id).eq('is_active', true).order('created_at', { ascending: false }),
-          supabase!.from('subjects').select('id, subject_name').eq('school_id', id).order('subject_name'),
-          supabase!.from('school_staff_teaching_assignments').select('id, staff_account_id, class_id, subject_id').eq('school_id', id),
-          supabase!.functions.invoke('list-school-teachers', { body: { school_id: id } }),
-          supabase!.from('school_staff_directory').select('id, full_name, employee_no, staff_category, job_title, phone, email, status, teacher_id').eq('school_id', id).order('full_name'),
-        ]);
-        if (classResult.error) throw classResult.error;
-        if (staffResult.error) throw staffResult.error;
-        if (subjectResult.error) throw subjectResult.error;
-        if (assignmentResult.error) throw assignmentResult.error;
-        if (directoryResult.error) throw directoryResult.error;
-        if (teacherResponse.error) throw new Error(await getFunctionErrorMessage(teacherResponse.error));
-        if (teacherResponse.data?.error) throw new Error(String(teacherResponse.data.error));
-        if (!active) return;
-        setSchoolId(id);
-        setClasses((classResult.data || []) as SchoolClass[]);
-        setAccounts((staffResult.data || []) as StaffAccount[]);
-        setRegisteredTeachers((teacherResponse.data?.teachers || []) as RegisteredTeacher[]);
-        setStaffDirectory((directoryResult.data || []) as StaffDirectoryMember[]);
-        setSubjects((subjectResult.data || []) as Subject[]);
-        setAssignments((assignmentResult.data || []) as TeachingAssignment[]);
+        if (active) setSchoolId(id);
       } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : 'Imeshindikana kupakia watumiaji.');
-      } finally { if (active) setLoading(false); }
+        if (active) { setError(e instanceof Error ? e.message : 'Imeshindikana kupakia watumiaji.'); setLoading(false); }
+      }
     }
-    void load();
+    void init();
     return () => { active = false; };
-  }, []);
+  }, [isSuperAdmin]);
+
+  useEffect(() => {
+    if (!schoolId) return;
+    let active = true;
+    void loadSchoolData(schoolId, () => active);
+    return () => { active = false; };
+  }, [schoolId, isSuperAdmin]);
 
   async function getFunctionErrorMessage(error: unknown): Promise<string> {
     const fallback = error instanceof Error ? error.message : 'Imeshindikana kutengeneza akaunti.';
@@ -539,10 +559,11 @@ export default function StaffUsersModule() {
   const label: CSSProperties = { display: 'grid', gap: 7, fontWeight: 600, color: '#334155', fontSize: 14 };
 
   return <div className="staff-users-module" style={{ display: 'grid', gap: 20, color: '#243447', width: '100%', minWidth: 0, maxWidth: '100%' }}>
+    {isSuperAdmin && <section className="staff-users-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 16, minWidth: 0 }}><label style={label}>Chagua shule<select value={schoolId} onChange={e => { setSchoolId(e.target.value); setAccounts([]); setStaffDirectory([]); setAssignments([]); setClasses([]); setSubjects([]); setEditingAccount(null); setEditingDirectoryMember(null); }} style={input}><option value="">Chagua shule</option>{schools.map(s => <option key={s.id} value={s.id}>{s.school_name} ({s.school_code})</option>)}</select></label>{schools.find(s => s.id === schoolId) && <p style={{ marginBottom: 0, color: '#64748b', fontSize: 12 }}>Taarifa za: <strong>{schools.find(s => s.id === schoolId)?.school_name}</strong></p>}</section>}
     <section className="staff-users-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
       <h3 style={{ marginTop: 0 }}>Usajili wa Watumishi</h3>
       <p style={{ color: '#64748b' }}>Sajili walimu na watumishi wengine hapa. Orodha hii ni ya ajira; jukumu la kuingia kwenye mfumo linachaguliwa tofauti wakati wa kutengeneza akaunti.</p>
-      <form onSubmit={createDirectoryMember} className="staff-users-form" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(210px,100%),1fr))', gap: 12 }}>
+      {!isSuperAdmin && <form onSubmit={createDirectoryMember} className="staff-users-form" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(210px,100%),1fr))', gap: 12 }}>
         <label style={label}>Aina ya mtumishi<select style={input} value={staffCategory} onChange={e => { const category = e.target.value as 'teaching' | 'support'; setStaffCategory(category); setError(''); setStaffJobTitle(category === 'teaching' ? 'Mwalimu' : 'Mhasibu'); }}>
           <option value="support">Mtumishi mwingine</option><option value="teaching">Mwalimu aliyesajiliwa</option>
         </select></label>
@@ -557,8 +578,8 @@ export default function StaffUsersModule() {
         </>}
         {staffCategory === 'teaching' && <label style={label}>Nafasi ya kazi<input style={input} value={staffJobTitle} onChange={e => setStaffJobTitle(e.target.value)} required /></label>}
         <div style={{ display: 'flex', alignItems: 'end' }}><button type="submit" disabled={directorySaving || (staffCategory === 'teaching' && !staffTeacherId)} style={{ width: '100%', padding: 13, border: 0, borderRadius: 9, background: '#173b5e', color: '#fff', fontWeight: 700 }}>{directorySaving ? 'Inasajili...' : '＋ Sajili Mtumishi'}</button></div>
-      </form>
-      {editingDirectoryMember && <form onSubmit={saveDirectoryMember} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, padding: 14, marginTop: 14, border: '1px solid #bfdbfe', borderRadius: 12, background: '#f8fbff' }}>
+      </form>}
+      {!isSuperAdmin && editingDirectoryMember && <form onSubmit={saveDirectoryMember} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, padding: 14, marginTop: 14, border: '1px solid #bfdbfe', borderRadius: 12, background: '#f8fbff' }}>
         <h4 style={{ gridColumn: '1 / -1', margin: 0 }}>Hariri mtumishi: {editingDirectoryMember.full_name}</h4>
         <label style={label}>Jina kamili<input style={input} value={editDirectoryName} onChange={e => setEditDirectoryName(e.target.value)} required /></label>
         <label style={label}>Namba ya utumishi<input style={input} value={editDirectoryEmployeeNo} onChange={e => setEditDirectoryEmployeeNo(e.target.value)} /></label>
@@ -579,9 +600,9 @@ export default function StaffUsersModule() {
       </form>}
       <div style={{ overflowX: 'auto', marginTop: 16 }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 650 }}>
-          <thead><tr><th style={{ textAlign: 'left', padding: 9 }}>Jina</th><th style={{ textAlign: 'left', padding: 9 }}>Namba ya utumishi</th><th style={{ textAlign: 'left', padding: 9 }}>Nafasi</th><th style={{ textAlign: 'left', padding: 9 }}>Aina</th><th style={{ textAlign: 'left', padding: 9 }}>Vitendo</th></tr></thead>
+          <thead><tr><th style={{ textAlign: 'left', padding: 9 }}>Jina</th><th style={{ textAlign: 'left', padding: 9 }}>Namba ya utumishi</th><th style={{ textAlign: 'left', padding: 9 }}>Nafasi</th><th style={{ textAlign: 'left', padding: 9 }}>Aina</th>{!isSuperAdmin && <th style={{ textAlign: 'left', padding: 9 }}>Vitendo</th>}</tr></thead>
           <tbody>{staffDirectory.map(member => <tr key={member.id} style={{ borderTop: '1px solid #e2e8f0' }}>
-            <td style={{ padding: 9 }}>{member.full_name}</td><td style={{ padding: 9 }}>{member.employee_no || '—'}</td><td style={{ padding: 9 }}>{member.job_title}</td><td style={{ padding: 9 }}>{member.staff_category === 'teaching' ? 'Mwalimu' : 'Mtumishi'}{member.status === 'Inactive' ? ' (Hafanyi kazi)' : ''}</td><td style={{ padding: 9, whiteSpace: 'nowrap' }}><button type="button" onClick={() => startEditDirectoryMember(member)} disabled={directorySaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button><button type="button" onClick={() => deleteDirectoryMember(member)} disabled={directorySaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Futa</button></td>
+            <td style={{ padding: 9 }}>{member.full_name}</td><td style={{ padding: 9 }}>{member.employee_no || '—'}</td><td style={{ padding: 9 }}>{member.job_title}</td><td style={{ padding: 9 }}>{member.staff_category === 'teaching' ? 'Mwalimu' : 'Mtumishi'}{member.status === 'Inactive' ? ' (Hafanyi kazi)' : ''}</td>{!isSuperAdmin && <td style={{ padding: 9, whiteSpace: 'nowrap' }}><button type="button" onClick={() => startEditDirectoryMember(member)} disabled={directorySaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button><button type="button" onClick={() => deleteDirectoryMember(member)} disabled={directorySaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Futa</button></td>}
           </tr>)}</tbody>
         </table>
         {staffDirectory.length === 0 && <p>Hakuna watumishi waliosajiliwa bado.</p>}
@@ -589,10 +610,10 @@ export default function StaffUsersModule() {
     </section>
     <section className="staff-users-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18, minWidth: 0, maxWidth: '100%' }}>
       <h2 style={{ marginTop: 0 }}>Usimamizi wa Watumiaji</h2>
-      <p style={{ color: '#64748b' }}>School Admin anaweza kutengeneza akaunti za wafanyakazi wa shule yake na kuwapa majukumu.</p>
+      <p style={{ color: '#64748b' }}>{isSuperAdmin ? 'Unaangalia akaunti na majukumu ya watumiaji wa shule uliyochagua.' : 'School Admin anaweza kutengeneza akaunti za wafanyakazi wa shule yake na kuwapa majukumu.'}</p>
       {error && <div role="alert" style={{ background: '#fff1f0', color: '#b42318', padding: 12, borderRadius: 9, marginBottom: 12 }}>{error}</div>}
       {message && <div role="status" style={{ background: '#ecfdf3', color: '#16845b', padding: 12, borderRadius: 9, marginBottom: 12 }}>{message}</div>}
-      <form className="staff-users-form" onSubmit={createUser} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(220px,100%),1fr))', gap: 14, minWidth: 0 }}>
+      {!isSuperAdmin && <form className="staff-users-form" onSubmit={createUser} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(220px,100%),1fr))', gap: 14, minWidth: 0 }}>
         <label style={label}>Mtumishi aliyesajiliwa<select style={input} value={selectedStaffMemberId} onChange={e => { const id = e.target.value; setSelectedStaffMemberId(id); const member = staffDirectory.find(item => item.id === id); if (member) { setDisplayName(member.full_name); setEmail(member.email || ''); setPhone(member.phone || ''); } }} required>
           <option value="">Chagua mtumishi</option>{staffDirectory.filter(member => member.status === 'Active' && ((role !== 'teacher' && role !== 'class_teacher') || (member.staff_category === 'teaching' && !!member.teacher_id))).map(member => <option key={member.id} value={member.id}>{member.full_name} — {member.job_title}{member.employee_no ? ` (${member.employee_no})` : ''}</option>)}
         </select></label>
@@ -612,11 +633,11 @@ export default function StaffUsersModule() {
         </select></label>}
         <div style={{ display: 'flex', alignItems: 'end' }}><button type="submit" disabled={saving || loading || !selectedStaffMemberId || (role === 'class_teacher' && !classId)} style={{ width: '100%', padding: 13, border: 0, borderRadius: 9, background: '#173b5e', color: '#fff', fontWeight: 700 }}>{saving ? 'Inatengeneza...' : '＋ Tengeneza Akaunti'}</button></div>
       </form>
-      <p style={{ fontSize: 12, color: '#64748b', marginBottom: 0 }}>Unaweza kutumia barua pepe au namba ya simu kuingia, pamoja na nenosiri. Jaza angalau kimoja kati ya hivyo.</p>
+      <p style={{ fontSize: 12, color: '#64748b', marginBottom: 0 }}>Unaweza kutumia barua pepe au namba ya simu kuingia, pamoja na nenosiri. Jaza angalau kimoja kati ya hivyo.</p>}
     </section>
     <section style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
       <h3 style={{ marginTop: 0 }}>Watumiaji wa shule hii</h3>
-      {editingAccount && <form onSubmit={saveAccountChanges} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(210px,100%),1fr))', gap: 12, padding: 14, marginBottom: 16, border: '1px solid #bfdbfe', borderRadius: 12, background: '#f8fbff' }}>
+      {!isSuperAdmin && editingAccount && <form onSubmit={saveAccountChanges} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(210px,100%),1fr))', gap: 12, padding: 14, marginBottom: 16, border: '1px solid #bfdbfe', borderRadius: 12, background: '#f8fbff' }}>
         <h4 style={{ gridColumn: '1 / -1', margin: 0 }}>Hariri taarifa za {editingAccount.display_name}</h4>
         <label style={label}>Jina kamili<input style={input} value={editDisplayName} onChange={e => setEditDisplayName(e.target.value)} required /></label>
         <label style={label}>Barua pepe (si lazima)<input style={input} type="email" value={editEmail} onChange={e => setEditEmail(e.target.value)} /></label>
@@ -642,8 +663,8 @@ export default function StaffUsersModule() {
           <tbody>{accounts.map(a => <tr key={a.id} style={{ borderTop: '1px solid #e2e8f0' }}>
             <td style={{ padding: 10 }}>{a.display_name}</td><td style={{ padding: 10 }}>{a.email || a.phone || '—'}</td><td style={{ padding: 10 }}>{roleLabels[a.role]}</td><td style={{ padding: 10 }}>{classes.find(c => c.id === a.class_id)?.class_name || '—'}</td>
             <td style={{ padding: 10, whiteSpace: 'nowrap' }}>
-              <button type="button" onClick={() => startEditAccount(a)} disabled={accountActionSaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button>
-              <button type="button" onClick={() => deleteStaffAccount(a)} disabled={accountActionSaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Futa</button>
+              {!isSuperAdmin && <><button type="button" onClick={() => startEditAccount(a)} disabled={accountActionSaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button>
+              <button type="button" onClick={() => deleteStaffAccount(a)} disabled={accountActionSaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Futa</button></>}
             </td>
           </tr>)}</tbody>
         </table>
@@ -652,7 +673,7 @@ export default function StaffUsersModule() {
     <section style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
       <h3 style={{ marginTop: 0 }}>Kupanga mwalimu wa darasa</h3>
       <p style={{ color: '#64748b' }}>Chagua mwalimu mwenye jukumu la Mwalimu au Mwalimu wa darasa na umpatie darasa analolisimamia. Jukumu lake la msingi halitabadilika.</p>
-      <form className="staff-users-form" onSubmit={assignClassTeacher} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, minWidth: 0 }}>
+      {!isSuperAdmin && <form className="staff-users-form" onSubmit={assignClassTeacher} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, minWidth: 0 }}>
         <label style={label}>Mwalimu wa darasa<select style={input} value={classTeacherStaffId} onChange={e => setClassTeacherStaffId(e.target.value)} required>
           <option value="">Chagua mwalimu</option>{accounts.filter(a => (a.role === 'class_teacher' || a.role === 'teacher') && a.is_active).map(a => <option key={a.id} value={a.id}>{a.display_name}</option>)}
         </select></label>
@@ -678,7 +699,7 @@ export default function StaffUsersModule() {
       <p style={{ color: '#64748b' }}>Chagua mwalimu, darasa na somo. Mwalimu ataona taarifa za madarasa na masomo aliyopangiwa tu.</p>
       {error && <div role="alert" style={{ background: '#fff1f0', color: '#b42318', padding: 12, borderRadius: 9, marginBottom: 12, overflowWrap: 'anywhere' }}>{error}</div>}
       {message && <div role="status" style={{ background: '#ecfdf3', color: '#16845b', padding: 12, borderRadius: 9, marginBottom: 12 }}>{message}</div>}
-      <form className="staff-users-form" onSubmit={saveTeachingAssignment} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(180px,100%),1fr))', gap: 12, minWidth: 0 }}>
+      {!isSuperAdmin && <form className="staff-users-form" onSubmit={saveTeachingAssignment} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(180px,100%),1fr))', gap: 12, minWidth: 0 }}>
         <label style={label}>Mwalimu<select style={input} value={assignmentStaffId} onChange={e => setAssignmentStaffId(e.target.value)} required>
           <option value="">Chagua mwalimu</option>{accounts.filter(a => a.role === 'teacher' && a.is_active && a.teacher_id).map(a => { const t = registeredTeachers.find(item => item.id === a.teacher_id); const name = t ? [t.first_name, t.middle_name, t.last_name].filter(Boolean).join(' ') : a.display_name; return <option key={a.id} value={a.id}>{name}</option>; })}
         </select></label>
@@ -699,7 +720,7 @@ export default function StaffUsersModule() {
         <div style={{ display: 'flex', alignItems: 'end' }}><button type="submit" disabled={assignmentSaving || !assignmentStaffId || !assignmentClassId || assignmentSubjectIds.length === 0 || (!!editingAssignmentId && assignmentSubjectIds.length !== 1)} style={{ width: '100%', padding: 13, border: 0, borderRadius: 9, background: '#173b5e', color: '#fff', fontWeight: 700 }}>{assignmentSaving ? 'Inahifadhi...' : editingAssignmentId ? 'Hifadhi mabadiliko' : '＋ Panga masomo yaliyochaguliwa'}</button></div>
       </form>
       {accounts.filter(a => a.role === 'teacher' && a.is_active && a.teacher_id).length === 0 && <p style={{ color: '#64748b', fontSize: 13 }}>Hakuna walimu wenye akaunti zilizounganishwa na orodha ya walimu. Unganisha mwalimu wakati wa kutengeneza akaunti yake.</p>}
-      {editingAssignmentId && <button type="button" onClick={cancelEditTeachingAssignment} style={{ marginTop: 8, border: 0, borderRadius: 8, padding: '10px 14px', background: '#eef3f7', color: '#173b5e', fontWeight: 700 }}>Ghairi kuhariri</button>}
+      {!isSuperAdmin && editingAssignmentId && <button type="button" onClick={cancelEditTeachingAssignment} style={{ marginTop: 8, border: 0, borderRadius: 8, padding: '10px 14px', background: '#eef3f7', color: '#173b5e', fontWeight: 700 }}>Ghairi kuhariri</button>}
       {assignments.length === 0 ? <p>Hakuna walimu waliopangiwa masomo bado.</p> : <div style={{ overflowX: 'auto', marginTop: 14 }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 520 }}>
           <thead><tr><th style={{ textAlign: 'left', padding: 10 }}>Mwalimu</th><th style={{ textAlign: 'left', padding: 10 }}>Darasa</th><th style={{ textAlign: 'left', padding: 10 }}>Somo</th><th style={{ textAlign: 'left', padding: 10 }}>Kitendo</th></tr></thead>
@@ -707,7 +728,7 @@ export default function StaffUsersModule() {
             <td style={{ padding: 10 }}>{accounts.find(x => x.id === a.staff_account_id)?.display_name || '—'}</td>
             <td style={{ padding: 10 }}>{classes.find(x => x.id === a.class_id)?.class_name || '—'}</td>
             <td style={{ padding: 10 }}>{subjects.find(x => x.id === a.subject_id)?.subject_name || '—'}</td>
-            <td style={{ padding: 10, whiteSpace: 'nowrap' }}><button type="button" onClick={() => startEditTeachingAssignment(a)} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button><button type="button" onClick={() => removeTeachingAssignment(a.id)} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Ondoa</button></td>
+            <td style={{ padding: 10, whiteSpace: 'nowrap' }}>{!isSuperAdmin && <><button type="button" onClick={() => startEditTeachingAssignment(a)} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button><button type="button" onClick={() => removeTeachingAssignment(a.id)} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Ondoa</button></>}</td>
           </tr>)}</tbody>
         </table>
       </div>}

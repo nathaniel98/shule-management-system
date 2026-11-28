@@ -414,3 +414,54 @@ button.accountant-summary-card { cursor:pointer; }
   .accountant-salary-row { align-items:flex-start; flex-direction:column; gap:5px; }
   .accountant-salary-row strong { font-size:14px; }
 }
+
+
+/* Super Admin user management: mobile-safe layout and contained horizontal tables. */
+.staff-users-module,
+.staff-users-module > section,
+.staff-users-module .staff-users-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.staff-users-module { overflow: hidden; }
+.staff-users-module h2,
+.staff-users-module h3,
+.staff-users-module p,
+.staff-users-module label,
+.staff-users-module td,
+.staff-users-module th {
+  overflow-wrap: anywhere;
+}
+.staff-users-module .staff-users-form {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)) !important;
+}
+.staff-users-module .staff-users-form > label,
+.staff-users-module .staff-users-form input,
+.staff-users-module .staff-users-form select,
+.staff-users-module .staff-users-form button {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.staff-users-module > section > div[style*="overflow"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+.staff-users-module table { border-collapse: collapse; }
+.staff-users-module th,
+.staff-users-module td { white-space: normal; }
+@media (max-width: 760px) {
+  .staff-users-module { gap: 14px !important; }
+  .staff-users-module > section { padding: 14px !important; }
+  .staff-users-module .staff-users-form { grid-template-columns: minmax(0, 1fr) !important; }
+  .staff-users-module h2 { font-size: 19px; line-height: 1.35; }
+  .staff-users-module h3 { font-size: 16px; line-height: 1.4; }
+}
