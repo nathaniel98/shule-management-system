@@ -37,7 +37,10 @@ export default function AcademicYearsModule({ isReadOnly = false }: { isReadOnly
   async function loadSchools() {
     if (!supabase) return;
 
-    if (isReadOnly) {
+    const { data: roleRows, error: roleError } = await supabase.rpc('get_my_staff_role');
+    if (roleError) { setError(roleError.message); return; }
+    const staff = Array.isArray(roleRows) ? roleRows[0] : roleRows;
+    if (isReadOnly || (staff?.is_active && staff.role === 'academic')) {
       const { data, error } = await supabase.rpc('get_my_school_for_staff');
       if (error) { setError(error.message); return; }
       const assigned = Array.isArray(data) ? data[0] : data;
