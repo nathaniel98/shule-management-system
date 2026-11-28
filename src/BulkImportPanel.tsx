@@ -199,6 +199,18 @@ function makeEmployeeNo() {
   return `AJR-${year}-${crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase()}`;
 }
 
+function normalizeImportedStudentName(row: ImportRow) {
+  return [row.first_name, row.middle_name, row.last_name]
+    .filter(Boolean)
+    .join(' ')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[‐‑‒–—-]/g, ' ')
+    .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/\\s+/g, ' ');
+}
+
 export default function BulkImportPanel({ kind, schoolId, onComplete }: {
   kind: Kind;
   schoolId: string;
@@ -271,7 +283,49 @@ export default function BulkImportPanel({ kind, schoolId, onComplete }: {
       return;
     }
 
-    const payload = validRows.map(row => {
+    let rowsToImport = validRows;
+    let skippedDuplicates = 0;
+
+    if (kind === 'students') {
+      const existingNames = new Set<string>();
+      const pageSize = 500;
+      for (let from = 0; ; from += pageSize) {
+        const { data, error: lookupError } = await supabase
+          .from('students')
+          .select('id,first_name,middle_name,last_name')
+          .eq('school_id', schoolId)
+          .order('id')
+          .range(from, from + pageSize - 1);
+        if (lookupError) {
+          setError('Imeshindikana kukagua majina yaliyopo: ' + lookupError.message);
+          return;
+        }
+        (data || []).forEach(student => {
+          existingNames.add(normalizeImportedStudentName(student));
+        });
+        if ((data || []).length < pageSize) break;
+      }
+
+      const seenInFile = new Set<string>();
+      const uniqueRows: ImportRow[] = [];
+      for (const row of validRows) {
+        const key = normalizeImportedStudentName(row);
+        if (!key || existingNames.has(key) || seenInFile.has(key)) {
+          skippedDuplicates++;
+          continue;
+        }
+        seenInFile.add(key);
+        uniqueRows.push(row);
+      }
+      rowsToImport = uniqueRows;
+      if (!rowsToImport.length) {
+        setError('Hakuna mwanafunzi mpya wa kuingiza. Majina yote tayari yapo kwenye shule au yanajirudia kwenye faili.');
+        setMessage(`Majina yaliyorudiwa yaliyozuiwa: ${skippedDuplicates}.`);
+        return;
+      }
+    }
+
+    const payload = rowsToImport.map(row => {
       const common = {
         school_id: schoolId,
         first_name: row.first_name.trim(),
@@ -320,7 +374,7 @@ export default function BulkImportPanel({ kind, schoolId, onComplete }: {
       }
 
       await onComplete();
-      setMessage(`Zimeingizwa: ${inserted}. Zilizoshindikana: ${failed}.`);
+      setMessage(`Zimeingizwa: ${inserted}. Yamerukwa kwa sababu ya majina yanayojirudia: ${skippedDuplicates}. Zilizoshindikana: ${failed}.`);
       if (failures.length) setError(failures.join(' | '));
       if (inserted > 0) {
         setText('');
