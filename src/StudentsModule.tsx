@@ -76,9 +76,9 @@ function normalizeStudentName(first?: string | null, middle?: string | null, las
     .normalize('NFKC')
     .toLowerCase()
     .replace(/[‐‑‒–—-]/g, ' ')
-    .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
-    .replace(/\\s+/g, ' ');
+    .replace(/\s+/g, ' ');
 }
 
 export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeacher?: boolean }) {
