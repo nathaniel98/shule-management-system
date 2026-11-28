@@ -465,3 +465,15 @@ button.accountant-summary-card { cursor:pointer; }
   .staff-users-module h2 { font-size: 19px; line-height: 1.35; }
   .staff-users-module h3 { font-size: 16px; line-height: 1.4; }
 }
+
+/* Class roster rows: swipe horizontally without displaying a scrollbar. */
+.class-roster-student-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-x pan-y;
+}
+.class-roster-student-row::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
