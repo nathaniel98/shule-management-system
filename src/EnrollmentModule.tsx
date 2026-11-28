@@ -265,29 +265,43 @@ export default function EnrollmentModule() {
     setSelectedIds([]);
 
     try {
-      const studentResult = await supabase.from('students')
-        .select(
-          'id,school_id,admission_no,first_name,middle_name,last_name,status'
-        )
-        .eq('school_id', selectedSchoolId)
-        .order('first_name');
-
-      if (studentResult.error) throw studentResult.error;
-
-      const studentRows = (studentResult.data || []) as Student[];
+      // Supabase/PostgREST returns at most 1,000 rows by default.
+      // Fetch in pages so large schools are not incorrectly shown as having
+      // unassigned students simply because later rows were omitted.
+      const pageSize = 500;
+      const studentRows: Student[] = [];
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase.from('students')
+          .select(
+            'id,school_id,admission_no,first_name,middle_name,last_name,status'
+          )
+          .eq('school_id', selectedSchoolId)
+          .order('first_name')
+          .order('id')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        const page = (data || []) as Student[];
+        studentRows.push(...page);
+        if (page.length < pageSize) break;
+      }
       setStudents(studentRows);
 
-      // Pata usajili wa mwaka huu moja kwa moja. Kuepuka .in() yenye
-      // mamia ya student IDs huzuia URL kuwa ndefu na kurudisha Bad Request.
-      // RLS bado inadhibiti rekodi za shule ambazo mtumiaji anaruhusiwa kuona.
-      const enrollmentResult = await supabase.from('student_enrollments')
-        .select(
-          'id,student_id,class_id,stream_id,academic_year_id,accommodation_type,enrollment_date,status'
-        )
-        .eq('academic_year_id', selectedYear.id);
-
-      if (enrollmentResult.error) throw enrollmentResult.error;
-      setEnrollments((enrollmentResult.data || []) as Enrollment[]);
+      // Load every enrollment for the selected year, also with pagination.
+      const enrollmentRows: Enrollment[] = [];
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase.from('student_enrollments')
+          .select(
+            'id,student_id,class_id,stream_id,academic_year_id,accommodation_type,enrollment_date,status'
+          )
+          .eq('academic_year_id', selectedYear.id)
+          .order('id')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        const page = (data || []) as Enrollment[];
+        enrollmentRows.push(...page);
+        if (page.length < pageSize) break;
+      }
+      setEnrollments(enrollmentRows);
     } catch (e) {
       setError((e as Error).message);
     } finally {
