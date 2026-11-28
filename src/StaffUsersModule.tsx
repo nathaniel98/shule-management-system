@@ -681,7 +681,7 @@ export default function StaffUsersModule({ isSuperAdmin = false }: { isSuperAdmi
           <option value="">Chagua darasa</option>{classes.map(c => <option key={c.id} value={c.id}>{c.class_name}</option>)}
         </select></label>
         <div style={{ display: 'flex', alignItems: 'end' }}><button type="submit" disabled={classTeacherSaving || !classTeacherStaffId || !classTeacherClassId} style={{ width: '100%', padding: 13, border: 0, borderRadius: 9, background: '#173b5e', color: '#fff', fontWeight: 700 }}>{classTeacherSaving ? 'Inahifadhi...' : '＋ Panga darasa'}</button></div>
-      </form>
+      </form>}
       {accounts.filter(a => (a.role === 'class_teacher' || a.role === 'teacher') && a.is_active).length === 0
         ? <p>Hakuna akaunti hai za walimu. Tengeneza akaunti yenye jukumu la Mwalimu au Mwalimu wa darasa kwanza.</p>
         : <div style={{ overflowX: 'auto', marginTop: 14 }}>
