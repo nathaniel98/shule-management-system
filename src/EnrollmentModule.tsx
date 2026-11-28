@@ -151,6 +151,20 @@ export default function EnrollmentModule() {
     [students, classEnrollments]
   );
 
+  // Search also filters students already in the selected class roster.
+  const filteredEnrolledStudents = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return enrolledStudents;
+
+    return enrolledStudents.filter(s =>
+      [s.first_name, s.middle_name, s.last_name, s.admission_no]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [enrolledStudents, search]);
+
   async function loadInitial() {
     setLoading(true);
     setError('');
@@ -775,6 +789,10 @@ export default function EnrollmentModule() {
               <p style={{ color: '#64748b' }}>
                 Hakuna mwanafunzi aliyeunganishwa na darasa hili bado.
               </p>
+            ) : filteredEnrolledStudents.length === 0 ? (
+              <p style={{ color: '#64748b' }}>
+                Hakuna mwanafunzi wa darasa hili anayelingana na utafutaji wako.
+              </p>
             ) : (
               <div style={{
                 display: 'grid',
@@ -782,7 +800,9 @@ export default function EnrollmentModule() {
                 width: '100%',
                 minWidth: 0,
               }}>
-                {classEnrollments.map(enrollment => {
+                {classEnrollments.filter(enrollment =>
+                  filteredEnrolledStudents.some(student => student.id === enrollment.student_id)
+                ).map(enrollment => {
                   const student = students.find(
                     s => s.id === enrollment.student_id
                   );
