@@ -78,6 +78,9 @@ export default function EnrollmentModule() {
 
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedEnrollmentIds, setSelectedEnrollmentIds] = useState<string[]>([]);
+  const [transferClassId, setTransferClassId] = useState('');
+  const [transferStreamId, setTransferStreamId] = useState('');
 
   const [editing, setEditing] = useState<Enrollment | null>(null);
   const [editClassId, setEditClassId] = useState('');
@@ -106,6 +109,11 @@ export default function EnrollmentModule() {
   const editStreams = useMemo(
     () => streams.filter(s => s.class_id === editClassId),
     [streams, editClassId]
+  );
+
+  const transferStreams = useMemo(
+    () => streams.filter(s => s.class_id === transferClassId),
+    [streams, transferClassId]
   );
 
   // Mwanafunzi mwenye usajili hai katika mwaka huu asionekane tena
@@ -300,6 +308,7 @@ export default function EnrollmentModule() {
     setStudents([]);
     setEnrollments([]);
     setSelectedIds([]);
+    setSelectedEnrollmentIds([]);
     setEditing(null);
     setError('');
     setMessage('');
@@ -309,6 +318,7 @@ export default function EnrollmentModule() {
     setClassId(id);
     setStreamId('');
     setSelectedIds([]);
+    setSelectedEnrollmentIds([]);
     setEditing(null);
     setMessage('');
     void loadClassData(schoolId, id);
@@ -491,6 +501,101 @@ export default function EnrollmentModule() {
       await loadClassData();
     } catch (e) {
       setError(`Imeshindikana kuhariri: ${(e as Error).message}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function toggleEnrollmentSelection(id: string, checked: boolean) {
+    setSelectedEnrollmentIds(previous =>
+      checked
+        ? [...new Set([...previous, id])]
+        : previous.filter(value => value !== id)
+    );
+  }
+
+  function selectAllVisibleEnrollments(checked: boolean) {
+    const visibleIds = classEnrollments
+      .filter(enrollment => filteredEnrolledStudents.some(student => student.id === enrollment.student_id))
+      .map(enrollment => enrollment.id);
+    setSelectedEnrollmentIds(previous =>
+      checked
+        ? [...new Set([...previous, ...visibleIds])]
+        : previous.filter(id => !visibleIds.includes(id))
+    );
+  }
+
+  async function transferSelectedStudents() {
+    if (!selectedEnrollmentIds.length) {
+      setError('Chagua wanafunzi unaotaka kuwahamisha.');
+      return;
+    }
+    if (!transferClassId) {
+      setError('Chagua darasa jipya.');
+      return;
+    }
+
+    const targetClass = classes.find(item => item.id === transferClassId);
+    if (!targetClass || targetClass.school_id !== schoolId) {
+      setError('Darasa jipya ulilochagua si la shule hii.');
+      return;
+    }
+    if (transferStreamId) {
+      const targetStream = streams.find(item => item.id === transferStreamId);
+      if (!targetStream || targetStream.class_id !== transferClassId) {
+        setError('Mkondo uliochagua si wa darasa jipya.');
+        return;
+      }
+    }
+
+    const selectedEnrollments = classEnrollments.filter(item => selectedEnrollmentIds.includes(item.id));
+    if (selectedEnrollments.length !== selectedEnrollmentIds.length) {
+      setError('Baadhi ya usajili uliochagua haupatikani tena. Tafadhali pakia upya orodha.');
+      return;
+    }
+
+    const selectedStudentIds = selectedEnrollments.map(item => item.student_id);
+    const academicYearId = selectedEnrollments[0]?.academic_year_id;
+    if (!academicYearId || selectedEnrollments.some(item => item.academic_year_id !== academicYearId)) {
+      setError('Wanafunzi uliochagua hawapo kwenye mwaka mmoja wa masomo.');
+      return;
+    }
+
+    if (!window.confirm(`Una uhakika unataka kuhamisha wanafunzi ${selectedEnrollments.length} kwenda ${targetClass.class_name}${transferStreams.find(item => item.id === transferStreamId) ? ' - ' + transferStreams.find(item => item.id === transferStreamId)?.stream_name : ''}?`)) return;
+
+    setSaving(true);
+    setError('');
+    setMessage('');
+    try {
+      const { data: duplicates, error: duplicateError } = await supabase
+        .from('student_enrollments')
+        .select('student_id')
+        .in('student_id', selectedStudentIds)
+        .eq('class_id', transferClassId)
+        .eq('academic_year_id', academicYearId)
+        .not('id', 'in', `(${selectedEnrollmentIds.join(',')})`);
+      if (duplicateError) throw duplicateError;
+      if (duplicates?.length) {
+        const duplicateIds = new Set(duplicates.map(item => item.student_id));
+        const duplicateNames = students
+          .filter(student => duplicateIds.has(student.id))
+          .map(studentName);
+        throw new Error(`Wanafunzi hawa tayari wamesajiliwa kwenye darasa jipya: ${duplicateNames.join(', ')}`);
+      }
+
+      const { error: updateError } = await supabase
+        .from('student_enrollments')
+        .update({ class_id: transferClassId, stream_id: transferStreamId || null })
+        .in('id', selectedEnrollmentIds);
+      if (updateError) throw updateError;
+
+      setSelectedEnrollmentIds([]);
+      setTransferClassId('');
+      setTransferStreamId('');
+      setMessage(`Wanafunzi ${selectedEnrollmentIds.length} wamehamishwa kikamilifu kwenda ${targetClass.class_name}.`);
+      await loadClassData();
+    } catch (e) {
+      setError(`Imeshindikana kuhamisha wanafunzi: ${(e as Error).message}`);
     } finally {
       setSaving(false);
     }
@@ -785,6 +890,41 @@ export default function EnrollmentModule() {
               Wanafunzi Waliopo Darasani ({enrolledStudents.length})
             </h3>
 
+            {enrolledStudents.length > 0 && (
+              <div style={{ display: 'grid', gap: 12, marginBottom: 16, padding: 14, border: '1px solid #dbeafe', borderRadius: 12, background: '#f8fbff' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 9, fontWeight: 600 }}>
+                  <input
+                    type="checkbox"
+                    checked={classEnrollments.filter(item => filteredEnrolledStudents.some(student => student.id === item.student_id)).length > 0 && classEnrollments.filter(item => filteredEnrolledStudents.some(student => student.id === item.student_id)).every(item => selectedEnrollmentIds.includes(item.id))}
+                    onChange={event => selectAllVisibleEnrollments(event.target.checked)}
+                  />
+                  Chagua wanafunzi wa kuwahamisha ({selectedEnrollmentIds.length})
+                </label>
+                {selectedEnrollmentIds.length > 0 && (
+                  <>
+                    <strong>Hamisha wanafunzi waliochaguliwa</strong>
+                    <label style={{ display: 'grid', gap: 6 }}>
+                      Darasa jipya
+                      <select style={inputStyle} value={transferClassId} onChange={event => { setTransferClassId(event.target.value); setTransferStreamId(''); }} disabled={saving}>
+                        <option value="">Chagua darasa jipya</option>
+                        {availableClasses.map(item => <option key={item.id} value={item.id}>{item.class_name}</option>)}
+                      </select>
+                    </label>
+                    <label style={{ display: 'grid', gap: 6 }}>
+                      Mkondo mpya
+                      <select style={inputStyle} value={transferStreamId} onChange={event => setTransferStreamId(event.target.value)} disabled={saving || !transferClassId}>
+                        <option value="">Bila mkondo</option>
+                        {transferStreams.map(item => <option key={item.id} value={item.id}>{item.stream_name}</option>)}
+                      </select>
+                    </label>
+                    <button type="button" style={buttonStyle} disabled={saving || !transferClassId} onClick={() => void transferSelectedStudents()}>
+                      {saving ? 'Inahamisha...' : `Hamisha Wanafunzi (${selectedEnrollmentIds.length})`}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
             {enrolledStudents.length === 0 ? (
               <p style={{ color: '#64748b' }}>
                 Hakuna mwanafunzi aliyeunganishwa na darasa hili bado.
@@ -831,6 +971,13 @@ export default function EnrollmentModule() {
                         padding: '10px 12px',
                       }}
                     >
+                      <input
+                        type="checkbox"
+                        aria-label={`Chagua ${studentName(student)} kwa uhamisho`}
+                        checked={selectedEnrollmentIds.includes(enrollment.id)}
+                        onChange={event => toggleEnrollmentSelection(enrollment.id, event.target.checked)}
+                        style={{ flex: '0 0 auto' }}
+                      />
                       <span style={{
                         whiteSpace: 'nowrap',
                         minWidth: 'max-content',
