@@ -903,7 +903,7 @@ autoComplete="username"
           ) : section === 'fees' ? (
             <FeesModule isAccountant={isAccountant} />
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
-            <AccountantStaffDirectory />
+            <AccountantStaffDirectory isSuperAdmin={isSuperAdmin} />
           ) : section === 'staff-payments' && (isAccountant || isSuperAdmin) ? (
             <AccountantPayrollModule />
           ) : section === 'salary-setup' && !isAccountant ? (
