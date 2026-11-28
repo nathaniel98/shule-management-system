@@ -911,7 +911,7 @@ autoComplete="username"
           ) : section === 'settings' ? (
             <SchoolSettingsModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'users' && isSuperAdmin ? (
-            <StaffUsersModule />
+            <StaffUsersModule isSuperAdmin={isSuperAdmin} />
           ) : (
             <section className="panel module-panel">
               <div className="module-icon">
