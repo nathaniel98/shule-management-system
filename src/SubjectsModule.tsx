@@ -96,9 +96,10 @@ export default function SubjectsModule() {
         if (roleError) throw roleError;
         const staff = Array.isArray(roleData) ? roleData[0] : roleData;
         const teacher = staff?.is_active && staff.role === 'teacher';
+        const academicStaff = staff?.is_active && staff.role === 'academic';
         let rows: School[] = [];
 
-        if (teacher) {
+        if (teacher || academicStaff) {
           const { data: assignedSchool, error: schoolError } = await supabase.rpc('get_my_school_for_staff');
           if (schoolError) throw schoolError;
           rows = (Array.isArray(assignedSchool) ? assignedSchool : assignedSchool ? [assignedSchool] : [])
