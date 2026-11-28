@@ -718,7 +718,7 @@ export default function StaffUsersModule({ isSuperAdmin = false }: { isSuperAdmi
           <p style={{ margin: '8px 0 0', color: '#64748b', fontSize: 12 }}>Yamechaguliwa: {assignmentSubjectIds.length}</p>
         </fieldset>
         <div style={{ display: 'flex', alignItems: 'end' }}><button type="submit" disabled={assignmentSaving || !assignmentStaffId || !assignmentClassId || assignmentSubjectIds.length === 0 || (!!editingAssignmentId && assignmentSubjectIds.length !== 1)} style={{ width: '100%', padding: 13, border: 0, borderRadius: 9, background: '#173b5e', color: '#fff', fontWeight: 700 }}>{assignmentSaving ? 'Inahifadhi...' : editingAssignmentId ? 'Hifadhi mabadiliko' : '＋ Panga masomo yaliyochaguliwa'}</button></div>
-      </form>
+      </form>}
       {accounts.filter(a => a.role === 'teacher' && a.is_active && a.teacher_id).length === 0 && <p style={{ color: '#64748b', fontSize: 13 }}>Hakuna walimu wenye akaunti zilizounganishwa na orodha ya walimu. Unganisha mwalimu wakati wa kutengeneza akaunti yake.</p>}
       {!isSuperAdmin && editingAssignmentId && <button type="button" onClick={cancelEditTeachingAssignment} style={{ marginTop: 8, border: 0, borderRadius: 8, padding: '10px 14px', background: '#eef3f7', color: '#173b5e', fontWeight: 700 }}>Ghairi kuhariri</button>}
       {assignments.length === 0 ? <p>Hakuna walimu waliopangiwa masomo bado.</p> : <div style={{ overflowX: 'auto', marginTop: 14 }}>
