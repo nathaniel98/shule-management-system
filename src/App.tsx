@@ -464,9 +464,33 @@ function App() {
           setStaffClassId(null);
           setStaffDisplayName(adminProfile.username || '');
         } else {
-          setStaffRole(null);
-          setStaffClassId(null);
-          setStaffDisplayName('');
+          // Some school administrators are linked through school_members
+          // rather than school_admin_profiles. Resolve only their active
+          // school_admin membership; never grant platform-wide access.
+          const { data: membership, error: membershipError } = await supabase
+            .from('school_members')
+            .select('role')
+            .eq('user_id', session.user.id)
+            .eq('role', 'school_admin')
+            .eq('is_active', true)
+            .order('created_at', { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          if (cancelled) return;
+          if (!membershipError && membership) {
+            setStaffRole('school_admin');
+            setStaffClassId(null);
+            setStaffDisplayName(
+              session.user.user_metadata?.display_name ||
+              session.user.user_metadata?.full_name ||
+              session.user.email?.split('@')[0] ||
+              'Msimamizi wa shule'
+            );
+          } else {
+            setStaffRole(null);
+            setStaffClassId(null);
+            setStaffDisplayName('');
+          }
         }
       }
       setStaffRoleLoading(false);
@@ -910,7 +934,7 @@ autoComplete="username"
             <StaffSalarySetupModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'settings' ? (
             <SchoolSettingsModule isSuperAdmin={isSuperAdmin} />
-          ) : section === 'users' && isSuperAdmin ? (
+          ) : section === 'users' && (isSuperAdmin || staffRole === 'school_admin') ? (
             <StaffUsersModule isSuperAdmin={isSuperAdmin} />
           ) : (
             <section className="panel module-panel">
