@@ -563,7 +563,7 @@ export default function StaffUsersModule({ isSuperAdmin = false }: { isSuperAdmi
     <section className="staff-users-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
       <h3 style={{ marginTop: 0 }}>Usajili wa Watumishi</h3>
       <p style={{ color: '#64748b' }}>Sajili walimu na watumishi wengine hapa. Orodha hii ni ya ajira; jukumu la kuingia kwenye mfumo linachaguliwa tofauti wakati wa kutengeneza akaunti.</p>
-      <form onSubmit={createDirectoryMember} className="staff-users-form" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(210px,100%),1fr))', gap: 12 }}>
+      {!isSuperAdmin && <form onSubmit={createDirectoryMember} className="staff-users-form" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(210px,100%),1fr))', gap: 12 }}>
         <label style={label}>Aina ya mtumishi<select style={input} value={staffCategory} onChange={e => { const category = e.target.value as 'teaching' | 'support'; setStaffCategory(category); setError(''); setStaffJobTitle(category === 'teaching' ? 'Mwalimu' : 'Mhasibu'); }}>
           <option value="support">Mtumishi mwingine</option><option value="teaching">Mwalimu aliyesajiliwa</option>
         </select></label>
@@ -578,8 +578,8 @@ export default function StaffUsersModule({ isSuperAdmin = false }: { isSuperAdmi
         </>}
         {staffCategory === 'teaching' && <label style={label}>Nafasi ya kazi<input style={input} value={staffJobTitle} onChange={e => setStaffJobTitle(e.target.value)} required /></label>}
         <div style={{ display: 'flex', alignItems: 'end' }}><button type="submit" disabled={directorySaving || (staffCategory === 'teaching' && !staffTeacherId)} style={{ width: '100%', padding: 13, border: 0, borderRadius: 9, background: '#173b5e', color: '#fff', fontWeight: 700 }}>{directorySaving ? 'Inasajili...' : '＋ Sajili Mtumishi'}</button></div>
-      </form>
-      {editingDirectoryMember && <form onSubmit={saveDirectoryMember} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, padding: 14, marginTop: 14, border: '1px solid #bfdbfe', borderRadius: 12, background: '#f8fbff' }}>
+      </form>}
+      {!isSuperAdmin && editingDirectoryMember && <form onSubmit={saveDirectoryMember} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, padding: 14, marginTop: 14, border: '1px solid #bfdbfe', borderRadius: 12, background: '#f8fbff' }}>
         <h4 style={{ gridColumn: '1 / -1', margin: 0 }}>Hariri mtumishi: {editingDirectoryMember.full_name}</h4>
         <label style={label}>Jina kamili<input style={input} value={editDirectoryName} onChange={e => setEditDirectoryName(e.target.value)} required /></label>
         <label style={label}>Namba ya utumishi<input style={input} value={editDirectoryEmployeeNo} onChange={e => setEditDirectoryEmployeeNo(e.target.value)} /></label>
@@ -600,9 +600,9 @@ export default function StaffUsersModule({ isSuperAdmin = false }: { isSuperAdmi
       </form>}
       <div style={{ overflowX: 'auto', marginTop: 16 }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 650 }}>
-          <thead><tr><th style={{ textAlign: 'left', padding: 9 }}>Jina</th><th style={{ textAlign: 'left', padding: 9 }}>Namba ya utumishi</th><th style={{ textAlign: 'left', padding: 9 }}>Nafasi</th><th style={{ textAlign: 'left', padding: 9 }}>Aina</th><th style={{ textAlign: 'left', padding: 9 }}>Vitendo</th></tr></thead>
+          <thead><tr><th style={{ textAlign: 'left', padding: 9 }}>Jina</th><th style={{ textAlign: 'left', padding: 9 }}>Namba ya utumishi</th><th style={{ textAlign: 'left', padding: 9 }}>Nafasi</th><th style={{ textAlign: 'left', padding: 9 }}>Aina</th>{!isSuperAdmin && <th style={{ textAlign: 'left', padding: 9 }}>Vitendo</th>}</tr></thead>
           <tbody>{staffDirectory.map(member => <tr key={member.id} style={{ borderTop: '1px solid #e2e8f0' }}>
-            <td style={{ padding: 9 }}>{member.full_name}</td><td style={{ padding: 9 }}>{member.employee_no || '—'}</td><td style={{ padding: 9 }}>{member.job_title}</td><td style={{ padding: 9 }}>{member.staff_category === 'teaching' ? 'Mwalimu' : 'Mtumishi'}{member.status === 'Inactive' ? ' (Hafanyi kazi)' : ''}</td><td style={{ padding: 9, whiteSpace: 'nowrap' }}><button type="button" onClick={() => startEditDirectoryMember(member)} disabled={directorySaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button><button type="button" onClick={() => deleteDirectoryMember(member)} disabled={directorySaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Futa</button></td>
+            <td style={{ padding: 9 }}>{member.full_name}</td><td style={{ padding: 9 }}>{member.employee_no || '—'}</td><td style={{ padding: 9 }}>{member.job_title}</td><td style={{ padding: 9 }}>{member.staff_category === 'teaching' ? 'Mwalimu' : 'Mtumishi'}{member.status === 'Inactive' ? ' (Hafanyi kazi)' : ''}</td>{!isSuperAdmin && <td style={{ padding: 9, whiteSpace: 'nowrap' }}><button type="button" onClick={() => startEditDirectoryMember(member)} disabled={directorySaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button><button type="button" onClick={() => deleteDirectoryMember(member)} disabled={directorySaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Futa</button></td>}
           </tr>)}</tbody>
         </table>
         {staffDirectory.length === 0 && <p>Hakuna watumishi waliosajiliwa bado.</p>}
@@ -682,7 +682,7 @@ export default function StaffUsersModule({ isSuperAdmin = false }: { isSuperAdmi
         </select></label>
         <div style={{ display: 'flex', alignItems: 'end' }}><button type="submit" disabled={classTeacherSaving || !classTeacherStaffId || !classTeacherClassId} style={{ width: '100%', padding: 13, border: 0, borderRadius: 9, background: '#173b5e', color: '#fff', fontWeight: 700 }}>{classTeacherSaving ? 'Inahifadhi...' : '＋ Panga darasa'}</button></div>
       </form>
-      {isSuperAdmin ? <p style={{ color: '#64748b', fontSize: 12 }}>Unaweza kuona upangaji wa madarasa hapa chini.</p> : accounts.filter(a => (a.role === 'class_teacher' || a.role === 'teacher') && a.is_active).length === 0
+      {accounts.filter(a => (a.role === 'class_teacher' || a.role === 'teacher') && a.is_active).length === 0
         ? <p>Hakuna akaunti hai za walimu. Tengeneza akaunti yenye jukumu la Mwalimu au Mwalimu wa darasa kwanza.</p>
         : <div style={{ overflowX: 'auto', marginTop: 14 }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 420 }}>
