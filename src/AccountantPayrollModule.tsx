@@ -19,7 +19,7 @@ export default function AccountantPayrollModule() {
     supabase!.from('staff_salary_profiles').select('staff_member_id,base_salary,school_staff_directory(full_name)').eq('school_id',schoolId).eq('is_active',true),
     supabase!.from('monthly_payroll_runs').select('id,payroll_month,total_gross,total_deductions,total_net').eq('school_id',schoolId).order('payroll_month',{ascending:false}),
     supabase!.from('staff_salary_advances').select('id,staff_member_id,amount,repaid_amount,monthly_deduction,status,advance_date,school_staff_directory(full_name)').eq('school_id',schoolId).order('advance_date',{ascending:false}),
-    supabase!.from('school_staff_directory').select('id,full_name,employee_no').eq('school_id',schoolId).eq('status','Active').order('full_name')
+    supabase!.rpc('get_school_staff_for_payroll',{p_school_id:schoolId})
    ]);
    if(p.error)throw p.error;if(r.error)throw r.error;if(a.error)throw a.error;if(d.error)throw d.error;setProfiles(p.data||[]);setStaff(d.data||[]);setRuns(r.data||[]);setAdvances((a.data||[]).map((x:any)=>({...x,staff:Array.isArray(x.school_staff_directory)?x.school_staff_directory[0]:x.school_staff_directory})));
    const chosen=id||runId||(r.data||[]).find((x:any)=>x.payroll_month===month)?.id||'';setRunId(chosen);
