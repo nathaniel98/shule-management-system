@@ -10,17 +10,18 @@ const money=(v:number)=>new Intl.NumberFormat('sw-TZ',{style:'currency',currency
 export default function AccountantPayrollModule() {
  const [schoolId,setSchoolId]=useState(''); const [month,setMonth]=useState(new Date().toISOString().slice(0,7)+'-01');
  const [advances,setAdvances]=useState<Advance[]>([]); const [advanceMember,setAdvanceMember]=useState(''); const [advanceAmount,setAdvanceAmount]=useState(''); const [advanceMonthly,setAdvanceMonthly]=useState(''); const [advanceDate,setAdvanceDate]=useState(new Date().toISOString().slice(0,10));
- const [profiles,setProfiles]=useState<any[]>([]); const [runs,setRuns]=useState<Run[]>([]); const [items,setItems]=useState<Item[]>([]);
+ const [profiles,setProfiles]=useState<any[]>([]); const [staff,setStaff]=useState<{id:string;full_name:string;employee_no?:string|null}[]>([]); const [runs,setRuns]=useState<Run[]>([]); const [items,setItems]=useState<Item[]>([]);
  const [runId,setRunId]=useState(''); const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const [message,setMessage]=useState('');
  async function load(id?:string) {
   if(!schoolId)return; setLoading(true);setError('');
   try {
-   const [p,r,a]=await Promise.all([
+   const [p,r,a,d]=await Promise.all([
     supabase!.from('staff_salary_profiles').select('staff_member_id,base_salary,school_staff_directory(full_name)').eq('school_id',schoolId).eq('is_active',true),
     supabase!.from('monthly_payroll_runs').select('id,payroll_month,total_gross,total_deductions,total_net').eq('school_id',schoolId).order('payroll_month',{ascending:false}),
-    supabase!.from('staff_salary_advances').select('id,staff_member_id,amount,repaid_amount,monthly_deduction,status,advance_date,school_staff_directory(full_name)').eq('school_id',schoolId).order('advance_date',{ascending:false})
+    supabase!.from('staff_salary_advances').select('id,staff_member_id,amount,repaid_amount,monthly_deduction,status,advance_date,school_staff_directory(full_name)').eq('school_id',schoolId).order('advance_date',{ascending:false}),
+    supabase!.from('school_staff_directory').select('id,full_name,employee_no').eq('school_id',schoolId).eq('status','Active').order('full_name')
    ]);
-   if(p.error)throw p.error;if(r.error)throw r.error;if(a.error)throw a.error;setProfiles(p.data||[]);setRuns(r.data||[]);setAdvances((a.data||[]).map((x:any)=>({...x,staff:Array.isArray(x.school_staff_directory)?x.school_staff_directory[0]:x.school_staff_directory})));
+   if(p.error)throw p.error;if(r.error)throw r.error;if(a.error)throw a.error;if(d.error)throw d.error;setProfiles(p.data||[]);setStaff(d.data||[]);setRuns(r.data||[]);setAdvances((a.data||[]).map((x:any)=>({...x,staff:Array.isArray(x.school_staff_directory)?x.school_staff_directory[0]:x.school_staff_directory})));
    const chosen=id||runId||(r.data||[]).find((x:any)=>x.payroll_month===month)?.id||'';setRunId(chosen);
    if(chosen){const q=await supabase!.from('monthly_payroll_items').select('id,staff_member_id,base_salary,allowances,deductions,advance_deduction,net_pay,payment_status,school_staff_directory(full_name)').eq('school_id',schoolId).eq('payroll_run_id',chosen);
     if(q.error)throw q.error;setItems((q.data||[]).map((x:any)=>({...x,staff:Array.isArray(x.school_staff_directory)?x.school_staff_directory[0]:x.school_staff_directory})));
@@ -70,7 +71,7 @@ export default function AccountantPayrollModule() {
   <h3 style={{marginTop:24}}>Salary Advance / Mikopo ya Watumishi</h3>
   <p className="muted">Sajili kiasi cha mkopo na makato ya kila mwezi. Mfumo utakata kiasi kilichokubaliwa, bila kuzidi salio la deni au mshahara unaobaki baada ya makato mengine.</p>
   <form onSubmit={createAdvance} className="form-grid" style={{marginTop:12}}>
-   <label>Mtumishi<select required value={advanceMember} onChange={e=>setAdvanceMember(e.target.value)}><option value="">Chagua mtumishi</option>{profiles.map(p=><option key={p.staff_member_id} value={p.staff_member_id}>{(p.school_staff_directory as any)?.full_name||'Mtumishi'}</option>)}</select></label>
+   <label>Mtumishi<select required value={advanceMember} onChange={e=>setAdvanceMember(e.target.value)}><option value="">Chagua mtumishi</option>{staff.map(s=><option key={s.id} value={s.id}>{s.full_name}{s.employee_no?' ('+s.employee_no+')':''}</option>)}</select></label>
    <label>Kiasi cha mkopo (TSh)<input type="number" inputMode="numeric" min="1" step="1" required value={advanceAmount} onChange={e=>setAdvanceAmount(e.target.value)} /></label>
    <label>Makato ya kila mwezi (TSh)<input type="number" inputMode="numeric" min="1" step="1" required value={advanceMonthly} onChange={e=>setAdvanceMonthly(e.target.value)} /></label>
    <label>Tarehe ya mkopo<input type="date" required value={advanceDate} onChange={e=>setAdvanceDate(e.target.value)} /></label>
