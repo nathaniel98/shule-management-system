@@ -815,9 +815,8 @@ export default function FeesModule({ isAccountant = false }: { isAccountant?: bo
     for (let i = 0; i < Math.min(lines.length, 12); i++) {
       for (const candidate of delimiters) {
         const cells = splitLine(lines[i], candidate).map(normalize);
-        if (cells.some(x => ['admissionno','registrationno','regno','nambayausajili','payername','payer'].includes(x)) &&
-            cells.some(x => ['receiptnumber','receiptno','receipt','risiti'].includes(x)) &&
-            cells.some(x => ['amount','amountpaid','paidamount','kiasichalipwa'].includes(x))) {
+        if (cells.some(x => ['admissionno','admission','registrationno','regno','nambayausajili','payername','payer','studentname','name','jinalamwanafunzi'].includes(x)) &&
+            cells.some(x => ['amount','amountpaid','paidamount','paid','kiasi','kiasichalipwa','malipo'].includes(x))) {
           headerIndex = i; delimiter = candidate; headers = cells; break;
         }
       }
@@ -1910,11 +1909,11 @@ export default function FeesModule({ isAccountant = false }: { isAccountant?: bo
               <button type="button" style={{ ...smallButton, background: '#64748b' }} onClick={() => setShowFeeImport(false)}>Funga ✕</button>
             </div>
             <p style={{ color: '#64748b', fontSize: 14 }}>
-              Pakia CSV iliyotolewa Excel au bandika data kutoka Excel. Mfumo hutambua mwanafunzi kwa Namba ya Usajili ya shule, darasa na mwaka uliochagua.
+              Pakia faili la Excel (.xlsx au .xls) moja kwa moja, CSV, au bandika data kutoka Excel. Mfumo utasoma sheet ya kwanza yenye taarifa na kumtambua mwanafunzi kwa namba ya usajili au jina kamili ndani ya mwaka uliochagua.
             </p>
-            <label style={label}>Chagua faili (Excel, CSV, PDF au Word)
+            <label style={label}>Chagua faili la Excel au CSV
               <input style={input} type="file"
-                accept=".csv,.txt,.xlsx,.xls,.pdf,.docx,.doc,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
+                accept=".csv,.txt,.xlsx,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                 onChange={async e => {
                   const file = e.target.files?.[0];
                   if (!file) return;
@@ -1927,10 +1926,17 @@ export default function FeesModule({ isAccountant = false }: { isAccountant?: bo
                       extracted = await file.text();
                     } else if (ext === 'xlsx' || ext === 'xls') {
                       const XLSX = await import('xlsx');
-                      const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-                      extracted = workbook.SheetNames.map(name =>
-                        XLSX.utils.sheet_to_csv(workbook.Sheets[name])
-                      ).join('\n');
+                      const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+                      const firstDataSheet = workbook.SheetNames.find(name => {
+                        const sheet = workbook.Sheets[name];
+                        return sheet && XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' }).some((row: any) =>
+                          Array.isArray(row) && row.some((cell: any) => String(cell ?? '').trim() !== '')
+                        );
+                      });
+                      if (!firstDataSheet) throw new Error('Excel haina jedwali lenye taarifa.');
+                      extracted = XLSX.utils.sheet_to_csv(workbook.Sheets[firstDataSheet], { blankrows: false, dateNF: 'yyyy-mm-dd' });
+                      if (!extracted.trim()) throw new Error('Hakuna taarifa zilizopatikana kwenye Excel.');
+                      setMessage('Excel imesomwa kutoka sheet: ' + firstDataSheet + '. Kagua taarifa kabla ya ku-import.');
                     } else if (ext === 'pdf') {
                       const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
                       const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
