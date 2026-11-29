@@ -699,6 +699,19 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
           min-width: 220px;
         }
 
+        /* Subject-mark table has its own balanced columns so each subject heading sits directly above its marks. */
+        .reports-root .subject-marks-table {
+          width: max-content !important;
+          min-width: 100%;
+          table-layout: auto;
+        }
+
+        .reports-root .subject-marks-table th:nth-child(n+3),
+        .reports-root .subject-marks-table td:nth-child(n+3) {
+          min-width: 150px;
+          text-align: center;
+        }
+
         .reports-root .subject-card {
           border: 1px solid #e2e8f0;
           border-radius: 12px;
@@ -1177,13 +1190,13 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
             </p>
 
             <div className="report-table-wrap" style={tableWrap} role="region" aria-label="Jedwali la alama za wanafunzi kwa kila somo" tabIndex={0}>
-              <table className="report-table" style={{ ...tableStyle, minWidth: Math.max(850, 260 + subjects.length * 135) }}>
+              <table className="report-table subject-marks-table" style={{ ...tableStyle, minWidth: Math.max(520, 260 + subjects.length * 150) }}>
                 <thead>
                   <tr style={{ background: '#f1f5f9' }}>
                     <th style={cell}>Na.</th>
                     <th style={cell}>Jina la Mwanafunzi</th>
                     {subjects.map(subject => (
-                      <th key={subject.id} style={cell}>{subject.subject_name}</th>
+                      <th key={subject.id} style={{ ...cell, minWidth: 150, textAlign: 'center', whiteSpace: 'nowrap' }}>{subject.subject_name}</th>
                     ))}
                     <th style={cell}>Jumla</th>
                     <th style={cell}>Wastani %</th>
@@ -1202,7 +1215,7 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
                           <td style={cell}>{index + 1}</td>
                           <td style={{ ...cell, minWidth: 210, whiteSpace: 'nowrap' }}>{studentName(r.student)}</td>
                           {subjects.map(subject => (
-                            <td key={subject.id} style={{ ...cell, textAlign: 'center', whiteSpace: 'nowrap' }}>
+                            <td key={subject.id} style={{ ...cell, minWidth: 150, textAlign: 'center', whiteSpace: 'nowrap' }}>
                               {r.marks[subject.id] === null || r.marks[subject.id] === undefined
                                 ? '—'
                                 : `${r.marks[subject.id]} / ${subject.maximum_marks} (${grade((Number(r.marks[subject.id]) / subject.maximum_marks) * 100)})`}
