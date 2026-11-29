@@ -226,8 +226,23 @@ export default function FeesModule({ isAccountant = false }: { isAccountant?: bo
   }
 
   async function loadAccounts(structureRows: Structure[]) {
-    const ids = structureRows.map(x => x.id);
+    // Keep PostgREST URLs short when a school has many students/accounts.
+    const chunks = <T,>(items: T[], size = 100) =>
+      Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+        items.slice(i * size, (i + 1) * size)
+      );
+    const fetchInBatches = async <T,>(
+      items: string[],
+      fetchBatch: (batch: string[]) => Promise<{ data: T[] | null; error: any }>
+    ): Promise<T[]> => {
+      const batches = chunks(items);
+      const results = await Promise.all(batches.map(fetchBatch));
+      const failed = results.find(result => result.error);
+      if (failed?.error) throw failed.error;
+      return results.flatMap(result => result.data || []);
+    };
 
+    const ids = structureRows.map(x => x.id);
     if (!ids.length) {
       setAccounts([]);
       setPayments([]);
@@ -237,32 +252,22 @@ export default function FeesModule({ isAccountant = false }: { isAccountant?: bo
       return;
     }
 
-    const { data: accountData, error: accountError } = await supabase
-      .from('student_fee_accounts')
-      .select('*')
-      .in('fee_structure_id', ids);
-
-    if (accountError) throw accountError;
-    const accountRows = (accountData || []) as Account[];
+    const accountRows = await fetchInBatches<Account>(ids, batch =>
+      supabase.from('student_fee_accounts').select('*').in('fee_structure_id', batch)
+    );
     setAccounts(accountRows);
 
     const accountIds = accountRows.map(x => x.id);
-
-    if (accountIds.length) {
-      const { data, error } = await supabase
-        .from('fee_payments')
-        .select('*')
-        .in('student_fee_account_id', accountIds)
-        .order('payment_date', { ascending: false });
-
-      if (error) throw error;
-      setPayments((data || []) as Payment[]);
-    } else {
-      setPayments([]);
-    }
+    const paymentRows = accountIds.length
+      ? await fetchInBatches<Payment>(accountIds, batch =>
+          supabase.from('fee_payments').select('*')
+            .in('student_fee_account_id', batch)
+            .order('payment_date', { ascending: false })
+        )
+      : [];
+    setPayments(paymentRows);
 
     const enrollmentIds = accountRows.map(x => x.enrollment_id);
-
     if (!enrollmentIds.length) {
       setEnrollments([]);
       setStudents([]);
@@ -270,47 +275,30 @@ export default function FeesModule({ isAccountant = false }: { isAccountant?: bo
       return;
     }
 
-    const { data: enrollmentData, error: enrollmentError } = await supabase
-      .from('student_enrollments')
-      .select('*')
-      .in('id', enrollmentIds);
-
-    if (enrollmentError) throw enrollmentError;
-    const enrollmentRows = (enrollmentData || []) as Enrollment[];
+    const enrollmentRows = await fetchInBatches<Enrollment>(enrollmentIds, batch =>
+      supabase.from('student_enrollments').select('*').in('id', batch)
+    );
     setEnrollments(enrollmentRows);
 
     const streamIds = [...new Set(
-      enrollmentRows
-        .map(x => x.stream_id)
-        .filter((id): id is string => Boolean(id))
+      enrollmentRows.map(x => x.stream_id).filter((id): id is string => Boolean(id))
     )];
-
-    if (streamIds.length) {
-      const { data: streamData, error: streamError } = await supabase
-        .from('streams')
-        .select('id, class_id, stream_name')
-        .in('id', streamIds);
-
-      if (streamError) throw streamError;
-      setStreams((streamData || []) as Stream[]);
-    } else {
-      setStreams([]);
-    }
+    const streamRows = streamIds.length
+      ? await fetchInBatches<Stream>(streamIds, batch =>
+          supabase.from('streams').select('id, class_id, stream_name').in('id', batch)
+        )
+      : [];
+    setStreams(streamRows);
 
     const studentIds = [...new Set(enrollmentRows.map(x => x.student_id))];
-
-    if (!studentIds.length) {
-      setStudents([]);
-      return;
-    }
-
-    const { data: studentData, error: studentError } = await supabase
-      .from('students')
-      .select('id, admission_no, first_name, middle_name, last_name')
-      .in('id', studentIds);
-
-    if (studentError) throw studentError;
-    setStudents((studentData || []) as Student[]);
+    const studentRows = studentIds.length
+      ? await fetchInBatches<Student>(studentIds, batch =>
+          supabase.from('students')
+            .select('id, admission_no, first_name, middle_name, last_name')
+            .in('id', batch)
+        )
+      : [];
+    setStudents(studentRows);
   }
 
   async function loadSchoolData(id: string) {
