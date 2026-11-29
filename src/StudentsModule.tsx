@@ -121,21 +121,32 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
     return data.signedUrl;
   }
 
+  async function fetchAllStudents(id: string): Promise<Student[]> {
+    const pageSize = 500;
+    const allRows: Student[] = [];
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await supabase
+        .from('students')
+        .select('*')
+        .eq('school_id', id)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, from + pageSize - 1);
+      if (error) throw error;
+      const page = (data || []) as Student[];
+      allRows.push(...page);
+      if (page.length < pageSize) break;
+    }
+    return allRows;
+  }
+
   async function loadStudents(id = schoolId) {
     if (!id) {
       setStudents([]);
       return;
     }
 
-    const { data, error } = await supabase
-      .from('students')
-      .select('*')
-      .eq('school_id', id)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-
-    const rows = (data || []) as Student[];
+    const rows = await fetchAllStudents(id);
 
     const withPhotos = await Promise.all(
       rows.map(async student => ({
@@ -216,16 +227,7 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
         if (rows.length) {
           setSchoolId(rows[0].id);
 
-          const { data: studentData, error: studentError } =
-            await supabase
-              .from('students')
-              .select('*')
-              .eq('school_id', rows[0].id)
-              .order('created_at', { ascending: false });
-
-          if (studentError) throw studentError;
-
-          const studentRows = (studentData || []) as Student[];
+          const studentRows = await fetchAllStudents(rows[0].id);
 
           const withPhotos = await Promise.all(
             studentRows.map(async student => ({
