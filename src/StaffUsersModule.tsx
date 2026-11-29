@@ -657,12 +657,12 @@ export default function StaffUsersModule({ isSuperAdmin = false }: { isSuperAdmi
         </div>
         <p style={{ gridColumn: '1 / -1', margin: 0, color: '#64748b', fontSize: 12 }}>Kuhariri hapa hakubadilishi nenosiri la kuingia.</p>
       </form>}
-      {loading ? <p>Inapakia...</p> : accounts.length === 0 ? <p>Hakuna akaunti za wafanyakazi zilizotengenezwa bado.</p> : <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 650 }}>
-          <thead><tr><th style={{ textAlign: 'left', padding: 10 }}>Jina</th><th style={{ textAlign: 'left', padding: 10 }}>Barua pepe / Simu</th><th style={{ textAlign: 'left', padding: 10 }}>Jukumu</th><th style={{ textAlign: 'left', padding: 10 }}>Darasa</th><th style={{ textAlign: 'left', padding: 10 }}>Vitendo</th></tr></thead>
+      {loading ? <p>Inapakia...</p> : accounts.length === 0 ? <p>Hakuna akaunti za wafanyakazi zilizotengenezwa bado.</p> : <div style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'thin' }}>
+        <table style={{ width: 'max-content', minWidth: 760, borderCollapse: 'collapse', tableLayout: 'auto' }}>
+          <thead><tr>{['Jina', 'Barua pepe / Simu', 'Jukumu', 'Darasa', 'Vitendo'].map(title => <th key={title} style={{ textAlign: 'left', padding: 12, whiteSpace: 'nowrap' }}>{title}</th>)}</tr></thead>
           <tbody>{accounts.map(a => <tr key={a.id} style={{ borderTop: '1px solid #e2e8f0' }}>
-            <td style={{ padding: 10 }}>{a.display_name}</td><td style={{ padding: 10 }}>{a.email || a.phone || '—'}</td><td style={{ padding: 10 }}>{roleLabels[a.role]}</td><td style={{ padding: 10 }}>{classes.find(c => c.id === a.class_id)?.class_name || '—'}</td>
-            <td style={{ padding: 10, whiteSpace: 'nowrap' }}>
+            <td style={{ padding: 12, whiteSpace: 'nowrap', minWidth: 170 }}>{a.display_name}</td><td style={{ padding: 12, whiteSpace: 'nowrap', minWidth: 220 }}>{a.email || a.phone || '—'}</td><td style={{ padding: 12, whiteSpace: 'nowrap', minWidth: 150 }}>{roleLabels[a.role]}</td><td style={{ padding: 12, whiteSpace: 'nowrap', minWidth: 140 }}>{classes.find(c => c.id === a.class_id)?.class_name || '—'}</td>
+            <td style={{ padding: 12, whiteSpace: 'nowrap' }}>
               {!isSuperAdmin && <><button type="button" onClick={() => startEditAccount(a)} disabled={accountActionSaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#eaf2f8', color: '#173b5e', fontWeight: 700, marginRight: 6 }}>Hariri</button>
               <button type="button" onClick={() => deleteStaffAccount(a)} disabled={accountActionSaving} style={{ border: 0, borderRadius: 8, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700 }}>Futa</button></>}
             </td>
