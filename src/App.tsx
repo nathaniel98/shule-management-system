@@ -744,7 +744,7 @@ autoComplete="username"
               'academic-years': ['Ongeza mwaka wa masomo', 'Orodha ya miaka ya masomo'],
               exams: ['Tengeneza mtihani', 'Orodha ya mitihani'],
               results: ['Ingiza alama', 'Orodha ya matokeo'],
-              reports: ['Ripoti za wanafunzi', 'Ripoti za madarasa', 'Ripoti za matokeo', 'Ripoti za walimu'],
+              reports: ['Ripoti za wanafunzi', 'Ripoti za madarasa', 'Ripoti za matokeo'],
               fees: ['Mipangilio ya ada', 'Akaunti za wanafunzi', 'Risiti na malipo'],
               'staff-directory': ['Sajili mtumishi', 'Orodha ya watumishi'],
               'staff-payments': ['Salary Advance', 'Tengeneza payroll', 'Historia ya malipo'],
