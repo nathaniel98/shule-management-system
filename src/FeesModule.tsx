@@ -1736,6 +1736,7 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
                       <div style={{ color: '#64748b', fontSize: 13 }}>Darasa: {reportClassName(linked?.enrollment)} · Njia: {paymentRow.payment_method}</div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
                         {linked && <button type="button" style={{ ...smallButton, flex: '1 1 105px' }} onClick={() => printReceipt(paymentRow, linked.account, '80mm')}>Risiti 80mm</button>}
+                        {linked && <button type="button" style={{ ...smallButton, background: '#2563eb', flex: '1 1 105px' }} onClick={() => printReceipt(paymentRow, linked.account, 'A4')}>Risiti A4 (Letterhead)</button>}
                         {linked && <button type="button" style={{ ...smallButton, background: '#0f766e', flex: '1 1 75px' }} onClick={() => void editPayment(paymentRow, linked.account)}>Hariri</button>}
                         <button type="button" style={{ ...smallButton, background: '#b42318', flex: '1 1 65px' }} onClick={() => void deletePayment(paymentRow)}>Futa</button>
                       </div>
@@ -1757,6 +1758,7 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
                         <td style={cell}>TSh {money(paymentRow.amount)}</td>
                         <td style={cell}><div style={{ display: 'flex', gap: 6 }}>
                           {linked && <button type="button" style={smallButton} onClick={() => printReceipt(paymentRow, linked.account, '80mm')}>Risiti 80mm</button>}
+                          {linked && <button type="button" style={{ ...smallButton, background: '#2563eb' }} onClick={() => printReceipt(paymentRow, linked.account, 'A4')}>Risiti A4 (Letterhead)</button>}
                           {linked && <button type="button" style={{ ...smallButton, background: '#0f766e' }} onClick={() => void editPayment(paymentRow, linked.account)}>Hariri</button>}
                           <button type="button" style={{ ...smallButton, background: '#b42318' }} onClick={() => void deletePayment(paymentRow)}>Futa</button>
                         </div></td>
