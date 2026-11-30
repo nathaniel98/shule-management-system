@@ -904,7 +904,7 @@ autoComplete="username"
                 
               </div>
             </>
-            )}
+            }
             </DashboardSchoolLetterhead>
           ) : section === 'schools' && isSuperAdmin ? (
             <SchoolModule />
