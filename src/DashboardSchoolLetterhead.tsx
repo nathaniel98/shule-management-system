@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
 
 type School = { id:string; school_name:string; email?:string|null; phone?:string|null; address?:string|null };
 type Branding = { logo_path:string|null; letterhead_path:string|null };
 
-export default function DashboardSchoolLetterhead({ isSuperAdmin=false }:{isSuperAdmin?:boolean}) {
+export default function DashboardSchoolLetterhead({ isSuperAdmin=false, children }:{isSuperAdmin?:boolean; children:ReactNode}) {
   const [schools,setSchools]=useState<School[]>([]);
   const [schoolId,setSchoolId]=useState('');
   const [school,setSchool]=useState<School|null>(null);
@@ -66,7 +66,7 @@ export default function DashboardSchoolLetterhead({ isSuperAdmin=false }:{isSupe
 
   const letterheadUrl=publicUrl(branding?.letterhead_path);
   const logoUrl=publicUrl(branding?.logo_path);
-  return <section aria-label="Letterhead ya shule" style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:16,padding:'clamp(12px,2.5vw,20px)',marginBottom:20,boxShadow:'0 1px 3px rgba(15,23,42,.04)'}}>
+  return <section aria-label="Letterhead na muhtasari wa shule" style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:16,padding:'clamp(12px,2.5vw,20px)',marginBottom:20,boxShadow:'0 1px 3px rgba(15,23,42,.04)'}}>
     {isSuperAdmin&&<label style={{display:'grid',gap:6,marginBottom:12,color:'#475569',fontWeight:650}}>Chagua shule kuona Letterhead yake
       <select value={schoolId} onChange={e=>setSchoolId(e.target.value)} style={{width:'100%',padding:11,border:'1px solid #cbd5e1',borderRadius:9,background:'#fff'}}>
         <option value="">Chagua shule</option>{schools.map(item=><option key={item.id} value={item.id}>{item.school_name}</option>)}
@@ -81,5 +81,6 @@ export default function DashboardSchoolLetterhead({ isSuperAdmin=false }:{isSupe
           <p style={{margin:0,color:'#64748b',fontSize:13}}>{[school?.address,school?.phone,school?.email].filter(Boolean).join(' • ')||'Pakia Letterhead kwenye Mipangilio ya Shule ili ionekane hapa.'}</p>
         </div>
       </div>}
+    <div style={{marginTop:20}}>{children}</div>
   </section>;
 }
