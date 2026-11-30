@@ -1014,9 +1014,9 @@ autoComplete="username"
           ) : section === 'salary-setup' ? (
             <StaffSalarySetupModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} isAccountant={isAccountant} view={activeMenuAction === 'salary-setup:0' ? 'form' : activeMenuAction === 'salary-setup:1' ? 'list' : 'all'} />
           ) : section === 'settings' ? (
-            <SchoolSettingsModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} />
+            <SchoolSettingsModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'settings:0' ? 'settings' : activeMenuAction === 'settings:1' ? 'letterhead' : 'all'} />
           ) : section === 'users' && (isSuperAdmin || staffRole === 'school_admin') ? (
-            <StaffUsersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} />
+            <StaffUsersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'users:0' ? 'create' : activeMenuAction === 'users:1' ? 'list' : 'all'} />
           ) : (
             <section className="panel module-panel">
               <div className="module-icon">
