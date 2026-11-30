@@ -1734,11 +1734,11 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
                       <div style={{ color: '#64748b', fontSize: 13 }}>Tarehe: {paymentRow.payment_date}</div>
                       <div style={{ color: '#334155' }}>Mwanafunzi: {reportStudentName(linked?.student)}</div>
                       <div style={{ color: '#64748b', fontSize: 13 }}>Darasa: {reportClassName(linked?.enrollment)} · Njia: {paymentRow.payment_method}</div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
-                        {linked && <button type="button" style={{ ...smallButton, flex: '1 1 105px' }} onClick={() => printReceipt(paymentRow, linked.account, '80mm')}>Risiti 80mm</button>}
-                        {linked && <button type="button" style={{ ...smallButton, background: '#2563eb', flex: '1 1 105px' }} onClick={() => printReceipt(paymentRow, linked.account, 'A4')}>Risiti A4 (Letterhead)</button>}
-                        {linked && <button type="button" style={{ ...smallButton, background: '#0f766e', flex: '1 1 75px' }} onClick={() => void editPayment(paymentRow, linked.account)}>Hariri</button>}
-                        <button type="button" style={{ ...smallButton, background: '#b42318', flex: '1 1 65px' }} onClick={() => void deletePayment(paymentRow)}>Futa</button>
+                      <div style={{ display: 'flex', flexWrap: 'nowrap', gap: 7, width: '100%', minWidth: 0, overflowX: 'auto', overflowY: 'hidden', paddingBottom: 4, WebkitOverflowScrolling: 'touch' }}>
+                        {linked && <button type="button" style={{ ...smallButton, flex: '0 0 auto', whiteSpace: 'nowrap' }} onClick={() => printReceipt(paymentRow, linked.account, '80mm')}>Risiti 80mm</button>}
+                        {linked && <button type="button" style={{ ...smallButton, background: '#2563eb', flex: '0 0 auto', whiteSpace: 'nowrap' }} onClick={() => printReceipt(paymentRow, linked.account, 'A4')}>Risiti A4 (Letterhead)</button>}
+                        {linked && <button type="button" style={{ ...smallButton, background: '#0f766e', flex: '0 0 auto', whiteSpace: 'nowrap' }} onClick={() => void editPayment(paymentRow, linked.account)}>Hariri</button>}
+                        <button type="button" style={{ ...smallButton, background: '#b42318', flex: '0 0 auto', whiteSpace: 'nowrap' }} onClick={() => void deletePayment(paymentRow)}>Futa</button>
                       </div>
                     </div>;
                   })}
