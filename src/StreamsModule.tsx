@@ -360,6 +360,27 @@ export default function StreamsModule({ view = 'all' }: { view?: 'all' | 'add' |
           </span>
         </div>
 
+        <div className="mb-4">
+          <label className="mb-1 block text-sm font-medium">Chagua shule</label>
+          <select
+            value={schoolId}
+            disabled={!isPlatformAdmin}
+            onChange={(e) => {
+              setSchoolId(e.target.value);
+              resetForm();
+              setSearch('');
+            }}
+            className="w-full rounded-lg border p-3"
+          >
+            <option value="">Chagua shule</option>
+            {schools.map((school) => (
+              <option key={school.id} value={school.id}>
+                {school.school_name}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
