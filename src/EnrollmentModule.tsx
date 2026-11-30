@@ -691,12 +691,17 @@ export default function EnrollmentModule({ view = 'all' }: { view?: 'all' | 'reg
     }}>
       <section style={cardStyle}>
         <h2 style={{ marginTop: 0, color: '#173b5e' }}>
-          Usajili wa Wanafunzi Madarasani
+          {view === 'register' ? 'Sajili Wanafunzi Darasani' : view === 'transfer' ? 'Hamisha Darasa / Mkondo' : view === 'list' ? 'Orodha ya Usajili' : 'Usajili wa Wanafunzi Madarasani'}
         </h2>
 
         <p style={{ color: '#64748b' }}>
-          Unganisha wanafunzi waliosajiliwa na madarasa yao.
-          Huhitaji kusajili taarifa za mwanafunzi tena.
+          {view === 'register'
+            ? 'Chagua darasa na mkondo, kisha wapangie wanafunzi ambao bado hawajasajiliwa kwenye mwaka huu.'
+            : view === 'transfer'
+              ? 'Chagua darasa la sasa, kisha teua wanafunzi na darasa jipya la kuwahamishia.'
+              : view === 'list'
+                ? 'Tazama, tafuta na hariri wanafunzi waliosajiliwa kwenye darasa na mwaka wa masomo.'
+                : 'Unganisha wanafunzi waliosajiliwa na madarasa yao. Huhitaji kusajili taarifa za mwanafunzi tena.'}
         </p>
 
         {error && (
@@ -923,7 +928,7 @@ export default function EnrollmentModule({ view = 'all' }: { view?: 'all' | 'reg
               Wanafunzi Waliopo Darasani ({enrolledStudents.length})
             </h3>
 
-            {enrolledStudents.length > 0 && (
+            {enrolledStudents.length > 0 && (view === 'all' || view === 'transfer') && (
               <div style={{ display: 'grid', gap: 12, marginBottom: 16, padding: 14, border: '1px solid #dbeafe', borderRadius: 12, background: '#f8fbff' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 9, fontWeight: 600 }}>
                   <input
@@ -1004,13 +1009,13 @@ export default function EnrollmentModule({ view = 'all' }: { view?: 'all' | 'reg
                         padding: '10px 12px',
                       }}
                     >
-                      <input
+                      {(view === 'all' || view === 'transfer') && <input
                         type="checkbox"
                         aria-label={`Chagua ${studentName(student)} kwa uhamisho`}
                         checked={selectedEnrollmentIds.includes(enrollment.id)}
                         onChange={event => toggleEnrollmentSelection(enrollment.id, event.target.checked)}
                         style={{ flex: '0 0 auto' }}
-                      />
+                      />}
                       <span style={{
                         whiteSpace: 'nowrap',
                         minWidth: 'max-content',
