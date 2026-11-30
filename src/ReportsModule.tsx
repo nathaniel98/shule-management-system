@@ -1128,9 +1128,6 @@ export default function ReportsModule({ onEditResults, view = 'all' }: { onEditR
                 <strong style={{ fontSize: 23 }}>{value}</strong>
               </div>
             ))}
-          </section>
-
-          {(view === 'all' || view === 'students' || view === 'results') && (
           </section>}
 
           {(view === 'all' || view === 'students' || view === 'classes') && <section className="no-print" style={card}>
@@ -1183,14 +1180,12 @@ export default function ReportsModule({ onEditResults, view = 'all' }: { onEditR
                 </tbody>
               </table>
             </div>
-          </section>
-
-          )}
+          </section>}
 
           {(view === 'all' || view === 'classes' || view === 'results') && (
           </section>}
 
-          {(view === 'all' || view === 'results') &&           <section className="no-print" style={card}>
+          {(view === 'all' || view === 'results') && <section className="no-print" style={card}>
             <h3 style={{ marginTop: 0 }}>Alama kwa Kila Somo</h3>
             <p style={{ color: '#64748b', marginTop: 0 }}>
               Jedwali linaonyesha alama za kila mwanafunzi kwa kila somo.
@@ -1307,9 +1302,7 @@ export default function ReportsModule({ onEditResults, view = 'all' }: { onEditR
                 </tbody>
               </table>
             </div>
-          </section>}
-
-
+          </section>
           )}
 
           <div className="student-print-only" style={{ display: view === 'all' || view === 'students' ? undefined : 'none' }}>
