@@ -1209,14 +1209,14 @@ export default function ExamsModule({ view = 'all' }: { view?: 'all' | 'add' | '
           )}
         </div>
       </form>
-      ) : (
+      ) : isStaffTeacher ? (
         <div className="exam-panel">
           <h3>Mitihani ya shule</h3>
           <p style={{ color: '#64748b', margin: 0 }}>
             Unaweza kuona mitihani ya shule yako hapa. Usajili, uhariri na ufutaji wa mitihani unasimamiwa na School Admin.
           </p>
         </div>
-      )}
+      ) : null}
 
       {(view === 'all' || view === 'list') && <section>
         <div className="exam-list-head">
