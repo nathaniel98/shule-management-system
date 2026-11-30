@@ -1000,7 +1000,7 @@ autoComplete="username"
           ) : section === 'academic-years' ? (
             <AcademicYearsModule isReadOnly={isAccountant} view={activeMenuAction === 'academic-years:0' ? 'add' : activeMenuAction === 'academic-years:1' ? 'list' : 'all'} />
           ) : section === 'exams' ? (
-            <ExamsModule />
+            <ExamsModule view={activeMenuAction === 'exams:0' ? 'add' : activeMenuAction === 'exams:1' ? 'list' : 'all'} />
           ) : section === 'results' ? (
             <ResultsModule />
           ) : section === 'reports' ? (
