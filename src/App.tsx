@@ -77,7 +77,7 @@ const nav: { id: Section; label: string; icon: any }[] = [
   { id: 'reports', label: 'Ripoti', icon: Activity },
   { id: 'fees', label: 'Ada na Malipo', icon: Wallet },
   { id: 'staff-directory', label: 'Watumishi', icon: Users },
-  { id: 'staff-payments', label: 'Malipo ya Watumishi', icon: Wallet },
+  { id: 'staff-payments', label: 'Salary Advance / Malipo ya Watumishi', icon: Wallet },
   { id: 'salary-setup', label: 'Usanidi wa Mishahara', icon: Wallet },
   { id: 'settings', label: 'Mipangilio', icon: Settings },
   { id: 'users', label: 'Watumiaji', icon: ShieldCheck }
@@ -588,7 +588,7 @@ function App() {
         ? nav.filter(item => ['dashboard', 'students', 'exams', 'results'].includes(item.id))
         : isRegularTeacher
           ? nav.filter(item => ['dashboard', 'students', 'subjects', 'exams', 'results'].includes(item.id))
-          : nav.filter(item => !['schools', 'staff-directory', 'staff-payments'].includes(item.id));
+          : nav.filter(item => !['schools', 'staff-directory'].includes(item.id));
   const current = nav.find(n => n.id === section)!;
 
   // School registration is a platform-owner function, never a school-admin function.
@@ -928,7 +928,7 @@ autoComplete="username"
             <FeesModule isAccountant={isAccountant} />
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
             <AccountantStaffDirectory isSuperAdmin={isSuperAdmin} />
-          ) : section === 'staff-payments' && (isAccountant || isSuperAdmin) ? (
+          ) : section === 'staff-payments' && (isAccountant || isSuperAdmin || staffRole === 'school_admin') ? (
             <AccountantPayrollModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'salary-setup' && !isAccountant ? (
             <StaffSalarySetupModule isSuperAdmin={isSuperAdmin} />
