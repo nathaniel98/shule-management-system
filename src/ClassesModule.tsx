@@ -646,8 +646,8 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
             </div>
           )}
         </section>
-      </>)}
       )}
+      </>)}
     </div>
   );
 }
