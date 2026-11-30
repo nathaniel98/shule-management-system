@@ -1006,7 +1006,7 @@ autoComplete="username"
           ) : section === 'reports' ? (
             <ReportsModule key={`${section}-${activeMenuAction}`} onEditResults={() => { setSection('results'); setActiveMenuAction('results:0'); }} view={activeMenuAction === 'reports:0' ? 'students' : activeMenuAction === 'reports:1' ? 'classes' : activeMenuAction === 'reports:2' ? 'results' : 'all'} />
           ) : section === 'fees' ? (
-            <FeesModule key={`${section}-${activeMenuAction}`} isAccountant={isAccountant} initialTab={activeMenuAction === 'fees:0' ? 'setup' : activeMenuAction === 'fees:3' ? 'reports' : 'accounts'} />
+            <FeesModule key={`${section}-${activeMenuAction}`} isAccountant={isAccountant} initialTab={activeMenuAction === 'fees:0' ? 'setup' : activeMenuAction === 'fees:2' ? 'payments' : activeMenuAction === 'fees:3' ? 'reports' : 'accounts'} />
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
             <AccountantStaffDirectory isSuperAdmin={isSuperAdmin} />
           ) : section === 'staff-payments' && (isAccountant || isSuperAdmin || staffRole === 'school_admin') ? (
