@@ -354,7 +354,7 @@ const styles = `
 }
 `;
 
-export default function ExamsModule() {
+export default function ExamsModule({ view = 'all' }: { view?: 'all' | 'add' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [isStaffTeacher, setIsStaffTeacher] = useState(false);
   const [years, setYears] = useState<AcademicYear[]>([]);
@@ -920,7 +920,7 @@ export default function ExamsModule() {
         </div>
       )}
 
-      {!isStaffTeacher ? (
+      {!isStaffTeacher && (view === 'all' || view === 'add') ? (
       <form id="exam-form" className="exam-panel" onSubmit={saveExam}>
         <h3>
           {editingId ? 'Hariri Mtihani' : 'Sajili Mtihani Mpya'}
@@ -1218,7 +1218,7 @@ export default function ExamsModule() {
         </div>
       )}
 
-      <section>
+      {(view === 'all' || view === 'list') && <section>
         <div className="exam-list-head">
           <h3>Orodha ya Mitihani</h3>
 
@@ -1312,7 +1312,7 @@ export default function ExamsModule() {
             ))}
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }
