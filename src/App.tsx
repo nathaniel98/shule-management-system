@@ -1010,9 +1010,9 @@ autoComplete="username"
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
             <AccountantStaffDirectory isSuperAdmin={isSuperAdmin} />
           ) : section === 'staff-payments' && (isAccountant || isSuperAdmin || staffRole === 'school_admin') ? (
-            <AccountantPayrollModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} />
+            <AccountantPayrollModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'staff-payments:0' ? 'advance' : activeMenuAction === 'staff-payments:1' ? 'generate' : activeMenuAction === 'staff-payments:2' ? 'history' : 'all'} />
           ) : section === 'salary-setup' ? (
-            <StaffSalarySetupModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} isAccountant={isAccountant} />
+            <StaffSalarySetupModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} isAccountant={isAccountant} view={activeMenuAction === 'salary-setup:0' ? 'form' : activeMenuAction === 'salary-setup:1' ? 'list' : 'all'} />
           ) : section === 'settings' ? (
             <SchoolSettingsModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} />
           ) : section === 'users' && (isSuperAdmin || staffRole === 'school_admin') ? (
