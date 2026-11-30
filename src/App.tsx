@@ -577,7 +577,7 @@ function App() {
   const isAcademic = staffRole === 'academic';
   const isAccountant = staffRole === 'accountant';
   const academicSections = ['dashboard', 'students', 'enrollment', 'teachers', 'classes', 'streams', 'subjects', 'academic-years', 'exams', 'results', 'reports'];
-  const accountantSections = ['dashboard', 'students', 'academic-years', 'fees', 'staff-directory', 'staff-payments'];
+  const accountantSections = ['dashboard', 'students', 'academic-years', 'fees', 'staff-directory', 'staff-payments', 'salary-setup'];
   const visibleNav = isSuperAdmin
     ? nav
     : isAccountant
@@ -930,8 +930,8 @@ autoComplete="username"
             <AccountantStaffDirectory isSuperAdmin={isSuperAdmin} />
           ) : section === 'staff-payments' && (isAccountant || isSuperAdmin || staffRole === 'school_admin') ? (
             <AccountantPayrollModule isSuperAdmin={isSuperAdmin} />
-          ) : section === 'salary-setup' && !isAccountant ? (
-            <StaffSalarySetupModule isSuperAdmin={isSuperAdmin} />
+          ) : section === 'salary-setup' ? (
+            <StaffSalarySetupModule isSuperAdmin={isSuperAdmin} isAccountant={isAccountant} />
           ) : section === 'settings' ? (
             <SchoolSettingsModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'users' && (isSuperAdmin || staffRole === 'school_admin') ? (
