@@ -22,7 +22,7 @@ const roleLabels: Record<StaffRole, string> = {
   academic: 'Academic',
 };
 
-export default function StaffUsersModule({ isSuperAdmin = false, view = 'all' }: { isSuperAdmin?: boolean; view?: 'create' | 'list' | 'all' }) {
+export default function StaffUsersModule({ isSuperAdmin = false, view = 'all' }: { isSuperAdmin?: boolean; view?: 'create' | 'list' | 'class-assignment' | 'all' }) {
   const [schoolId, setSchoolId] = useState('');
   const [schools, setSchools] = useState<{ id: string; school_name: string; school_code: string }[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -608,7 +608,7 @@ export default function StaffUsersModule({ isSuperAdmin = false, view = 'all' }:
         {staffDirectory.length === 0 && <p>Hakuna watumishi waliosajiliwa bado.</p>}
       </div>
     </section>}
-    {view !== 'list' && <section className="staff-users-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18, minWidth: 0, maxWidth: '100%' }}>
+    {(view === 'all' || view === 'create') && <section className="staff-users-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18, minWidth: 0, maxWidth: '100%' }}>
       <h2 style={{ marginTop: 0 }}>Usimamizi wa Watumiaji</h2>
       <p style={{ color: '#64748b' }}>{isSuperAdmin ? 'Unaangalia akaunti na majukumu ya watumiaji wa shule uliyochagua.' : 'School Admin anaweza kutengeneza akaunti za wafanyakazi wa shule yake na kuwapa majukumu.'}</p>
       {error && <div role="alert" style={{ background: '#fff1f0', color: '#b42318', padding: 12, borderRadius: 9, marginBottom: 12 }}>{error}</div>}
@@ -635,7 +635,7 @@ export default function StaffUsersModule({ isSuperAdmin = false, view = 'all' }:
       </form>}
       {!isSuperAdmin && <p style={{ fontSize: 12, color: '#64748b', marginBottom: 0 }}>Unaweza kutumia barua pepe au namba ya simu kuingia, pamoja na nenosiri. Jaza angalau kimoja kati ya hivyo.</p>}
     </section>}
-    {view !== 'create' && <section style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
+    {(view === 'all' || view === 'list') && <section style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
       <h3 style={{ marginTop: 0 }}>Watumiaji wa shule hii</h3>
       {!isSuperAdmin && editingAccount && <form onSubmit={saveAccountChanges} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(210px,100%),1fr))', gap: 12, padding: 14, marginBottom: 16, border: '1px solid #bfdbfe', borderRadius: 12, background: '#f8fbff' }}>
         <h4 style={{ gridColumn: '1 / -1', margin: 0 }}>Hariri taarifa za {editingAccount.display_name}</h4>
@@ -670,7 +670,7 @@ export default function StaffUsersModule({ isSuperAdmin = false, view = 'all' }:
         </table>
       </div>}
     </section>}
-    {view === 'all' && <section style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
+    {(view === 'all' || view === 'class-assignment') && <section style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
       <h3 style={{ marginTop: 0 }}>Kupanga mwalimu wa darasa</h3>
       <p style={{ color: '#64748b' }}>Chagua mwalimu mwenye jukumu la Mwalimu au Mwalimu wa darasa na umpatie darasa analolisimamia. Jukumu lake la msingi halitabadilika.</p>
       {!isSuperAdmin && <form className="staff-users-form" onSubmit={assignClassTeacher} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, minWidth: 0 }}>
