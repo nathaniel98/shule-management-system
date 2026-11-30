@@ -1238,9 +1238,7 @@ export default function ReportsModule({ onEditResults, view = 'all' }: { onEditR
                 </tbody>
               </table>
             </div>
-          </section>
-
-          )}
+          </section>}
 
           {(view === 'all' || view === 'classes' || view === 'results') && (
           <section className="no-print" style={card}>
