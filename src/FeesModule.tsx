@@ -67,7 +67,7 @@ const cell: React.CSSProperties = {
   whiteSpace: 'nowrap', fontSize: 14
 };
 
-export default function FeesModule({ isAccountant = false }: { isAccountant?: boolean }) {
+export default function FeesModule({ isAccountant = false, initialTab }: { isAccountant?: boolean; initialTab?: 'setup' | 'accounts' | 'reports' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [years, setYears] = useState<Year[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -82,7 +82,7 @@ export default function FeesModule({ isAccountant = false }: { isAccountant?: bo
   const [schoolId, setSchoolId] = useState('');
   const [yearId, setYearId] = useState('');
   const [classId, setClassId] = useState('');
-  const [tab, setTab] = useState<'setup' | 'accounts' | 'reports'>(isAccountant ? 'accounts' : 'setup');
+  const [tab, setTab] = useState<'setup' | 'accounts' | 'reports'>(initialTab || (isAccountant ? 'accounts' : 'setup'));
   const [reportPeriod, setReportPeriod] = useState<'month' | 'year'>('month');
   const [reportMonth, setReportMonth] = useState(() => today().slice(5, 7));
   const [reportCalendarYear, setReportCalendarYear] = useState(() => today().slice(0, 4));
