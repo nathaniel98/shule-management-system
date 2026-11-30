@@ -1267,13 +1267,12 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
         gap: 12, marginBottom: 20
       }}>
         <div>
-          <h2 style={{ margin: 0, color: '#173b5e' }}>Ada na Malipo</h2>
-          <p style={{ margin: '6px 0 0', color: '#64748b' }}>
-            Usimamizi wa ada, akaunti za wanafunzi na risiti za malipo
-          </p>
-          <h3 style={{ margin: '14px 0 0', color: '#173b5e', fontSize: 20 }}>
+          <h2 style={{ margin: 0, color: '#173b5e' }}>
             {tab === 'setup' ? 'Mipangilio ya Ada' : tab === 'accounts' ? 'Akaunti za Wanafunzi' : tab === 'payments' ? 'Risiti na Malipo' : 'Ripoti za Ada'}
-          </h3>
+          </h2>
+          <p style={{ margin: '6px 0 0', color: '#64748b' }}>
+            {tab === 'setup' ? 'Weka na simamia viwango vya ada za shule.' : tab === 'accounts' ? 'Simamia akaunti na madeni ya ada za wanafunzi.' : tab === 'payments' ? 'Angalia malipo yaliyopokelewa na usimamie risiti.' : 'Angalia makusanyo, madeni na muhtasari wa ada.'}
+          </p>
         </div>
       </div>
 
