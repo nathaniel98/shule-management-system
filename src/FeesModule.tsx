@@ -67,7 +67,7 @@ const cell: React.CSSProperties = {
   whiteSpace: 'nowrap', fontSize: 14
 };
 
-export default function FeesModule({ isAccountant = false, initialTab }: { isAccountant?: boolean; initialTab?: 'setup' | 'accounts' | 'reports' }) {
+export default function FeesModule({ isAccountant = false, initialTab }: { isAccountant?: boolean; initialTab?: 'setup' | 'accounts' | 'payments' | 'reports' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [years, setYears] = useState<Year[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -82,7 +82,7 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
   const [schoolId, setSchoolId] = useState('');
   const [yearId, setYearId] = useState('');
   const [classId, setClassId] = useState('');
-  const [tab, setTab] = useState<'setup' | 'accounts' | 'reports'>(initialTab || (isAccountant ? 'accounts' : 'setup'));
+  const [tab, setTab] = useState<'setup' | 'accounts' | 'payments' | 'reports'>(initialTab || (isAccountant ? 'accounts' : 'setup'));
   const [reportPeriod, setReportPeriod] = useState<'month' | 'year'>('month');
   const [reportMonth, setReportMonth] = useState(() => today().slice(5, 7));
   const [reportCalendarYear, setReportCalendarYear] = useState(() => today().slice(0, 4));
@@ -1358,6 +1358,9 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
         <button style={tabButton(tab === 'accounts')} onClick={() => setTab('accounts')}>
           Akaunti za Wanafunzi
         </button>
+        <button style={tabButton(tab === 'payments')} onClick={() => setTab('payments')}>
+          Risiti na Malipo
+        </button>
         <button style={tabButton(tab === 'reports')} onClick={() => setTab('reports')}>
           Ripoti za Ada
         </button>
@@ -1717,6 +1720,42 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
                           <td style={cell} colSpan={9}>Hakuna akaunti zilizopatikana.</td>
                         </tr>
                       )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tab === 'payments' && (
+            <div style={{ display: 'grid', gap: 16 }}>
+              <div style={card}>
+                <h3 style={{ marginTop: 0, color: '#173b5e' }}>Risiti na Malipo</h3>
+                <p style={{ color: '#64748b', fontSize: 13 }}>Orodha ya malipo yaliyopokelewa kwa mwaka wa masomo uliochaguliwa. Unaweza kuchapisha risiti, kuhariri au kufuta malipo.</p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 14 }}>
+                  <div><span style={{ color: '#64748b', fontSize: 13 }}>Jumla ya malipo</span><strong style={{ display: 'block', color: '#173b5e', fontSize: 20 }}>TSh {money(reportPayments.reduce((sum, p) => sum + Number(p.amount), 0))}</strong></div>
+                  <div><span style={{ color: '#64748b', fontSize: 13 }}>Idadi ya risiti</span><strong style={{ display: 'block', color: '#173b5e', fontSize: 20 }}>{reportPayments.length}</strong></div>
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', minWidth: 720, borderCollapse: 'collapse' }}>
+                    <thead><tr>{['Tarehe', 'Namba ya Risiti', 'Mwanafunzi', 'Darasa', 'Njia ya Malipo', 'Kiasi (TSh)', 'Vitendo'].map(x => <th key={x} style={{ ...cell, background: '#f1f5f9', textAlign: 'left' }}>{x}</th>)}</tr></thead>
+                    <tbody>{reportPayments.map(paymentRow => {
+                      const linked = reportRows.find(row => row.account.id === paymentRow.student_fee_account_id);
+                      return <tr key={paymentRow.id}>
+                        <td style={cell}>{paymentRow.payment_date}</td>
+                        <td style={cell}>{paymentRow.receipt_number}</td>
+                        <td style={cell}>{reportStudentName(linked?.student)}</td>
+                        <td style={cell}>{reportClassName(linked?.enrollment)}</td>
+                        <td style={cell}>{paymentRow.payment_method}</td>
+                        <td style={cell}>TSh {money(paymentRow.amount)}</td>
+                        <td style={cell}><div style={{ display: 'flex', gap: 6 }}>
+                          {linked && <button type="button" style={smallButton} onClick={() => printReceipt(paymentRow, linked.account, '80mm')}>Risiti 80mm</button>}
+                          {linked && <button type="button" style={{ ...smallButton, background: '#0f766e' }} onClick={() => void editPayment(paymentRow, linked.account)}>Hariri</button>}
+                          <button type="button" style={{ ...smallButton, background: '#b42318' }} onClick={() => void deletePayment(paymentRow)}>Futa</button>
+                        </div></td>
+                      </tr>;
+                    })}
+                    {!reportPayments.length && <tr><td style={cell} colSpan={7}>Hakuna malipo yaliyopatikana kwa mwaka huu wa masomo.</td></tr>}
                     </tbody>
                   </table>
                 </div>
