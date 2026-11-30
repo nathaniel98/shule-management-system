@@ -17,6 +17,7 @@ import AcademicYearsModule from './AcademicYearsModule';
 import AccountantStaffDirectory from './AccountantStaffDirectory';
 import AccountantPayrollModule from './AccountantPayrollModule';
 import StaffSalarySetupModule from './StaffSalarySetupModule';
+import DashboardSchoolLetterhead from './DashboardSchoolLetterhead';
 
 import {
   Activity,
@@ -809,6 +810,8 @@ autoComplete="username"
               <ChevronDown size={15} />
             </button>
           </div>
+
+          {section === 'dashboard' && <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin} />}
 
           {section === 'dashboard' ? (
             isClassTeacher ? (
