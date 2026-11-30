@@ -63,7 +63,7 @@ const cardStyle: React.CSSProperties = {
   padding: 20,
 };
 
-export default function EnrollmentModule() {
+export default function EnrollmentModule({ view = 'all' }: { view?: 'all' | 'register' | 'transfer' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [streams, setStreams] = useState<Stream[]>([]);
@@ -802,7 +802,7 @@ export default function EnrollmentModule() {
 
       {classId && (
         <>
-          <section style={cardStyle}>
+          {(view === 'all' || view === 'register') && <section style={cardStyle}>
             <h3 style={{ marginTop: 0 }}>
               Ongeza Wanafunzi Darasani
             </h3>
@@ -916,9 +916,9 @@ export default function EnrollmentModule() {
                 </button>
               </>
             )}
-          </section>
+          </section>}
 
-          <section style={cardStyle}>
+          {(view === 'all' || view === 'transfer' || view === 'list') && <section style={cardStyle}>
             <h3 style={{ marginTop: 0 }}>
               Wanafunzi Waliopo Darasani ({enrolledStudents.length})
             </h3>
@@ -1153,11 +1153,11 @@ export default function EnrollmentModule() {
                 })}
               </div>
             )}
-          </section>
+          </section>}
         </>
       )}
 
-      {!classId && (
+      {!classId && (view === 'all' || view === 'register') && (
         <div style={{
           background: '#eff6ff',
           color: '#1e40af',
