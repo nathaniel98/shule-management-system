@@ -1727,9 +1727,9 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
                   {reportPayments.map(paymentRow => {
                     const linked = reportRows.find(row => row.account.id === paymentRow.student_fee_account_id);
                     return <div key={paymentRow.id} style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 12, background: '#fff', minWidth: 0, maxWidth: '100%', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
-                      <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 14, width: 'max-content', minWidth: '100%', whiteSpace: 'nowrap' }}>
-                        <strong style={{ color: '#173b5e', flex: '0 0 auto' }}>{paymentRow.receipt_number}</strong>
-                        <strong style={{ color: '#173b5e', flex: '0 0 auto' }}>TSh {money(paymentRow.amount)}</strong>
+                      <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 14, width: 'max-content', minWidth: '100%', whiteSpace: 'nowrap', fontWeight: 400 }}>
+                        <span style={{ color: '#173b5e', flex: '0 0 auto', fontWeight: 400 }}>{paymentRow.receipt_number}</span>
+                        <span style={{ color: '#173b5e', flex: '0 0 auto', fontWeight: 400 }}>TSh {money(paymentRow.amount)}</span>
                         <span style={{ color: '#64748b', fontSize: 13, flex: '0 0 auto' }}>Tarehe: {paymentRow.payment_date}</span>
                         <span style={{ color: '#334155', flex: '0 0 auto' }}>Mwanafunzi: {reportStudentName(linked?.student)}</span>
                         <span style={{ color: '#64748b', fontSize: 13, flex: '0 0 auto' }}>Darasa: {reportClassName(linked?.enrollment)} · Njia: {paymentRow.payment_method}</span>
