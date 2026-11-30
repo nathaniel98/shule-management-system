@@ -750,7 +750,7 @@ autoComplete="username"
               'staff-payments': ['Salary Advance', 'Tengeneza payroll', 'Historia ya malipo'],
               'salary-setup': ['Weka mishahara', 'Orodha ya mishahara'],
               settings: ['Mipangilio ya shule', 'Letterhead ya shule'],
-              users: ['Tengeneza akaunti', 'Orodha ya watumiaji']
+              users: ['Tengeneza akaunti', 'Orodha ya watumiaji', 'Ugawaji wa walimu wa madarasa']
             };
             const items = children[n.id] || [n.label];
             const isOpen = expandedMenu === n.id;
@@ -1016,7 +1016,7 @@ autoComplete="username"
           ) : section === 'settings' ? (
             <SchoolSettingsModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'settings:0' ? 'settings' : activeMenuAction === 'settings:1' ? 'letterhead' : 'all'} />
           ) : section === 'users' && (isSuperAdmin || staffRole === 'school_admin') ? (
-            <StaffUsersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'users:0' ? 'create' : activeMenuAction === 'users:1' ? 'list' : 'all'} />
+            <StaffUsersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'users:0' ? 'create' : activeMenuAction === 'users:1' ? 'list' : activeMenuAction === 'users:2' ? 'class-assignment' : 'all'} />
           ) : (
             <section className="panel module-panel">
               <div className="module-icon">
