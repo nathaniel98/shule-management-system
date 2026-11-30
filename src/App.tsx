@@ -1004,7 +1004,7 @@ autoComplete="username"
           ) : section === 'results' ? (
             <ResultsModule view={activeMenuAction === 'results:0' ? 'input' : activeMenuAction === 'results:1' ? 'list' : 'all'} />
           ) : section === 'reports' ? (
-            <ReportsModule onEditResults={() => setSection('results')} />
+            {activeMenuAction === 'reports:3' ? <TeachersModule view="list" /> : <ReportsModule onEditResults={() => { setSection('results'); setActiveMenuAction('results:0'); }} view={activeMenuAction === 'reports:0' ? 'students' : activeMenuAction === 'reports:1' ? 'classes' : activeMenuAction === 'reports:2' ? 'results' : 'all'} />}
           ) : section === 'fees' ? (
             <FeesModule isAccountant={isAccountant} />
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
