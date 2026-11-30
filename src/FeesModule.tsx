@@ -1271,6 +1271,9 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
           <p style={{ margin: '6px 0 0', color: '#64748b' }}>
             Usimamizi wa ada, akaunti za wanafunzi na risiti za malipo
           </p>
+          <h3 style={{ margin: '14px 0 0', color: '#173b5e', fontSize: 20 }}>
+            {tab === 'setup' ? 'Mipangilio ya Ada' : tab === 'accounts' ? 'Akaunti za Wanafunzi' : tab === 'payments' ? 'Risiti na Malipo' : 'Ripoti za Ada'}
+          </h3>
         </div>
       </div>
 
@@ -1707,7 +1710,7 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
           {tab === 'payments' && (
             <div style={{ display: 'grid', gap: 16 }}>
               <div style={card}>
-                <h3 style={{ marginTop: 0, color: '#173b5e' }}>Risiti na Malipo</h3>
+                <h3 style={{ display: 'none' }}>Risiti na Malipo</h3>
                 <p style={{ color: '#64748b', fontSize: 13 }}>Orodha ya malipo yaliyopokelewa kwa mwaka wa masomo uliochaguliwa. Unaweza kuchapisha risiti, kuhariri au kufuta malipo.</p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 14 }}>
                   <div><span style={{ color: '#64748b', fontSize: 13 }}>Jumla ya malipo</span><strong style={{ display: 'block', color: '#173b5e', fontSize: 20 }}>TSh {money(reportPayments.reduce((sum, p) => sum + Number(p.amount), 0))}</strong></div>
@@ -1743,7 +1746,7 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
           {tab === 'reports' && (
             <div style={{ display: 'grid', gap: 16 }}>
               <div style={card}>
-                <h3 style={{ marginTop: 0, color: '#173b5e' }}>Ripoti za Ada</h3>
+                <h3 style={{ display: 'none' }}>Ripoti za Ada</h3>
                 <p style={{ marginTop: 0, color: '#64748b', fontSize: 13 }}>
                   Chagua kuona makusanyo kwa mwezi mmoja au mwaka mzima. Ripoti itajisasisha kulingana na chaguo lako.
                 </p>
