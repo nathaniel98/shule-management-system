@@ -992,7 +992,7 @@ autoComplete="username"
           ) : section === 'teachers' ? (
             <TeachersModule view={activeMenuAction === 'teachers:0' ? 'register' : activeMenuAction === 'teachers:1' ? 'import' : activeMenuAction === 'teachers:2' ? 'list' : 'all'} />
           ) : section === 'classes' ? (
-            <ClassesModule />
+            <ClassesModule view={activeMenuAction === 'classes:0' ? 'add' : activeMenuAction === 'classes:1' ? 'list' : 'all'} />
           ) : section === 'streams' ? (
             <StreamsModule />
           ) : section === 'subjects' ? (
