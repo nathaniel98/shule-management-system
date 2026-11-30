@@ -608,7 +608,7 @@ export default function StudentsModule({ isStaffTeacher = false, view = 'all' }:
 
   return (
     <div style={{ display: 'grid', gap: 22, color: '#243447' }}>
-      {!isStaffTeacher && view !== 'list' && (
+      {!isStaffTeacher && (view !== 'list' || !!editingId) && (
       <section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
