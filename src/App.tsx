@@ -745,7 +745,7 @@ autoComplete="username"
               exams: ['Tengeneza mtihani', 'Orodha ya mitihani'],
               results: ['Ingiza alama', 'Orodha ya matokeo'],
               reports: ['Ripoti za wanafunzi', 'Ripoti za madarasa', 'Ripoti za matokeo'],
-              fees: ['Mipangilio ya ada', 'Akaunti za wanafunzi', 'Risiti na malipo'],
+              fees: ['Mipangilio ya ada', 'Akaunti za wanafunzi', 'Risiti na malipo', 'Ripoti za ada'],
               'staff-directory': ['Sajili mtumishi', 'Orodha ya watumishi'],
               'staff-payments': ['Salary Advance', 'Tengeneza payroll', 'Historia ya malipo'],
               'salary-setup': ['Weka mishahara', 'Orodha ya mishahara'],
@@ -1006,7 +1006,7 @@ autoComplete="username"
           ) : section === 'reports' ? (
             <ReportsModule key={`${section}-${activeMenuAction}`} onEditResults={() => { setSection('results'); setActiveMenuAction('results:0'); }} view={activeMenuAction === 'reports:0' ? 'students' : activeMenuAction === 'reports:1' ? 'classes' : activeMenuAction === 'reports:2' ? 'results' : 'all'} />
           ) : section === 'fees' ? (
-            <FeesModule key={`${section}-${activeMenuAction}`} isAccountant={isAccountant} initialTab={activeMenuAction === 'fees:0' ? 'setup' : activeMenuAction === 'fees:1' ? 'accounts' : activeMenuAction === 'fees:2' ? 'reports' : 'setup'} />
+            <FeesModule key={`${section}-${activeMenuAction}`} isAccountant={isAccountant} initialTab={activeMenuAction === 'fees:0' ? 'setup' : activeMenuAction === 'fees:3' ? 'reports' : 'accounts'} />
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
             <AccountantStaffDirectory isSuperAdmin={isSuperAdmin} />
           ) : section === 'staff-payments' && (isAccountant || isSuperAdmin || staffRole === 'school_admin') ? (
