@@ -811,9 +811,8 @@ autoComplete="username"
             </button>
           </div>
 
-          {section === 'dashboard' && <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin} />}
-
           {section === 'dashboard' ? (
+            <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin}>
             isClassTeacher ? (
               <ClassTeacherDashboard classId={staffClassId} />
             ) : isAccountant ? (
@@ -905,6 +904,7 @@ autoComplete="username"
                 
               </div>
             </>
+            </DashboardSchoolLetterhead>
           ) : section === 'schools' && isSuperAdmin ? (
             <SchoolModule />
           ) : section === 'students' ? (
