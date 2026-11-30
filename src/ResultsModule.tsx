@@ -71,7 +71,7 @@ const buttonStyle: React.CSSProperties = {
   cursor: 'pointer'
 };
 
-export default function ResultsModule() {
+export default function ResultsModule({ view = 'all' }: { view?: 'all' | 'input' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [isStaffTeacher, setIsStaffTeacher] = useState(false);
   const [schoolId, setSchoolId] = useState('');
@@ -694,7 +694,7 @@ export default function ResultsModule() {
 
       {examSubjectId && selectedSubject && (
         <section className="results-card">
-          <h2>Ingiza Alama za Wanafunzi</h2>
+          <h2>{view === 'list' ? 'Orodha ya Matokeo' : 'Ingiza Alama za Wanafunzi'}</h2>
 
           <div className="results-grid">
             <div>
@@ -757,7 +757,7 @@ export default function ResultsModule() {
                                 type="number"
                                 min="0"
                                 max={selectedSubject.maximum_marks}
-                                disabled={isAbsent || (saved && !editing[enrollment.id])}
+                                disabled={view === 'list' || isAbsent || (saved && !editing[enrollment.id])}
                                 value={value}
                                 onChange={e => setMarks(current => ({
                                   ...current,
@@ -773,7 +773,7 @@ export default function ResultsModule() {
                             <td>
                               <input
                                 type="checkbox"
-                                disabled={saved && !editing[enrollment.id]}
+                                disabled={view === 'list' || (saved && !editing[enrollment.id])}
                                 checked={isAbsent}
                                 onChange={e => setAbsent(current => ({
                                   ...current,
@@ -894,7 +894,7 @@ export default function ResultsModule() {
                                 />
                               </td>
                               <td>
-                                {saved && (
+                                {view !== 'list' && saved && (
                                   <div className="results-actions">
                                     <button
                                       style={{ ...buttonStyle, background: '#2563eb' }}
@@ -918,7 +918,7 @@ export default function ResultsModule() {
                     </table>
                   </div>
                 </div>
-                <div className="results-actions" style={{ marginTop: 18 }}>
+                {view !== 'list' && <div className="results-actions" style={{ marginTop: 18 }}>
                   <button
                     style={buttonStyle}
                     disabled={saving || loading}
@@ -926,7 +926,7 @@ export default function ResultsModule() {
                   >
                     {saving ? 'Inahifadhi...' : 'Hifadhi Matokeo'}
                   </button>
-                </div>
+                </div>}
               </>
             )}
         </section>
