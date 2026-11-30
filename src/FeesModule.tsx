@@ -1726,15 +1726,13 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
                 <div className="fee-payments-mobile">
                   {reportPayments.map(paymentRow => {
                     const linked = reportRows.find(row => row.account.id === paymentRow.student_fee_account_id);
-                    return <div key={paymentRow.id} style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 14, background: '#fff', display: 'grid', gap: 8, minWidth: 0 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                        <strong style={{ color: '#173b5e', overflowWrap: 'anywhere' }}>{paymentRow.receipt_number}</strong>
-                        <strong style={{ color: '#173b5e' }}>TSh {money(paymentRow.amount)}</strong>
-                      </div>
-                      <div style={{ color: '#64748b', fontSize: 13 }}>Tarehe: {paymentRow.payment_date}</div>
-                      <div style={{ color: '#334155' }}>Mwanafunzi: {reportStudentName(linked?.student)}</div>
-                      <div style={{ color: '#64748b', fontSize: 13 }}>Darasa: {reportClassName(linked?.enrollment)} · Njia: {paymentRow.payment_method}</div>
-                      <div style={{ display: 'flex', flexWrap: 'nowrap', gap: 7, width: '100%', minWidth: 0, overflowX: 'auto', overflowY: 'hidden', paddingBottom: 4, WebkitOverflowScrolling: 'touch' }}>
+                    return <div key={paymentRow.id} style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 12, background: '#fff', minWidth: 0, maxWidth: '100%', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch' }}>
+                      <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 14, width: 'max-content', minWidth: '100%', whiteSpace: 'nowrap' }}>
+                        <strong style={{ color: '#173b5e', flex: '0 0 auto' }}>{paymentRow.receipt_number}</strong>
+                        <strong style={{ color: '#173b5e', flex: '0 0 auto' }}>TSh {money(paymentRow.amount)}</strong>
+                        <span style={{ color: '#64748b', fontSize: 13, flex: '0 0 auto' }}>Tarehe: {paymentRow.payment_date}</span>
+                        <span style={{ color: '#334155', flex: '0 0 auto' }}>Mwanafunzi: {reportStudentName(linked?.student)}</span>
+                        <span style={{ color: '#64748b', fontSize: 13, flex: '0 0 auto' }}>Darasa: {reportClassName(linked?.enrollment)} · Njia: {paymentRow.payment_method}</span>
                         {linked && <button type="button" style={{ ...smallButton, flex: '0 0 auto', whiteSpace: 'nowrap' }} onClick={() => printReceipt(paymentRow, linked.account, '80mm')}>Risiti 80mm</button>}
                         {linked && <button type="button" style={{ ...smallButton, background: '#2563eb', flex: '0 0 auto', whiteSpace: 'nowrap' }} onClick={() => printReceipt(paymentRow, linked.account, 'A4')}>Risiti A4 (Letterhead)</button>}
                         {linked && <button type="button" style={{ ...smallButton, background: '#0f766e', flex: '0 0 auto', whiteSpace: 'nowrap' }} onClick={() => void editPayment(paymentRow, linked.account)}>Hariri</button>}
