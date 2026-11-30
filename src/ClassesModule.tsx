@@ -295,6 +295,29 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
     setError('');
     setNotice('');
 
+    // Check the school-scoped unique class name before attempting the insert.
+    // This gives the user a clear message instead of exposing a PostgreSQL
+    // duplicate-key error when a class already exists.
+    try {
+      let duplicateQuery = supabase
+        .from('classes')
+        .select('id,class_name')
+        .eq('school_id', schoolId)
+        .ilike('class_name', form.class_name.trim());
+      if (editingId) duplicateQuery = duplicateQuery.neq('id', editingId);
+      const { data: duplicateRows, error: duplicateError } = await duplicateQuery.limit(1);
+      if (duplicateError) throw duplicateError;
+      if (duplicateRows?.length) {
+        setError(`Darasa "${duplicateRows[0].class_name}" tayari lipo kwenye shule hii. Fungua orodha ya madarasa kuliona badala ya kulisajili tena.`);
+        setSaving(false);
+        return;
+      }
+    } catch (checkError) {
+      setError((checkError as Error).message || 'Imeshindikana kuhakiki jina la darasa.');
+      setSaving(false);
+      return;
+    }
+
     const payload = {
       school_id: schoolId,
       class_name: form.class_name.trim(),
