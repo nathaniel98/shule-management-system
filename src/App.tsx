@@ -87,6 +87,8 @@ const nav: { id: Section; label: string; icon: any }[] = [
 function App() {
   const [section, setSection] = useState<Section>('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
+  const [activeMenuAction, setActiveMenuAction] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [session, setSession] = useState<any>(null);
@@ -716,12 +718,13 @@ autoComplete="username"
             paddingBottom: '16px'
           }}
         >
-          {visibleNav.map(n => (
+          {visibleNav.filter(n => n.id === 'dashboard').map(n => (
             <button
               key={n.id}
               className={`nav-item ${section === n.id ? 'active' : ''}`}
               onClick={() => {
                 setSection(n.id);
+                setActiveMenuAction('');
                 setMobileOpen(false);
               }}
             >
@@ -729,6 +732,80 @@ autoComplete="username"
               <span>{n.label}</span>
             </button>
           ))}
+          {visibleNav.filter(n => n.id !== 'dashboard').map(n => {
+            const children: Record<string, string[]> = {
+              schools: ['Orodha ya shule', 'Sajili shule'],
+              students: ['Sajili mwanafunzi', 'Import wanafunzi', 'Orodha ya wanafunzi'],
+              enrollment: ['Sajili wanafunzi darasani', 'Hamisha darasa / mkondo', 'Orodha ya usajili'],
+              teachers: ['Sajili mwalimu', 'Import walimu', 'Orodha ya walimu'],
+              classes: ['Ongeza darasa', 'Orodha ya madarasa'],
+              streams: ['Ongeza mkondo', 'Orodha ya mikondo'],
+              subjects: ['Ongeza somo', 'Orodha ya masomo'],
+              'academic-years': ['Ongeza mwaka wa masomo', 'Orodha ya miaka ya masomo'],
+              exams: ['Tengeneza mtihani', 'Orodha ya mitihani'],
+              results: ['Ingiza alama', 'Orodha ya matokeo'],
+              reports: ['Ripoti za wanafunzi', 'Ripoti za madarasa', 'Ripoti za matokeo', 'Ripoti za walimu'],
+              fees: ['Mipangilio ya ada', 'Akaunti za wanafunzi', 'Risiti na malipo'],
+              'staff-directory': ['Sajili mtumishi', 'Orodha ya watumishi'],
+              'staff-payments': ['Salary Advance', 'Tengeneza payroll', 'Historia ya malipo'],
+              'salary-setup': ['Weka mishahara', 'Orodha ya mishahara'],
+              settings: ['Mipangilio ya shule', 'Letterhead ya shule'],
+              users: ['Tengeneza akaunti', 'Orodha ya watumiaji']
+            };
+            const items = children[n.id] || [n.label];
+            const isOpen = expandedMenu === n.id;
+            const isActive = section === n.id;
+            return (
+              <div key={n.id} style={{ marginBottom: 4 }}>
+                <button
+                  type="button"
+                  className={`nav-item ${isActive ? 'active' : ''}`}
+                  aria-expanded={isOpen}
+                  onClick={() => setExpandedMenu(isOpen ? null : n.id)}
+                  style={{ width: '100%', justifyContent: 'space-between' }}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <n.icon size={18} />
+                    <span>{n.label}</span>
+                  </span>
+                  <ChevronDown size={16} style={{ flexShrink: 0, transition: 'transform .18s ease', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+                </button>
+                {isOpen && (
+                  <div style={{ margin: '4px 0 8px 28px', paddingLeft: 12, borderLeft: '2px solid #dbe7f1', display: 'grid', gap: 3 }}>
+                    {items.map((item, index) => {
+                      const actionKey = n.id + ':' + index;
+                      return (
+                        <button
+                          type="button"
+                          key={actionKey}
+                          onClick={() => {
+                            setSection(n.id);
+                            setActiveMenuAction(actionKey);
+                            setMobileOpen(false);
+                          }}
+                          style={{
+                            border: 0,
+                            borderRadius: 8,
+                            background: activeMenuAction === actionKey ? '#eaf2f9' : 'transparent',
+                            color: activeMenuAction === actionKey ? '#173b5e' : '#64748b',
+                            textAlign: 'left',
+                            padding: '10px 12px',
+                            minHeight: 40,
+                            fontSize: 14,
+                            fontWeight: activeMenuAction === actionKey ? 700 : 500,
+                            cursor: 'pointer',
+                            width: '100%'
+                          }}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
 
         <div
