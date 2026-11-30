@@ -43,9 +43,11 @@ const button: React.CSSProperties = {
 };
 
 const educationLevels = [
+  'Baby Class',
+  'Nursery',
   'Primary',
-  'Ordinary Secondary',
-  'Advanced Secondary'
+  'O Level',
+  'A Level'
 ];
 
 export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' | 'list' }) {
@@ -464,13 +466,11 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
                 })
               }
             >
+              <option value="Baby Class">Baby Class</option>
+              <option value="Nursery">Nursery</option>
               <option value="Primary">Primary</option>
-              <option value="Ordinary Secondary">
-                Ordinary Secondary
-              </option>
-              <option value="Advanced Secondary">
-                Advanced Secondary
-              </option>
+              <option value="O Level">O Level</option>
+              <option value="A Level">A Level</option>
             </select>
           </label>
 
