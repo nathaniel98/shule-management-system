@@ -994,7 +994,7 @@ autoComplete="username"
           ) : section === 'classes' ? (
             <ClassesModule view={activeMenuAction === 'classes:0' ? 'add' : activeMenuAction === 'classes:1' ? 'list' : 'all'} />
           ) : section === 'streams' ? (
-            <StreamsModule />
+            <StreamsModule view={activeMenuAction === 'streams:0' ? 'add' : activeMenuAction === 'streams:1' ? 'list' : 'all'} />
           ) : section === 'subjects' ? (
             <SubjectsModule view={activeMenuAction === 'subjects:0' ? 'add' : activeMenuAction === 'subjects:1' ? 'list' : 'all'} />
           ) : section === 'academic-years' ? (
