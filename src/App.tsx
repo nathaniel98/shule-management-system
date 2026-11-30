@@ -1002,7 +1002,7 @@ autoComplete="username"
           ) : section === 'exams' ? (
             <ExamsModule view={activeMenuAction === 'exams:0' ? 'add' : activeMenuAction === 'exams:1' ? 'list' : 'all'} />
           ) : section === 'results' ? (
-            <ResultsModule />
+            <ResultsModule view={activeMenuAction === 'results:0' ? 'input' : activeMenuAction === 'results:1' ? 'list' : 'all'} />
           ) : section === 'reports' ? (
             <ReportsModule onEditResults={() => setSection('results')} />
           ) : section === 'fees' ? (
