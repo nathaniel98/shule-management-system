@@ -1348,29 +1348,6 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
         </div>
       </div>
 
-      <div style={{
-        display: 'flex', gap: 8, borderBottom: '1px solid #e2e8f0',
-        marginBottom: 16, overflowX: 'auto'
-      }}>
-        {!isAccountant && <button style={tabButton(tab === 'setup')} onClick={() => setTab('setup')}>
-          Mpangilio wa Ada
-        </button>}
-        <button style={tabButton(tab === 'accounts')} onClick={() => setTab('accounts')}>
-          Akaunti za Wanafunzi
-        </button>
-        <button style={tabButton(tab === 'payments')} onClick={() => setTab('payments')}>
-          Risiti na Malipo
-        </button>
-        <button style={tabButton(tab === 'reports')} onClick={() => setTab('reports')}>
-          Ripoti za Ada
-        </button>
-        {isAccountant && (
-          <button style={tabButton(false)} onClick={openAuditHistory}>
-            Historia ya Mabadiliko
-          </button>
-        )}
-      </div>
-
       {loading ? (
         <div style={card}>Inapakia taarifa...</div>
       ) : (
