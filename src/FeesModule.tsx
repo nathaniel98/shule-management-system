@@ -1715,8 +1715,36 @@ export default function FeesModule({ isAccountant = false, initialTab }: { isAcc
                   <div><span style={{ color: '#64748b', fontSize: 13 }}>Jumla ya malipo</span><strong style={{ display: 'block', color: '#173b5e', fontSize: 20 }}>TSh {money(reportPayments.reduce((sum, p) => sum + Number(p.amount), 0))}</strong></div>
                   <div><span style={{ color: '#64748b', fontSize: 13 }}>Idadi ya risiti</span><strong style={{ display: 'block', color: '#173b5e', fontSize: 20 }}>{reportPayments.length}</strong></div>
                 </div>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', minWidth: 720, borderCollapse: 'collapse' }}>
+                <style>{`
+                  .fee-payments-desktop { display: block; }
+                  .fee-payments-mobile { display: none; }
+                  @media (max-width: 640px) {
+                    .fee-payments-desktop { display: none; }
+                    .fee-payments-mobile { display: grid; gap: 12px; }
+                  }
+                `}</style>
+                <div className="fee-payments-mobile">
+                  {reportPayments.map(paymentRow => {
+                    const linked = reportRows.find(row => row.account.id === paymentRow.student_fee_account_id);
+                    return <div key={paymentRow.id} style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 14, background: '#fff', display: 'grid', gap: 8, minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                        <strong style={{ color: '#173b5e', overflowWrap: 'anywhere' }}>{paymentRow.receipt_number}</strong>
+                        <strong style={{ color: '#173b5e' }}>TSh {money(paymentRow.amount)}</strong>
+                      </div>
+                      <div style={{ color: '#64748b', fontSize: 13 }}>Tarehe: {paymentRow.payment_date}</div>
+                      <div style={{ color: '#334155' }}>Mwanafunzi: {reportStudentName(linked?.student)}</div>
+                      <div style={{ color: '#64748b', fontSize: 13 }}>Darasa: {reportClassName(linked?.enrollment)} · Njia: {paymentRow.payment_method}</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                        {linked && <button type="button" style={{ ...smallButton, flex: '1 1 105px' }} onClick={() => printReceipt(paymentRow, linked.account, '80mm')}>Risiti 80mm</button>}
+                        {linked && <button type="button" style={{ ...smallButton, background: '#0f766e', flex: '1 1 75px' }} onClick={() => void editPayment(paymentRow, linked.account)}>Hariri</button>}
+                        <button type="button" style={{ ...smallButton, background: '#b42318', flex: '1 1 65px' }} onClick={() => void deletePayment(paymentRow)}>Futa</button>
+                      </div>
+                    </div>;
+                  })}
+                  {!reportPayments.length && <div style={{ ...card, color: '#64748b' }}>Hakuna malipo yaliyopatikana kwa mwaka huu wa masomo.</div>}
+                </div>
+                <div className="fee-payments-desktop" style={{ overflowX: 'auto', maxWidth: '100%' }}>
+                  <table style={{ width: '100%', minWidth: 900, borderCollapse: 'collapse' }}>
                     <thead><tr>{['Tarehe', 'Namba ya Risiti', 'Mwanafunzi', 'Darasa', 'Njia ya Malipo', 'Kiasi (TSh)', 'Vitendo'].map(x => <th key={x} style={{ ...cell, background: '#f1f5f9', textAlign: 'left' }}>{x}</th>)}</tr></thead>
                     <tbody>{reportPayments.map(paymentRow => {
                       const linked = reportRows.find(row => row.account.id === paymentRow.student_fee_account_id);
