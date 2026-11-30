@@ -608,6 +608,32 @@ export default function StudentsModule({ isStaffTeacher = false, view = 'all' }:
 
   return (
     <div style={{ display: 'grid', gap: 22, color: '#243447' }}>
+      {!isStaffTeacher && (
+        <section style={{
+          background: '#fff',
+          border: '1px solid #e2e8f0',
+          borderRadius: 18,
+          padding: 20
+        }}>
+          <label style={{ ...labelStyle }}>
+            Chagua shule
+            <select
+              style={inputStyle}
+              value={schoolId}
+              onChange={e => changeSchool(e.target.value)}
+              disabled={!!editingId || loading}
+            >
+              <option value="" disabled>Chagua shule</option>
+              {schools.map(school => (
+                <option key={school.id} value={school.id}>
+                  {school.school_name}
+                  {school.school_code ? ` (${school.school_code})` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+        </section>
+      )}
       {!isStaffTeacher && (view !== 'list' || !!editingId) && (
       <section style={{
         background: '#fff',
@@ -653,23 +679,6 @@ export default function StudentsModule({ isStaffTeacher = false, view = 'all' }:
           <p>Hakuna shule iliyosajiliwa. Sajili shule kwanza.</p>
         ) : (
           <>
-            <label style={{ ...labelStyle, marginBottom: 16 }}>
-              Chagua shule
-              <select
-                style={inputStyle}
-                value={schoolId}
-                onChange={e => changeSchool(e.target.value)}
-                disabled={!!editingId}
-              >
-                {schools.map(school => (
-                  <option key={school.id} value={school.id}>
-                    {school.school_name}
-                    {school.school_code ? ` (${school.school_code})` : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-
             {view !== 'register' && !editingId && schoolId && (
               <div style={{ marginBottom: 18 }}>
                 <button
