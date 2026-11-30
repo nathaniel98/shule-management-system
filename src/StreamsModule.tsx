@@ -20,7 +20,7 @@ type Stream = {
   stream_name: string;
 };
 
-export default function StreamsModule() {
+export default function StreamsModule({ view = 'all' }: { view?: 'all' | 'add' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [streams, setStreams] = useState<Stream[]>([]);
@@ -269,7 +269,7 @@ export default function StreamsModule() {
         </div>
       )}
 
-      <div className="rounded-xl border bg-white p-4 shadow-sm">
+      {(view === 'all' || view === 'add') && (<div className="rounded-xl border bg-white p-4 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold">
           {editingId ? 'Hariri Mkondo' : 'Sajili Mkondo Mpya'}
         </h2>
@@ -350,9 +350,9 @@ export default function StreamsModule() {
             )}
           </div>
         </form>
-      </div>
+      </div>)}
 
-      <div className="rounded-xl border bg-white p-4 shadow-sm">
+      {(view === 'all' || view === 'list') && (<div className="rounded-xl border bg-white p-4 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">Mikondo Iliyosajiliwa</h2>
           <span className="rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800">
@@ -414,7 +414,8 @@ export default function StreamsModule() {
             </tbody>
           </table>
         </div>
-      </div>
+      </div>)}
+
     </div>
   );
 }

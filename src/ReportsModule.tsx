@@ -98,7 +98,7 @@ function studentName(s: Student) {
     .join(' ');
 }
 
-export default function ReportsModule({ onEditResults }: { onEditResults: () => void }) {
+export default function ReportsModule({ onEditResults, view = 'all' }: { onEditResults: () => void; view?: 'all' | 'students' | 'classes' | 'results' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -1002,7 +1002,7 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
 
       <section className="no-print" style={card}>
         <h2 style={{ marginTop: 0 }}>
-          Ripoti za Matokeo ya Mitihani
+          {view === 'students' ? 'Ripoti za Wanafunzi' : view === 'classes' ? 'Ripoti za Madarasa' : 'Ripoti za Matokeo ya Mitihani'}
         </h2>
 
         <p style={{ color: '#64748b' }}>
@@ -1112,7 +1112,7 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
             </div>
           </section>
 
-          <section className="report-summary no-print">
+          {(view === 'all' || view === 'classes') && <section className="report-summary no-print">
             {[
               ['Wanafunzi', summary.total],
               ['Wamekamilisha', summary.complete],
@@ -1128,9 +1128,9 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
                 <strong style={{ fontSize: 23 }}>{value}</strong>
               </div>
             ))}
-          </section>
+          </section>}
 
-          <section className="no-print" style={card}>
+          {(view === 'all' || view === 'students' || view === 'classes') && <section className="no-print" style={card}>
             <h3 style={{ marginTop: 0 }}>Muhtasari wa Wanafunzi</h3>
 
             <div className="report-table-wrap" style={tableWrap}>
@@ -1180,9 +1180,9 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
                 </tbody>
               </table>
             </div>
-          </section>
+          </section>}
 
-          <section className="no-print" style={card}>
+          {(view === 'all' || view === 'results') && <section className="no-print" style={card}>
             <h3 style={{ marginTop: 0 }}>Alama kwa Kila Somo</h3>
             <p style={{ color: '#64748b', marginTop: 0 }}>
               Jedwali linaonyesha alama za kila mwanafunzi kwa kila somo.
@@ -1238,8 +1238,9 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
                 </tbody>
               </table>
             </div>
-          </section>
+          </section>}
 
+          {(view === 'all' || view === 'classes' || view === 'results') && (
           <section className="no-print" style={card}>
             <h3 style={{ marginTop: 0 }}>Muhtasari wa Kila Somo</h3>
             <p style={{ color: '#64748b', marginTop: 0 }}>
@@ -1297,8 +1298,9 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
               </table>
             </div>
           </section>
+          )}
 
-          <div className="student-print-only">
+          <div className="student-print-only" style={{ display: view === 'all' || view === 'students' ? undefined : 'none' }}>
             {rows
               .filter(r => printingId === null || r.enrollment.id === printingId)
               .map(r => (

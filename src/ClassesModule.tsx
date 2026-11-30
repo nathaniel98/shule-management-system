@@ -48,7 +48,7 @@ const educationLevels = [
   'Advanced Secondary'
 ];
 
-export default function ClassesModule() {
+export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [schoolId, setSchoolId] = useState('');
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -387,7 +387,7 @@ export default function ClassesModule() {
         color: '#243447'
       }}
     >
-      <section
+      {(view === 'all' || view === 'add') && (<section
         style={{
           background: 'white',
           padding: 20,
@@ -529,9 +529,10 @@ export default function ClassesModule() {
             )}
           </div>
         </form>
-      </section>
+      </section>)}
 
-      <section
+      {(view === 'all' || view === 'list') && (<>
+<section
         style={{
           background: 'white',
           padding: 20,
@@ -646,6 +647,7 @@ export default function ClassesModule() {
           )}
         </section>
       )}
+      </>)}
     </div>
   );
 }

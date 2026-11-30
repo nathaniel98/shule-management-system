@@ -105,7 +105,7 @@ const buttonStyle: CSSProperties = {
   cursor: 'pointer'
 };
 
-export default function TeachersModule() {
+export default function TeachersModule({ view = 'all' }: { view?: 'all' | 'register' | 'import' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [schoolId, setSchoolId] = useState('');
@@ -121,6 +121,13 @@ export default function TeachersModule() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [showExportMenu, setShowExportMenu] = useState(false);
+
+  useEffect(() => {
+    if (view === 'register') { setShowForm(true); setShowBulkImport(false); }
+    else if (view === 'import') { setShowForm(false); setShowBulkImport(true); }
+    else if (view === 'list') { setShowForm(false); setShowBulkImport(false); }
+    else { setShowForm(false); setShowBulkImport(false); }
+  }, [view]);
 
   async function loadTeachers(id: string) {
     if (!id) {
@@ -470,7 +477,7 @@ export default function TeachersModule() {
 
   return (
     <div style={{ display: 'grid', gap: 22, color: '#243447' }}>
-      <section style={{
+      {(view === 'all' || view === 'register' || view === 'import') && <section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
         borderRadius: 18,
@@ -788,9 +795,9 @@ export default function TeachersModule() {
             )}
           </>
         )}
-      </section>
+      </section>}
 
-      <section style={{
+      {(view === 'all' || view === 'list') && <section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
         borderRadius: 18,
@@ -970,7 +977,7 @@ export default function TeachersModule() {
             </tbody>
           </table>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

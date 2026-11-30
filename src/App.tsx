@@ -744,7 +744,7 @@ autoComplete="username"
               'academic-years': ['Ongeza mwaka wa masomo', 'Orodha ya miaka ya masomo'],
               exams: ['Tengeneza mtihani', 'Orodha ya mitihani'],
               results: ['Ingiza alama', 'Orodha ya matokeo'],
-              reports: ['Ripoti za wanafunzi', 'Ripoti za madarasa', 'Ripoti za matokeo', 'Ripoti za walimu'],
+              reports: ['Ripoti za wanafunzi', 'Ripoti za madarasa', 'Ripoti za matokeo'],
               fees: ['Mipangilio ya ada', 'Akaunti za wanafunzi', 'Risiti na malipo'],
               'staff-directory': ['Sajili mtumishi', 'Orodha ya watumishi'],
               'staff-payments': ['Salary Advance', 'Tengeneza payroll', 'Historia ya malipo'],
@@ -990,21 +990,21 @@ autoComplete="username"
           ) : section === 'enrollment' ? (
             <EnrollmentModule view={activeMenuAction === 'enrollment:0' ? 'register' : activeMenuAction === 'enrollment:1' ? 'transfer' : activeMenuAction === 'enrollment:2' ? 'list' : 'all'} />
           ) : section === 'teachers' ? (
-            <TeachersModule />
+            <TeachersModule view={activeMenuAction === 'teachers:0' ? 'register' : activeMenuAction === 'teachers:1' ? 'import' : activeMenuAction === 'teachers:2' ? 'list' : 'all'} />
           ) : section === 'classes' ? (
-            <ClassesModule />
+            <ClassesModule view={activeMenuAction === 'classes:0' ? 'add' : activeMenuAction === 'classes:1' ? 'list' : 'all'} />
           ) : section === 'streams' ? (
-            <StreamsModule />
+            <StreamsModule view={activeMenuAction === 'streams:0' ? 'add' : activeMenuAction === 'streams:1' ? 'list' : 'all'} />
           ) : section === 'subjects' ? (
-            <SubjectsModule />
+            <SubjectsModule view={activeMenuAction === 'subjects:0' ? 'add' : activeMenuAction === 'subjects:1' ? 'list' : 'all'} />
           ) : section === 'academic-years' ? (
-            <AcademicYearsModule isReadOnly={isAccountant} />
+            <AcademicYearsModule isReadOnly={isAccountant} view={activeMenuAction === 'academic-years:0' ? 'add' : activeMenuAction === 'academic-years:1' ? 'list' : 'all'} />
           ) : section === 'exams' ? (
-            <ExamsModule />
+            <ExamsModule view={activeMenuAction === 'exams:0' ? 'add' : activeMenuAction === 'exams:1' ? 'list' : 'all'} />
           ) : section === 'results' ? (
-            <ResultsModule />
+            <ResultsModule view={activeMenuAction === 'results:0' ? 'input' : activeMenuAction === 'results:1' ? 'list' : 'all'} />
           ) : section === 'reports' ? (
-            <ReportsModule onEditResults={() => setSection('results')} />
+            <ReportsModule onEditResults={() => { setSection('results'); setActiveMenuAction('results:0'); }} view={activeMenuAction === 'reports:0' ? 'students' : activeMenuAction === 'reports:1' ? 'classes' : activeMenuAction === 'reports:2' ? 'results' : 'all'} />
           ) : section === 'fees' ? (
             <FeesModule isAccountant={isAccountant} />
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (

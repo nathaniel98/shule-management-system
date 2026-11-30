@@ -14,7 +14,7 @@ type School = {
   school_name: string;
 };
 
-export default function AcademicYearsModule({ isReadOnly = false }: { isReadOnly?: boolean }) {
+export default function AcademicYearsModule({ isReadOnly = false, view = 'all' }: { isReadOnly?: boolean; view?: 'all' | 'add' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [years, setYears] = useState<AcademicYear[]>([]);
   const [schoolId, setSchoolId] = useState('');
@@ -270,7 +270,7 @@ export default function AcademicYearsModule({ isReadOnly = false }: { isReadOnly
         </div>
       )}
 
-      {!isReadOnly && <section style={{
+      {!isReadOnly && (view === 'all' || view === 'add') && (<section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
         borderRadius: 14,
@@ -339,9 +339,9 @@ export default function AcademicYearsModule({ isReadOnly = false }: { isReadOnly
             )}
           </div>
         </form>
-      </section>}
+      </section>)}
 
-      <section style={{
+      {(view === 'all' || view === 'list') && (<section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
         borderRadius: 14,
@@ -410,7 +410,7 @@ export default function AcademicYearsModule({ isReadOnly = false }: { isReadOnly
             </article>
           ))}
         </div>
-      </section>
+      </section>)}
     </div>
   );
 }
