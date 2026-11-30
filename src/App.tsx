@@ -990,7 +990,7 @@ autoComplete="username"
           ) : section === 'enrollment' ? (
             <EnrollmentModule view={activeMenuAction === 'enrollment:0' ? 'register' : activeMenuAction === 'enrollment:1' ? 'transfer' : activeMenuAction === 'enrollment:2' ? 'list' : 'all'} />
           ) : section === 'teachers' ? (
-            <TeachersModule />
+            <TeachersModule view={activeMenuAction === 'teachers:0' ? 'register' : activeMenuAction === 'teachers:1' ? 'import' : activeMenuAction === 'teachers:2' ? 'list' : 'all'} />
           ) : section === 'classes' ? (
             <ClassesModule />
           ) : section === 'streams' ? (
