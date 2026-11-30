@@ -758,6 +758,7 @@ export default function StudentsModule({ isStaffTeacher = false, view = 'all' }:
                 {showForm ? 'Funga fomu' : '+ Sajili Mwanafunzi'}
               </button>
             </div>
+            )}
 
             {showForm && (
             <form
@@ -952,7 +953,6 @@ export default function StudentsModule({ isStaffTeacher = false, view = 'all' }:
                 )}
               </div>
             </form>
-            )}
             )}
           </>
         )}
