@@ -98,7 +98,7 @@ function studentName(s: Student) {
     .join(' ');
 }
 
-export default function ReportsModule({ onEditResults }: { onEditResults: () => void }) {
+export default function ReportsModule({ onEditResults, view = 'all' }: { onEditResults: () => void; view?: 'all' | 'students' | 'classes' | 'results' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -1130,6 +1130,7 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
             ))}
           </section>
 
+          {(view === 'all' || view === 'students' || view === 'results') && (
           <section className="no-print" style={card}>
             <h3 style={{ marginTop: 0 }}>Muhtasari wa Wanafunzi</h3>
 
@@ -1182,6 +1183,9 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
             </div>
           </section>
 
+          )}
+
+          {(view === 'all' || view === 'classes' || view === 'results') && (
           <section className="no-print" style={card}>
             <h3 style={{ marginTop: 0 }}>Alama kwa Kila Somo</h3>
             <p style={{ color: '#64748b', marginTop: 0 }}>
@@ -1240,6 +1244,9 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
             </div>
           </section>
 
+          )}
+
+          {(view === 'all' || view === 'classes' || view === 'results') && (
           <section className="no-print" style={card}>
             <h3 style={{ marginTop: 0 }}>Muhtasari wa Kila Somo</h3>
             <p style={{ color: '#64748b', marginTop: 0 }}>
@@ -1297,6 +1304,8 @@ export default function ReportsModule({ onEditResults }: { onEditResults: () => 
               </table>
             </div>
           </section>
+
+          )}
 
           <div className="student-print-only">
             {rows
