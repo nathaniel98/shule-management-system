@@ -998,7 +998,7 @@ autoComplete="username"
           ) : section === 'subjects' ? (
             <SubjectsModule />
           ) : section === 'academic-years' ? (
-            <AcademicYearsModule isReadOnly={isAccountant} />
+            <AcademicYearsModule isReadOnly={isAccountant} view={activeMenuAction === 'academic-years:0' ? 'add' : activeMenuAction === 'academic-years:1' ? 'list' : 'all'} />
           ) : section === 'exams' ? (
             <ExamsModule />
           ) : section === 'results' ? (
