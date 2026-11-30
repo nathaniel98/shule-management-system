@@ -566,6 +566,23 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
       >
         <h2>Madarasa ({visible.length})</h2>
         <label style={{display:'block',marginBottom:12,fontWeight:600}}>
+          Chagua shule
+          <select
+            style={input}
+            value={schoolId}
+            onChange={e => changeSchool(e.target.value)}
+            disabled={loading || !!editingId}
+          >
+            <option value="">Chagua shule</option>
+            {schools.map(school => (
+              <option key={school.id} value={school.id}>
+                {school.school_name}
+                {school.school_code ? ` (${school.school_code})` : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label style={{display:'block',marginBottom:12,fontWeight:600}}>
           Mwaka wa masomo
           <select style={input} value={selectedYearId} onChange={async e => {
             const yearId=e.target.value; setSelectedYearId(yearId); setSelectedClassId(null); setClassStudents([]); setStudentSearch('');
