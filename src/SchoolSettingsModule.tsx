@@ -6,7 +6,7 @@ type Branding = { school_id: string; logo_path: string | null; letterhead_path: 
 const field: React.CSSProperties = { width:'100%', boxSizing:'border-box', padding:12, border:'1px solid #cbd5e1', borderRadius:9, fontSize:15 };
 const card: React.CSSProperties = { background:'#fff', border:'1px solid #e2e8f0', borderRadius:14, padding:'clamp(14px,3vw,22px)', minWidth:0 };
 
-export default function SchoolSettingsModule({ isSuperAdmin }: { isSuperAdmin: boolean }) {
+export default function SchoolSettingsModule({ isSuperAdmin, view = 'all' }: { isSuperAdmin: boolean; view?: 'settings' | 'letterhead' | 'all' }) {
   const [schools,setSchools]=useState<School[]>([]);
   const [schoolId,setSchoolId]=useState('');
   const [branding,setBranding]=useState<Branding|null>(null);
