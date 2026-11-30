@@ -66,21 +66,20 @@ export default function DashboardSchoolLetterhead({ isSuperAdmin=false, children
 
   const letterheadUrl=publicUrl(branding?.letterhead_path);
   const logoUrl=publicUrl(branding?.logo_path);
-  return <section aria-label="Letterhead na muhtasari wa shule" style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:16,padding:'clamp(12px,2.5vw,20px)',marginBottom:20,boxShadow:'0 1px 3px rgba(15,23,42,.04)'}}>
+  return <section aria-label="Letterhead na muhtasari wa shule" style={{position:'relative',backgroundColor:'#fff',backgroundImage:letterheadUrl? `url("${letterheadUrl}")`:undefined,backgroundRepeat:'no-repeat',backgroundPosition:'center',backgroundSize:'100% 100%',border:'1px solid #e2e8f0',borderRadius:16,minHeight:letterheadUrl?'clamp(620px, 88vh, 980px)':undefined,padding:letterheadUrl?'clamp(150px, 24vw, 220px) clamp(12px,2.5vw,20px) 76px':'clamp(12px,2.5vw,20px)',marginBottom:20,boxShadow:'0 1px 3px rgba(15,23,42,.04)'}}>
     {isSuperAdmin&&<label style={{display:'grid',gap:6,marginBottom:12,color:'#475569',fontWeight:650}}>Chagua shule kuona Letterhead yake
       <select value={schoolId} onChange={e=>setSchoolId(e.target.value)} style={{width:'100%',padding:11,border:'1px solid #cbd5e1',borderRadius:9,background:'#fff'}}>
         <option value="">Chagua shule</option>{schools.map(item=><option key={item.id} value={item.id}>{item.school_name}</option>)}
       </select>
     </label>}
-    {loading?<p className="muted">Inapakia Letterhead...</p>:letterheadUrl?
-      <img src={letterheadUrl} alt={`Letterhead ya ${school?.school_name||'shule'}`} style={{display:'block',width:'100%',maxHeight:210,objectFit:'contain',objectPosition:'center'}}/>
-      :<div style={{display:'flex',alignItems:'center',gap:14,minWidth:0}}>
+    {loading?<p className="muted">Inapakia Letterhead...</p>:!letterheadUrl?
+      <div style={{display:'flex',alignItems:'center',gap:14,minWidth:0}}>
         {logoUrl&&<img src={logoUrl} alt="Nembo ya shule" style={{width:68,height:68,objectFit:'contain',flexShrink:0}}/>}
         <div style={{minWidth:0}}>
           <h2 style={{margin:'0 0 6px',color:'#173b5e',fontSize:'clamp(18px,3vw,25px)'}}>{school?.school_name||'Shule haijachaguliwa'}</h2>
           <p style={{margin:0,color:'#64748b',fontSize:13}}>{[school?.address,school?.phone,school?.email].filter(Boolean).join(' • ')||'Pakia Letterhead kwenye Mipangilio ya Shule ili ionekane hapa.'}</p>
         </div>
-      </div>}
-    <div style={{marginTop:20}}>{children}</div>
+      </div>:null}
+    <div style={{position:'relative',zIndex:1}}>{children}</div>
   </section>;
 }
