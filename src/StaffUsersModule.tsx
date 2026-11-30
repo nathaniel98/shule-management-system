@@ -607,7 +607,7 @@ export default function StaffUsersModule({ isSuperAdmin = false, view = 'all' }:
         </table>
         {staffDirectory.length === 0 && <p>Hakuna watumishi waliosajiliwa bado.</p>}
       </div>
-    </section>
+    </section>}
     {view !== 'list' && <section className="staff-users-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18, minWidth: 0, maxWidth: '100%' }}>
       <h2 style={{ marginTop: 0 }}>Usimamizi wa Watumiaji</h2>
       <p style={{ color: '#64748b' }}>{isSuperAdmin ? 'Unaangalia akaunti na majukumu ya watumiaji wa shule uliyochagua.' : 'School Admin anaweza kutengeneza akaunti za wafanyakazi wa shule yake na kuwapa majukumu.'}</p>
