@@ -81,7 +81,7 @@ function normalizeStudentName(first?: string | null, middle?: string | null, las
     .replace(/\s+/g, ' ');
 }
 
-export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeacher?: boolean }) {
+export default function StudentsModule({ isStaffTeacher = false, view = 'all' }: { isStaffTeacher?: boolean; view?: 'all' | 'register' | 'import' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [schoolId, setSchoolId] = useState('');
@@ -101,6 +101,11 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
   const [message, setMessage] = useState('');
   const [search, setSearch] = useState('');
   const [selectedPhoto, setSelectedPhoto] = useState<Student | null>(null);
+
+  useEffect(() => {
+    setShowForm(view === 'register');
+    setShowBulkImport(view === 'import');
+  }, [view]);
 
   async function getPhotoUrl(path?: string | null) {
     if (!path) return null;
@@ -603,7 +608,7 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
 
   return (
     <div style={{ display: 'grid', gap: 22, color: '#243447' }}>
-      {!isStaffTeacher && (
+      {!isStaffTeacher && view !== 'list' && (
       <section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
@@ -665,7 +670,7 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
               </select>
             </label>
 
-            {!editingId && schoolId && (
+            {view !== 'register' && !editingId && schoolId && (
               <div style={{ marginBottom: 18 }}>
                 <button
                   type="button"
@@ -743,6 +748,7 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
               </div>
             )}
 
+            {view !== 'import' && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', margin: '8px 0 16px', padding: 14, borderRadius: 12, background: '#f1f5f9' }}>
               <div>
                 <strong style={{ color: '#173b5e' }}>{showForm ? (editingId ? 'Unahariri taarifa' : 'Fomu ya usajili') : 'Usajili wa Wanafunzi'}</strong>
@@ -947,12 +953,14 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
               </div>
             </form>
             )}
+            )}
           </>
         )}
       </section>
 
       )}
 
+      {view !== 'register' && view !== 'import' && (
       <section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
@@ -1189,6 +1197,7 @@ export default function StudentsModule({ isStaffTeacher = false }: { isStaffTeac
           </table>
         )}
       </section>
+      )}
 
       {selectedPhoto?.photo_display && (
         <div
