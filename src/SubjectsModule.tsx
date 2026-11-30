@@ -55,7 +55,7 @@ const buttonStyle: React.CSSProperties = {
   cursor: 'pointer'
 };
 
-export default function SubjectsModule() {
+export default function SubjectsModule({ view = 'all' }: { view?: 'all' | 'add' | 'list' }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [isStaffTeacher, setIsStaffTeacher] = useState(false);
   const [schoolId, setSchoolId] = useState('');
@@ -436,7 +436,7 @@ export default function SubjectsModule() {
         }
       `}</style>
 
-      <section className="subjects-card">
+      {(view === 'all' || view === 'add') && (<section className="subjects-card">
         <h2>{editingId ? 'Hariri Somo' : 'Usajili wa Masomo'}</h2>
 
         {error && <p style={{ color: '#b42318' }}>{error}</p>}
@@ -532,9 +532,9 @@ export default function SubjectsModule() {
             )}
           </div>
         </form>}
-      </section>
+      </section>)}
 
-      <section className="subjects-card">
+      {(view === 'all' || view === 'list') && (<section className="subjects-card">
         <h2>Masomo Yaliyosajiliwa ({visible.length})</h2>
 
         <div style={{
@@ -605,7 +605,7 @@ export default function SubjectsModule() {
           </table>
           </div>
         )}
-      </section>
+      </section>)}
     </div>
   );
 }
