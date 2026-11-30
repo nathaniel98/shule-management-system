@@ -986,25 +986,25 @@ autoComplete="username"
           ) : section === 'schools' && isSuperAdmin ? (
             <SchoolModule />
           ) : section === 'students' ? (
-            <StudentsModule isStaffTeacher={isRegularTeacher || isClassTeacher || isAccountant} view={activeMenuAction === 'students:0' ? 'register' : activeMenuAction === 'students:1' ? 'import' : activeMenuAction === 'students:2' ? 'list' : 'all'} />
+            <StudentsModule key={`${section}-${activeMenuAction}`} isStaffTeacher={isRegularTeacher || isClassTeacher || isAccountant} view={activeMenuAction === 'students:0' ? 'register' : activeMenuAction === 'students:1' ? 'import' : activeMenuAction === 'students:2' ? 'list' : 'all'} />
           ) : section === 'enrollment' ? (
-            <EnrollmentModule view={activeMenuAction === 'enrollment:0' ? 'register' : activeMenuAction === 'enrollment:1' ? 'transfer' : activeMenuAction === 'enrollment:2' ? 'list' : 'all'} />
+            <EnrollmentModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'enrollment:0' ? 'register' : activeMenuAction === 'enrollment:1' ? 'transfer' : activeMenuAction === 'enrollment:2' ? 'list' : 'all'} />
           ) : section === 'teachers' ? (
-            <TeachersModule view={activeMenuAction === 'teachers:0' ? 'register' : activeMenuAction === 'teachers:1' ? 'import' : activeMenuAction === 'teachers:2' ? 'list' : 'all'} />
+            <TeachersModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'teachers:0' ? 'register' : activeMenuAction === 'teachers:1' ? 'import' : activeMenuAction === 'teachers:2' ? 'list' : 'all'} />
           ) : section === 'classes' ? (
-            <ClassesModule view={activeMenuAction === 'classes:0' ? 'add' : activeMenuAction === 'classes:1' ? 'list' : 'all'} />
+            <ClassesModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'classes:0' ? 'add' : activeMenuAction === 'classes:1' ? 'list' : 'all'} />
           ) : section === 'streams' ? (
-            <StreamsModule view={activeMenuAction === 'streams:0' ? 'add' : activeMenuAction === 'streams:1' ? 'list' : 'all'} />
+            <StreamsModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'streams:0' ? 'add' : activeMenuAction === 'streams:1' ? 'list' : 'all'} />
           ) : section === 'subjects' ? (
-            <SubjectsModule view={activeMenuAction === 'subjects:0' ? 'add' : activeMenuAction === 'subjects:1' ? 'list' : 'all'} />
+            <SubjectsModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'subjects:0' ? 'add' : activeMenuAction === 'subjects:1' ? 'list' : 'all'} />
           ) : section === 'academic-years' ? (
-            <AcademicYearsModule isReadOnly={isAccountant} view={activeMenuAction === 'academic-years:0' ? 'add' : activeMenuAction === 'academic-years:1' ? 'list' : 'all'} />
+            <AcademicYearsModule key={`${section}-${activeMenuAction}`} isReadOnly={isAccountant} view={activeMenuAction === 'academic-years:0' ? 'add' : activeMenuAction === 'academic-years:1' ? 'list' : 'all'} />
           ) : section === 'exams' ? (
-            <ExamsModule view={activeMenuAction === 'exams:0' ? 'add' : activeMenuAction === 'exams:1' ? 'list' : 'all'} />
+            <ExamsModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'exams:0' ? 'add' : activeMenuAction === 'exams:1' ? 'list' : 'all'} />
           ) : section === 'results' ? (
-            <ResultsModule view={activeMenuAction === 'results:0' ? 'input' : activeMenuAction === 'results:1' ? 'list' : 'all'} />
+            <ResultsModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'results:0' ? 'input' : activeMenuAction === 'results:1' ? 'list' : 'all'} />
           ) : section === 'reports' ? (
-            <ReportsModule onEditResults={() => { setSection('results'); setActiveMenuAction('results:0'); }} view={activeMenuAction === 'reports:0' ? 'students' : activeMenuAction === 'reports:1' ? 'classes' : activeMenuAction === 'reports:2' ? 'results' : 'all'} />
+            <ReportsModule key={`${section}-${activeMenuAction}`} onEditResults={() => { setSection('results'); setActiveMenuAction('results:0'); }} view={activeMenuAction === 'reports:0' ? 'students' : activeMenuAction === 'reports:1' ? 'classes' : activeMenuAction === 'reports:2' ? 'results' : 'all'} />
           ) : section === 'fees' ? (
             <FeesModule isAccountant={isAccountant} />
           ) : section === 'staff-directory' && (isAccountant || isSuperAdmin) ? (
