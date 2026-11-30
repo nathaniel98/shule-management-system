@@ -986,7 +986,7 @@ autoComplete="username"
           ) : section === 'schools' && isSuperAdmin ? (
             <SchoolModule />
           ) : section === 'students' ? (
-            <StudentsModule isStaffTeacher={isRegularTeacher || isClassTeacher || isAccountant} />
+            <StudentsModule isStaffTeacher={isRegularTeacher || isClassTeacher || isAccountant} view={activeMenuAction === 'students:0' ? 'register' : activeMenuAction === 'students:1' ? 'import' : activeMenuAction === 'students:2' ? 'list' : 'all'} />
           ) : section === 'enrollment' ? (
             <EnrollmentModule />
           ) : section === 'teachers' ? (
