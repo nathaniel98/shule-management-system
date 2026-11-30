@@ -270,7 +270,7 @@ export default function AcademicYearsModule({ isReadOnly = false, view = 'all' }
         </div>
       )}
 
-      {!isReadOnly && {(view === 'all' || view === 'add') && (<section style={{
+      {!isReadOnly && (view === 'all' || view === 'add') && (<section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
         borderRadius: 14,
@@ -339,7 +339,7 @@ export default function AcademicYearsModule({ isReadOnly = false, view = 'all' }
             )}
           </div>
         </form>
-      </section>)}}
+      </section>)}
 
       {(view === 'all' || view === 'list') && (<section style={{
         background: '#fff',
