@@ -1182,9 +1182,6 @@ export default function ReportsModule({ onEditResults, view = 'all' }: { onEditR
             </div>
           </section>}
 
-          {(view === 'all' || view === 'classes' || view === 'results') && (
-          </section>}
-
           {(view === 'all' || view === 'results') && <section className="no-print" style={card}>
             <h3 style={{ marginTop: 0 }}>Alama kwa Kila Somo</h3>
             <p style={{ color: '#64748b', marginTop: 0 }}>
