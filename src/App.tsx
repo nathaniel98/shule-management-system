@@ -905,19 +905,19 @@ autoComplete="username"
         </header>
 
         <div className="content">
-          {!((staffRole === 'school_admin') && section === 'dashboard') && <div className="welcome">
+          {section !== 'dashboard' && <div className="welcome">
             <div>
-              {!((staffRole === 'school_admin') && section === 'dashboard') && <p className="eyebrow">MUHTASARI WA SHULE</p>}
+              <p className="eyebrow">MUHTASARI WA SHULE</p>
 
               <h1>
                 {section === 'dashboard' ? 'Dashboard' : current.label}
               </h1>
 
-              {!((staffRole === 'school_admin') && section === 'dashboard') && <p className="muted">
+              <p className="muted">
                 {isClassTeacher
                   ? `Karibu ${staffDisplayName || 'Mwalimu'}. Huu ni muhtasari wa darasa ulilopangiwa.`
                   : 'Karibu tena. Huu ni muhtasari wa usimamizi wa shule yako.'}
-              </p>}
+              </p>
             </div>
 
             <button className="secondary">
@@ -929,18 +929,16 @@ autoComplete="username"
 
           {section === 'dashboard' ? (
             <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin}>
+              <div className="welcome" style={{ marginBottom: 18 }}>
+                <div><h1>Dashboard</h1></div>
+                <button className="secondary">
+                  <CalendarDays size={17} />
+                  Mwaka wa masomo
+                  <ChevronDown size={15} />
+                </button>
+              </div>
             {staffRole === 'school_admin' ? (
-              <>
-                <div className="welcome" style={{ marginBottom: 18 }}>
-                  <div><h1>Dashboard</h1></div>
-                  <button className="secondary">
-                    <CalendarDays size={17} />
-                    Mwaka wa masomo
-                    <ChevronDown size={15} />
-                  </button>
-                </div>
-                <DirectorDashboard onNavigate={setSection} />
-              </>
+              <DirectorDashboard onNavigate={setSection} />
             ) : isClassTeacher ? (
               <ClassTeacherDashboard classId={staffClassId} />
             ) : isHeadTeacher ? (
@@ -960,27 +958,23 @@ autoComplete="username"
                     <span className="duty-icon"><GraduationCap size={22}/></span>
                     <span className="summary-label">Wanafunzi</span>
                     <strong>{accountantSummaryLoading?'…':accountantSummary.students.toLocaleString()}</strong>
-                    <small>Jumla ya wanafunzi wa shule</small>
                     <span className="duty-link">Ona wanafunzi <ChevronDown size={15}/></span>
                   </button>
                   <button className="accountant-summary-card" onClick={()=>setSection('staff-directory')}>
                     <span className="duty-icon"><Users size={22}/></span>
                     <span className="summary-label">Watumishi</span>
                     <strong>{accountantSummaryLoading?'…':accountantSummary.staff.toLocaleString()}</strong>
-                    <small>Watumishi waliosajiliwa</small>
                     <span className="duty-link">Ona watumishi <ChevronDown size={15}/></span>
                   </button>
                   <div className="accountant-summary-card">
                     <span className="duty-icon"><Wallet size={22}/></span>
                     <span className="summary-label">Mishahara ya msingi kwa mwezi</span>
                     <strong>{accountantSummaryLoading?'…':formatTsh(accountantSummary.monthlyBaseSalary)}</strong>
-                    <small>Jumla ya mishahara ya msingi iliyosanidiwa</small>
                   </div>
                   <button className="accountant-summary-card" onClick={()=>setSection('staff-payments')}>
                     <span className="duty-icon"><ClipboardList size={22}/></span>
                     <span className="summary-label">Payroll ya mwezi</span>
                     <strong>{accountantSummaryLoading?'…':formatTsh(accountantSummary.payrollNet)}</strong>
-                    <small>{accountantSummary.payrollMonth ? new Date(accountantSummary.payrollMonth+'T00:00:00').toLocaleDateString('sw-TZ',{month:'long',year:'numeric'}) : 'Bado haijatengenezwa'}</small>
                     <span className="duty-link">Fungua payroll <ChevronDown size={15}/></span>
                   </button>
                 </div>
@@ -1025,7 +1019,6 @@ autoComplete="username"
                     </div>
 
                     <strong>{s.value}</strong>
-                    <small>{s.sub}</small>
                   </div>
                 ))}
               </div>
