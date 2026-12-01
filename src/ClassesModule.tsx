@@ -656,31 +656,26 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
           <div
             style={{
               display: 'grid',
-              gridAutoFlow: 'column',
-              gridAutoColumns: 'minmax(260px, 300px)',
-              gap: 14,
+              gridTemplateColumns: 'minmax(0, 1fr)',
+              gap: 12,
               marginTop: 16,
-              overflowX: 'auto',
-              overflowY: 'hidden',
-              padding: '2px 2px 12px',
               width: '100%',
-              maxWidth: '100%',
-              WebkitOverflowScrolling: 'touch',
-              overscrollBehaviorX: 'contain'
+              minWidth: 0
             }}
           >
             {visible.map(item => (
-              <article key={item.id} style={{border:'1px solid #dbe4ed',borderRadius:14,padding:16,background:selectedClassId===item.id?'#eff6ff':'#fff',display:'grid',gap:10}}>
-                <div style={{display:'flex',justifyContent:'space-between',alignItems:'start',gap:8}}>
-                  <div><h3 style={{margin:'0 0 5px',fontSize:18}}>{item.class_name}</h3><span style={{color:'#64748b',fontSize:13}}>{item.education_level}</span></div>
-                  <span style={{background:'#eaf1f7',color:'#173b5e',borderRadius:20,padding:'5px 9px',fontSize:13,fontWeight:700,whiteSpace:'nowrap'}}>{classCounts[item.id] || 0} wanafunzi</span>
-                </div>
-                <button type="button" style={{...button,background:selectedClassId===item.id?'#64748b':'#256b8a'}} onClick={() => showClassStudents(item)}>{selectedClassId===item.id?'Ficha wanafunzi':'Tazama wanafunzi'}</button>
-                <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-                  <button type="button" style={{...button,background:'#eaf1f7',color:'#173b5e'}} onClick={() => editClass(item)}>Hariri</button>
-                  <button type="button" style={{...button,background:'#fff1f0',color:'#b42318'}} onClick={() => deleteClass(item)}>Futa</button>
-                </div>
-              </article>
+              <div key={item.id} style={{ width: '100%', minWidth: 0, overflowX: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain' }}>
+                <article style={{ border: '1px solid #dbe4ed', borderRadius: 14, padding: 14, background: selectedClassId === item.id ? '#eff6ff' : '#fff', display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'nowrap', minWidth: 690, width: 'max-content' }}>
+                  <div style={{ minWidth: 190, maxWidth: 220 }}>
+                    <h3 style={{ margin: '0 0 4px', fontSize: 17, whiteSpace: 'nowrap' }}>{item.class_name}</h3>
+                    <span style={{ color: '#64748b', fontSize: 13, whiteSpace: 'nowrap' }}>{item.education_level}</span>
+                  </div>
+                  <span style={{ background: '#eaf1f7', color: '#173b5e', borderRadius: 20, padding: '7px 11px', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>{classCounts[item.id] || 0} wanafunzi</span>
+                  <button type="button" style={{ ...button, background: selectedClassId === item.id ? '#64748b' : '#256b8a', whiteSpace: 'nowrap' }} onClick={() => showClassStudents(item)}>{selectedClassId === item.id ? 'Ficha wanafunzi' : 'Tazama wanafunzi'}</button>
+                  <button type="button" style={{ ...button, background: '#eaf1f7', color: '#173b5e', whiteSpace: 'nowrap' }} onClick={() => editClass(item)}>Hariri</button>
+                  <button type="button" style={{ ...button, background: '#fff1f0', color: '#b42318', whiteSpace: 'nowrap' }} onClick={() => deleteClass(item)}>Futa</button>
+                </article>
+              </div>
             ))}
           </div>
         )}
