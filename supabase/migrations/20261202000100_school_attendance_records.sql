@@ -18,6 +18,6 @@ ALTER TABLE public.attendance_records ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS attendance_records_read_school ON public.attendance_records;
 CREATE POLICY attendance_records_read_school ON public.attendance_records FOR SELECT TO authenticated USING (public.is_super_admin() OR public.is_active_school_admin_for_school(school_id));
 DROP POLICY IF EXISTS attendance_records_insert_school ON public.attendance_records;
-CREATE POLICY attendance_records_insert_school ON public.attendance_records FOR INSERT TO authenticated WITH CHECK ((public.is_super_admin() OR public.is_active_school_admin_for_school(school_id)) AND marked_by = auth.uid());
+CREATE POLICY attendance_records_insert_school ON public.attendance_records FOR INSERT TO authenticated WITH CHECK (public.is_super_admin() OR public.is_active_school_admin_for_school(school_id));
 DROP POLICY IF EXISTS attendance_records_update_school ON public.attendance_records;
 CREATE POLICY attendance_records_update_school ON public.attendance_records FOR UPDATE TO authenticated USING (public.is_super_admin() OR public.is_active_school_admin_for_school(school_id)) WITH CHECK ((public.is_super_admin() OR public.is_active_school_admin_for_school(school_id)) AND marked_by = auth.uid());
