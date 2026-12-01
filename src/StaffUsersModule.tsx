@@ -675,7 +675,7 @@ export default function StaffUsersModule({ isSuperAdmin = false, view = 'all' }:
       {error && <div role="alert" style={{ background: '#fff1f0', color: '#b42318', padding: 12, borderRadius: 9, marginBottom: 12 }}>{error}</div>}
       {message && <div role="status" style={{ background: '#ecfdf3', color: '#16845b', padding: 12, borderRadius: 9, marginBottom: 12 }}>{message}</div>}
       <p style={{ color: '#64748b' }}>Chagua mwalimu mwenye jukumu la Mwalimu au Mwalimu wa darasa na umpatie darasa analolisimamia. Jukumu lake la msingi halitabadilika.</p>
-      {(isSuperAdmin || !isSuperAdmin) && <form className="staff-users-form" onSubmit={assignClassTeacher} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, minWidth: 0 }}>
+      <form className="staff-users-form" onSubmit={assignClassTeacher} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12, minWidth: 0 }}>
         <label style={label}>Mwalimu wa darasa<select style={input} value={classTeacherStaffId} onChange={e => setClassTeacherStaffId(e.target.value)} required>
           <option value="">Chagua mwalimu</option>{accounts.filter(a => (a.role === 'class_teacher' || a.role === 'teacher') && a.is_active).map(a => <option key={a.id} value={a.id}>{a.display_name}</option>)}
         </select></label>
@@ -683,7 +683,7 @@ export default function StaffUsersModule({ isSuperAdmin = false, view = 'all' }:
           <option value="">Chagua darasa</option>{classes.map(c => <option key={c.id} value={c.id}>{c.class_name}</option>)}
         </select></label>
         <div style={{ display: 'flex', alignItems: 'end' }}><button type="submit" disabled={classTeacherSaving || !classTeacherStaffId || !classTeacherClassId} style={{ width: '100%', padding: 13, border: 0, borderRadius: 9, background: '#173b5e', color: '#fff', fontWeight: 700 }}>{classTeacherSaving ? 'Inahifadhi...' : '＋ Panga darasa'}</button></div>
-      </form>}
+      </form>
       {accounts.filter(a => (a.role === 'class_teacher' || a.role === 'teacher') && a.is_active).length === 0
         ? <p>Hakuna akaunti hai za walimu. Tengeneza akaunti yenye jukumu la Mwalimu au Mwalimu wa darasa kwanza.</p>
         : <div style={{ overflowX: 'auto', marginTop: 14 }}>
