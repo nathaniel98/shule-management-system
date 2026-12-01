@@ -22,6 +22,8 @@ import AccountProfile from './AccountProfile';
 
 import {
   Activity,
+  Eye,
+  EyeOff,
   BookOpen,
   Building2,
   CalendarDays,
@@ -92,6 +94,7 @@ function App() {
   const [activeMenuAction, setActiveMenuAction] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [session, setSession] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [notice, setNotice] = useState('');
@@ -641,13 +644,26 @@ autoComplete="username"
 
             <label>Nenosiri</label>
 
-            <input
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="Ingiza nenosiri"
-              required
-            />
+            <div style={{ position: 'relative', width: '100%' }}>
+              <input
+                type={showLoginPassword ? 'text' : 'password'}
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder="Ingiza nenosiri"
+                autoComplete="current-password"
+                required
+                style={{ width: '100%', boxSizing: 'border-box', paddingRight: 52 }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowLoginPassword(value => !value)}
+                aria-label={showLoginPassword ? 'Ficha nenosiri' : 'Onyesha nenosiri'}
+                title={showLoginPassword ? 'Ficha nenosiri' : 'Onyesha nenosiri'}
+                style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', border: 0, background: 'transparent', color: '#64748b', padding: 8, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+              >
+                {showLoginPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
 
             <button className="primary full" disabled={authLoading}>
               {authLoading ? 'Inaingia...' : 'Ingia kwenye mfumo'}
