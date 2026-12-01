@@ -14,6 +14,7 @@ import SchoolSettingsModule from './SchoolSettingsModule';
 import StaffUsersModule from './StaffUsersModule';
 import ClassTeacherDashboard from './ClassTeacherDashboard';
 import HeadTeacherDashboard from './HeadTeacherDashboard';
+import DirectorDashboard from './DirectorDashboard';
 import AcademicYearsModule from './AcademicYearsModule';
 import AccountantStaffDirectory from './AccountantStaffDirectory';
 import AccountantPayrollModule from './AccountantPayrollModule';
@@ -392,16 +393,6 @@ function App() {
   }
 
   const stats = [
-    {
-      label: 'Shule zilizosajiliwa',
-      value: dashboardLoading
-        ? '...'
-        : dashboardError
-          ? '—'
-          : dashboardCounts.schools.toLocaleString(),
-      icon: School,
-      sub: 'Jumla ya shule zilizosajiliwa'
-    },
     {
       label: 'Wanafunzi',
       value: dashboardLoading
@@ -940,6 +931,8 @@ autoComplete="username"
             <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin}>
             {isClassTeacher ? (
               <ClassTeacherDashboard classId={staffClassId} />
+            ) : staffRole === 'school_admin' ? (
+              <DirectorDashboard displayName={staffDisplayName} onNavigate={setSection} />
             ) : isHeadTeacher ? (
               <HeadTeacherDashboard displayName={staffDisplayName} onNavigate={setSection} />
             ) : isAccountant ? (
