@@ -992,7 +992,7 @@ autoComplete="username"
           ) : section === 'teachers' && activeMenuAction === 'teachers:3' ? (
             <StaffUsersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view="class-assignment" />
           ) : section === 'teachers' ? (
-            <TeachersModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'teachers:0' ? 'register' : activeMenuAction === 'teachers:1' ? 'import' : activeMenuAction === 'teachers:2' ? 'list' : 'all'} />
+            <TeachersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'teachers:0' ? 'register' : activeMenuAction === 'teachers:1' ? 'import' : activeMenuAction === 'teachers:2' ? 'list' : 'all'} />
           ) : section === 'classes' ? (
             <ClassesModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'classes:0' ? 'add' : activeMenuAction === 'classes:1' ? 'list' : 'all'} />
           ) : section === 'streams' ? (
