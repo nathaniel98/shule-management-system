@@ -580,7 +580,7 @@ function App() {
   const accountRole = isSuperAdmin
     ? 'Msimamizi Mkuu'
     : ({
-        school_admin: 'Msimamizi wa shule',
+        school_admin: 'Director',
         accountant: 'Mhasibu',
         class_teacher: 'Mwalimu wa darasa',
         teacher: 'Mwalimu',
