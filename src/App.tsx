@@ -905,7 +905,7 @@ autoComplete="username"
         </header>
 
         <div className="content">
-          <div className="welcome">
+          {!((staffRole === 'school_admin') && section === 'dashboard') && <div className="welcome">
             <div>
               {!((staffRole === 'school_admin') && section === 'dashboard') && <p className="eyebrow">MUHTASARI WA SHULE</p>}
 
@@ -925,14 +925,24 @@ autoComplete="username"
               Mwaka wa masomo
               <ChevronDown size={15} />
             </button>
-          </div>
+          </div>}
 
           {section === 'dashboard' ? (
             <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin}>
-            {isClassTeacher ? (
+            {staffRole === 'school_admin' ? (
+              <>
+                <div className="welcome" style={{ marginBottom: 18 }}>
+                  <div><h1>Dashboard</h1></div>
+                  <button className="secondary">
+                    <CalendarDays size={17} />
+                    Mwaka wa masomo
+                    <ChevronDown size={15} />
+                  </button>
+                </div>
+                <DirectorDashboard onNavigate={setSection} />
+              </>
+            ) : isClassTeacher ? (
               <ClassTeacherDashboard classId={staffClassId} />
-            ) : staffRole === 'school_admin' ? (
-              <DirectorDashboard onNavigate={setSection} />
             ) : isHeadTeacher ? (
               <HeadTeacherDashboard displayName={staffDisplayName} onNavigate={setSection} />
             ) : isAccountant ? (
