@@ -6,7 +6,7 @@ type Summary = { school: string; students: number; teachers: number; classes: nu
 const empty: Summary = { school: 'Shule yangu', students: 0, teachers: 0, classes: 0, staff: 0, present: 0, absent: 0, late: 0, excused: 0 };
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18, minWidth: 0 };
 const fmt = (n: number) => n.toLocaleString('sw-TZ');
-export default function DirectorDashboard({ displayName, onNavigate }: { displayName: string; onNavigate: (section: string) => void }) {
+export default function DirectorDashboard({ onNavigate }: { onNavigate: (section: string) => void }) {
  const [data,setData]=useState(empty); const [loading,setLoading]=useState(true); const [error,setError]=useState('');
  useEffect(()=>{ let active=true; async function load(){ setLoading(true); setError(''); try {
   const {data: schoolRows,error: schoolError}=await supabase!.rpc('get_my_school_for_staff');
@@ -32,7 +32,6 @@ export default function DirectorDashboard({ displayName, onNavigate }: { display
   {label:'Watumishi',value:data.staff,icon:UserRound,action:'staff-directory',hint:'Watumishi wa shule hii'},
  ];
  return <div style={{display:'grid',gap:18}}>
-  <section style={{...card,background:'#f3f8fc'}}><p style={{margin:0,color:'#64748b',fontSize:12,fontWeight:800,letterSpacing:1}}>DASHBOARD YA DIRECTOR</p><h2 style={{margin:'8px 0',color:'#173b5e'}}>Karibu {displayName||'Director'}</h2><p style={{margin:0,color:'#64748b'}}>{data.school} · Muhtasari wa usimamizi wa shule yako</p></section>
   {error&&<div role="alert" style={{background:'#fff1f0',color:'#b42318',padding:14,borderRadius:10}}>{error}</div>}
   <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:12}}>
    {tiles.map(x=><button key={x.label} onClick={()=>onNavigate(x.action)} style={{...card,padding:14,textAlign:'left',cursor:'pointer',color:'#173b5e',minHeight:128,display:'flex',flexDirection:'column',justifyContent:'space-between'}}><div style={{display:'flex',justifyContent:'space-between',color:'#64748b'}}><span>{x.label}</span><x.icon size={21}/></div><strong style={{display:'block',fontSize:30,marginTop:12}}>{loading?'…':fmt(x.value)}</strong><small style={{color:'#64748b'}}>{x.hint}</small></button>)}
