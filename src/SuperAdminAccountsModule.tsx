@@ -1,0 +1,147 @@
+import { useEffect, useMemo, useState } from 'react';
+import { KeyRound, RefreshCw, Search, Copy, ShieldCheck, Users } from 'lucide-react';
+import { supabase } from './supabase';
+
+type Account = {
+  id: string;
+  user_id: string;
+  account_type: 'school_admin' | 'school_staff' | 'system_admin';
+  name: string;
+  username: string;
+  login_identifier: string;
+  email: string;
+  phone?: string;
+  school_id: string | null;
+  school_name: string;
+  role: string;
+  is_active: boolean;
+  created_at: string | null;
+};
+
+const typeLabels = {
+  school_admin: 'School Admin',
+  school_staff: 'Mfanyakazi',
+  system_admin: 'Super Admin',
+};
+
+export default function SuperAdminAccountsModule({ currentUserId }: { currentUserId: string }) {
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [resetting, setResetting] = useState('');
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [temporaryPassword, setTemporaryPassword] = useState('');
+  const [temporaryAccountName, setTemporaryAccountName] = useState('');
+
+  async function callManager(body: Record<string, unknown>) {
+    if (!supabase) throw new Error('Supabase haijaunganishwa.');
+    const { data, error } = await supabase.functions.invoke('super-admin-account-manager', { body });
+    if (error) throw new Error(error.message || 'Imeshindikana kuwasiliana na seva.');
+    if (data?.error) throw new Error(String(data.error));
+    return data;
+  }
+
+  async function loadAccounts() {
+    setLoading(true); setError(''); setMessage('');
+    try {
+      const data = await callManager({ action: 'list' });
+      setAccounts((data.accounts || []) as Account[]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Imeshindikana kupakia akaunti.');
+    } finally { setLoading(false); }
+  }
+
+  useEffect(() => { void loadAccounts(); }, []);
+
+  const filtered = useMemo(() => accounts.filter(account => {
+    const matchesType = filter === 'all' || account.account_type === filter;
+    const q = search.trim().toLowerCase();
+    const matchesSearch = !q || [account.name, account.username, account.login_identifier, account.email, account.phone, account.school_name, account.role].some(v => String(v || '').toLowerCase().includes(q));
+    return matchesType && matchesSearch;
+  }), [accounts, filter, search]);
+
+  async function resetPassword(account: Account) {
+    if (account.user_id === currentUserId) {
+      setError('Huwezi kuweka upya password ya akaunti unayotumia sasa hapa.');
+      return;
+    }
+    const ok = window.confirm(`Unataka kutengeneza password mpya ya muda kwa akaunti ya ${account.name} (${account.login_identifier})? Password ya sasa itasitishwa.`);
+    if (!ok) return;
+    setResetting(account.user_id); setError(''); setMessage(''); setTemporaryPassword('');
+    try {
+      const data = await callManager({ action: 'reset_password', user_id: account.user_id, account_type: account.account_type });
+      setTemporaryPassword(String(data.temporary_password || ''));
+      setTemporaryAccountName(account.name);
+      setMessage('Password mpya ya muda imetengenezwa. Nakili na mpe mwenye akaunti kwa njia salama.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Imeshindikana kubadilisha password.');
+    } finally { setResetting(''); }
+  }
+
+  async function copyPassword() {
+    if (!temporaryPassword) return;
+    try { await navigator.clipboard.writeText(temporaryPassword); setMessage('Password imenakiliwa. Mpe mwenye akaunti kwa njia salama.'); }
+    catch { setError('Imeshindikana kunakili. Chagua password inayoonekana na uinakili mwenyewe.'); }
+  }
+
+  return (
+    <section style={{ display: 'grid', gap: 16, minWidth: 0 }}>
+      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div>
+            <h2 style={{ margin: 0, color: '#173b5e', fontSize: 25 }}>Usimamizi wa Akaunti</h2>
+            <p style={{ margin: '6px 0 0', color: '#64748b' }}>Akaunti za shule, School Admin na wafanyakazi wote.</p>
+          </div>
+          <button type="button" onClick={() => void loadAccounts()} disabled={loading} style={{ border: 0, borderRadius: 9, padding: '10px 13px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, display: 'flex', gap: 7, alignItems: 'center' }}><RefreshCw size={16} /> Onyesha upya</button>
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+          <div style={{ background: '#f1f5f9', padding: '9px 13px', borderRadius: 9, color: '#334155' }}><Users size={15} style={{ verticalAlign: 'middle' }} /> Jumla ya akaunti: <b>{accounts.length}</b></div>
+          <div style={{ background: '#f1f5f9', padding: '9px 13px', borderRadius: 9, color: '#334155' }}><ShieldCheck size={15} style={{ verticalAlign: 'middle' }} /> School Admin: <b>{accounts.filter(a => a.account_type === 'school_admin').length}</b></div>
+          <div style={{ background: '#f1f5f9', padding: '9px 13px', borderRadius: 9, color: '#334155' }}><Users size={15} style={{ verticalAlign: 'middle' }} /> Wafanyakazi: <b>{accounts.filter(a => a.account_type === 'school_staff').length}</b></div>
+        </div>
+        {error && <p role="alert" style={{ color: '#b42318', background: '#fff1f0', padding: 11, borderRadius: 9, overflowWrap: 'anywhere' }}>{error}</p>}
+        {message && <p role="status" style={{ color: '#16734b', background: '#ecfdf3', padding: 11, borderRadius: 9 }}>{message}</p>}
+        {temporaryPassword && <div style={{ border: '1px solid #f4d28b', background: '#fffbeb', borderRadius: 12, padding: 14, display: 'grid', gap: 8 }}>
+          <b>Password ya muda — {temporaryAccountName}</b>
+          <code style={{ fontSize: 18, letterSpacing: 1, overflowWrap: 'anywhere', color: '#713f12' }}>{temporaryPassword}</code>
+          <p style={{ margin: 0, color: '#854d0e', fontSize: 13 }}>Inaonekana mara hii tu. Nakili na mpe mmiliki wa akaunti; mtumiaji aingie kisha abadilishe password yake.</p>
+          <button type="button" onClick={() => void copyPassword()} style={{ justifySelf: 'start', display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px', border: 0, borderRadius: 8, background: '#173b5e', color: '#fff', fontWeight: 700 }}><Copy size={15} /> Nakili password</button>
+        </div>}
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(130px, 190px)', gap: 10, marginTop: 16 }}>
+          <div style={{ position: 'relative' }}>
+            <Search size={17} style={{ position: 'absolute', left: 12, top: 14, color: '#64748b' }} />
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Tafuta jina, username, shule..." style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px 11px 38px', border: '1px solid #cbd5e1', borderRadius: 9, fontSize: 14 }} />
+          </div>
+          <select value={filter} onChange={e => setFilter(e.target.value)} style={{ minWidth: 0, padding: 10, border: '1px solid #cbd5e1', borderRadius: 9, background: '#fff' }}>
+            <option value="all">Aina zote</option>
+            <option value="school_admin">School Admin</option>
+            <option value="school_staff">Wafanyakazi</option>
+            <option value="system_admin">Super Admin</option>
+          </select>
+        </div>
+      </div>
+      {loading ? <p>Inapakia akaunti...</p> : filtered.length === 0 ? <div style={{ background: '#fff', borderRadius: 14, padding: 20, color: '#64748b' }}>Hakuna akaunti zilizopatikana.</div> : (
+        <div style={{ display: 'grid', gap: 12 }}>
+          {filtered.map(account => (
+            <article key={account.user_id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 15, display: 'grid', gap: 8, minWidth: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <b style={{ color: '#173b5e', fontSize: 16 }}>{account.name}</b>
+                <span style={{ fontSize: 12, padding: '4px 8px', borderRadius: 20, background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b' }}>{account.is_active ? 'Hai / Active' : 'Haifanyi kazi'}</span>
+              </div>
+              <div style={{ color: '#64748b', fontSize: 13 }}>{typeLabels[account.account_type]} · {account.role}</div>
+              <div><small style={{ color: '#64748b' }}>Shule</small><div>{account.school_name}</div></div>
+              <div><small style={{ color: '#64748b' }}>Username / Njia ya kuingia</small><div style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{account.login_identifier || 'Haijawekwa'}</div></div>
+              {account.email && <div><small style={{ color: '#64748b' }}>Barua pepe</small><div style={{ overflowWrap: 'anywhere' }}>{account.email}</div></div>}
+              <button type="button" disabled={!!resetting || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ justifySelf: 'start', display: 'flex', gap: 7, alignItems: 'center', border: 0, borderRadius: 9, padding: '10px 13px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, opacity: account.user_id === currentUserId || !account.is_active ? .5 : 1 }}>
+                <KeyRound size={16} /> {resetting === account.user_id ? 'Inatengeneza...' : 'Weka upya Password'}
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+      <p style={{ color: '#64748b', fontSize: 12, margin: 0 }}>Kwa usalama, password za zamani hazionyeshwi. Password mpya ya muda hutolewa mara moja tu unapobonyeza “Weka upya Password”.</p>
+    </section>
+  );
+}

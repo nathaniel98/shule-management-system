@@ -19,11 +19,13 @@ import AccountantPayrollModule from './AccountantPayrollModule';
 import StaffSalarySetupModule from './StaffSalarySetupModule';
 import DashboardSchoolLetterhead from './DashboardSchoolLetterhead';
 import AccountProfile from './AccountProfile';
+import SuperAdminAccountsModule from './SuperAdminAccountsModule';
 
 import {
   Activity,
   Eye,
   EyeOff,
+  KeyRound,
   BookOpen,
   Building2,
   CalendarDays,
@@ -62,7 +64,8 @@ type Section =
   | 'staff-payments'
   | 'salary-setup'
   | 'settings'
-  | 'users';
+  | 'users'
+  | 'account-management';
 
 const formatTsh = (value: number) => new Intl.NumberFormat('sw-TZ', { style: 'currency', currency: 'TZS', maximumFractionDigits: 0 }).format(Number(value || 0));
 
@@ -84,7 +87,8 @@ const nav: { id: Section; label: string; icon: any }[] = [
   { id: 'staff-payments', label: 'Salary Advance / Malipo ya Watumishi', icon: Wallet },
   { id: 'salary-setup', label: 'Usanidi wa Mishahara', icon: Wallet },
   { id: 'settings', label: 'Mipangilio', icon: Settings },
-  { id: 'users', label: 'Watumiaji', icon: ShieldCheck }
+  { id: 'users', label: 'Watumiaji', icon: ShieldCheck },
+  { id: 'account-management', label: 'Akaunti zote', icon: KeyRound }
 ];
 
 function App() {
@@ -1003,6 +1007,8 @@ autoComplete="username"
             </DashboardSchoolLetterhead>
           ) : section === 'schools' && isSuperAdmin ? (
             <SchoolModule />
+          ) : section === 'account-management' && isSuperAdmin ? (
+            <SuperAdminAccountsModule currentUserId={session.user.id} />
           ) : section === 'students' ? (
             <StudentsModule key={`${section}-${activeMenuAction}`} isStaffTeacher={isRegularTeacher || isClassTeacher || isAccountant} view={activeMenuAction === 'students:0' ? 'register' : activeMenuAction === 'students:1' ? 'import' : activeMenuAction === 'students:2' ? 'list' : 'all'} />
           ) : section === 'enrollment' ? (
