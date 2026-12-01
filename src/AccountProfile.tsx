@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Camera, KeyRound, UserRound, X } from 'lucide-react';
 import { supabase } from './supabase';
 
@@ -45,7 +45,7 @@ export default function AccountProfile({ session, displayName, role, isSuperAdmi
     } finally { setUploading(false); }
   }
 
-  async function changePassword(event: React.FormEvent<HTMLFormElement>) {
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
     setError(''); setMessage('');
