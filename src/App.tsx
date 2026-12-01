@@ -18,6 +18,7 @@ import AccountantStaffDirectory from './AccountantStaffDirectory';
 import AccountantPayrollModule from './AccountantPayrollModule';
 import StaffSalarySetupModule from './StaffSalarySetupModule';
 import DashboardSchoolLetterhead from './DashboardSchoolLetterhead';
+import AccountProfile from './AccountProfile';
 
 import {
   Activity,
@@ -94,6 +95,7 @@ function App() {
   const [session, setSession] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [notice, setNotice] = useState('');
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const [dashboardCounts, setDashboardCounts] = useState({
     schools: 0,
@@ -859,9 +861,9 @@ autoComplete="username"
               <i /> Mfumo wa shule
             </span>
 
-            <div className="user-avatar">
-              {session.user.email?.[0]?.toUpperCase() || 'A'}
-            </div>
+            <button type="button" className="user-avatar" onClick={() => setProfileOpen(true)} title="Wasifu wa akaunti" style={{ border: 0, cursor: 'pointer', overflow: 'hidden', padding: 0 }}>
+              {session.user.user_metadata?.avatar_url ? <img src={session.user.user_metadata.avatar_url} alt="Picha ya wasifu" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (accountDisplayName[0]?.toUpperCase() || 'A')}
+            </button>
           </div>
         </header>
 
@@ -1049,6 +1051,7 @@ autoComplete="username"
           </footer>
         </div>
       </main>
+      {profileOpen && <AccountProfile session={session} displayName={accountDisplayName} role={accountRole} isSuperAdmin={isSuperAdmin} onClose={() => setProfileOpen(false)} />}
     </div>
   );
 }

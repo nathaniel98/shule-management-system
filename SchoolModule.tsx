@@ -10,6 +10,7 @@ type School = {
   email: string | null;
   phone: string | null;
   address: string | null;
+  logo_url?: string | null;
   created_at?: string;
 };
 
@@ -84,6 +85,7 @@ export function SchoolModule() {
   const [message, setMessage] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingSchoolId, setEditingSchoolId] = useState<string | null>(null);
+  const [logoUploading, setLogoUploading] = useState(false);
 
   async function loadSchools() {
     if (!supabase) {
@@ -235,6 +237,25 @@ export function SchoolModule() {
     setError('');
     setMessage('Hariri taarifa za shule. Username na password za admin hazibadilishwi hapa.');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+
+  async function uploadSchoolLogo(file?: File) {
+    if (!file || !editingSchoolId || !supabase) return;
+    if (!file.type.startsWith('image/')) { setError('Chagua picha ya shule (JPG, PNG au WEBP).'); return; }
+    if (file.size > 5 * 1024 * 1024) { setError('Picha ya shule isizidi MB 5.'); return; }
+    setLogoUploading(true); setError(''); setMessage('');
+    try {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const path = `${editingSchoolId}/logo-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from('school-logos').upload(path, file, { upsert: true, contentType: file.type });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from('school-logos').getPublicUrl(path);
+      const { error: updateError } = await supabase.from('schools').update({ logo_url: data.publicUrl }).eq('id', editingSchoolId);
+      if (updateError) throw updateError;
+      setMessage('Picha ya shule imehifadhiwa.'); await loadSchools();
+    } catch (e) { setError(e instanceof Error ? e.message : 'Imeshindikana kuhifadhi picha ya shule.'); }
+    finally { setLogoUploading(false); }
   }
 
   async function deleteSchool(school: School) {
@@ -459,6 +480,13 @@ export function SchoolModule() {
                 autoComplete="street-address"
               />
             </label>
+            {editingSchoolId && <div style={{ gridColumn: '1 / -1', display: 'grid', gap: 8 }}>
+              <label style={labelStyle}>Picha / Nembo ya shule
+                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={logoUploading} onChange={event => { void uploadSchoolLogo(event.target.files?.[0]); event.currentTarget.value = ''; }} style={inputStyle} />
+              </label>
+              {schools.find(s => s.id === editingSchoolId)?.logo_url && <img src={schools.find(s => s.id === editingSchoolId)?.logo_url || ''} alt="Nembo ya shule" style={{ width: 90, height: 90, objectFit: 'contain', borderRadius: 12, border: '1px solid #e2e8f0', padding: 6 }} />}
+              <small style={{ color: '#64748b' }}>{logoUploading ? 'Inapakia picha...' : 'Picha ya shule itatumika kama nembo ya wasifu wake. JPG, PNG au WEBP hadi MB 5.'}</small>
+            </div>}
           </div>
 
           <button
@@ -565,7 +593,7 @@ export function SchoolModule() {
                 {schools.map((school) => (
                   <tr key={school.id}>
                     <td style={{ padding: 11, borderBottom: '1px solid #f1f5f9', whiteSpace: 'nowrap' }}>
-                      {school.school_name}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>{school.logo_url ? <img src={school.logo_url} alt="" style={{ width: 34, height: 34, objectFit: 'contain', borderRadius: 8 }} /> : null}{school.school_name}</div>
                     </td>
                     <td style={{ padding: 11, borderBottom: '1px solid #f1f5f9', whiteSpace: 'nowrap' }}>
                       {school.school_code}
