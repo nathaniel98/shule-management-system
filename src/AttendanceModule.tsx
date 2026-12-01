@@ -84,7 +84,7 @@ export default function AttendanceModule({ isSuperAdmin = false }: { isSuperAdmi
           setNotes(initialNotes);
           setSchoolName(schoolName || '');
         }
-      } catch (e) { if (!cancelled) setError(e instanceof Error ? e.message : 'Imeshindikana kupakia mahudhurio.'); }
+      } catch (e) { if (!cancelled) setError((e as any)?.message || (e as any)?.details || (e as any)?.hint || 'Imeshindikana kupakia mahudhurio.'); }
       finally { if (!cancelled) setLoading(false); }
     }
     void load();
