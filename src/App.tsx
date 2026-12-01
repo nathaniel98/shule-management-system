@@ -945,16 +945,9 @@ autoComplete="username"
               <HeadTeacherDashboard displayName={staffDisplayName} onNavigate={setSection} />
             ) : isAccountant ? (
               <section className="accountant-dashboard">
-                <div className="accountant-dashboard-intro">
-                  <div className="dashboard-role-icon"><Wallet size={25}/></div>
-                  <div>
-                    <h2>Muhtasari wa Mhasibu</h2>
-                    <p className="muted">Karibu {staffDisplayName || 'Mhasibu'}. Hapa unaona wanafunzi, watumishi na muhtasari wa mishahara ya shule.</p>
-                  </div>
-                </div>
                 {accountantSummaryError && <div className="notice" role="alert">{accountantSummaryError}</div>}
-                <div className="accountant-summary-grid">
-                  <button className="accountant-summary-card" onClick={()=>setSection('students')}>
+                <div className="accountant-summary-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10 }}>
+                  <button className="accountant-summary-card" style={{ padding: 12, minHeight: 96 }} onClick={()=>setSection('students')}>
                     <span className="duty-icon"><GraduationCap size={22}/></span>
                     <span className="summary-label">Wanafunzi</span>
                     <strong>{accountantSummaryLoading?'…':accountantSummary.students.toLocaleString()}</strong>
@@ -966,7 +959,7 @@ autoComplete="username"
                     <strong>{accountantSummaryLoading?'…':accountantSummary.staff.toLocaleString()}</strong>
                     <span className="duty-link">Ona watumishi <ChevronDown size={15}/></span>
                   </button>
-                  <div className="accountant-summary-card">
+                  <div className="accountant-summary-card" style={{ padding: 12, minHeight: 96 }}>
                     <span className="duty-icon"><Wallet size={22}/></span>
                     <span className="summary-label">Mishahara ya msingi kwa mwezi</span>
                     <strong>{accountantSummaryLoading?'…':formatTsh(accountantSummary.monthlyBaseSalary)}</strong>
@@ -1007,9 +1000,9 @@ autoComplete="username"
                 </div>
               )}
 
-              <div className="stats-grid">
+              <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10 }}>
                 {stats.map(s => (
-                  <div className="stat-card" key={s.label}>
+                  <div className="stat-card" key={s.label} style={{ padding: 12, minHeight: 96 }}>
                     <div className="stat-top">
                       <span>{s.label}</span>
 
