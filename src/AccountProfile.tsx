@@ -54,12 +54,14 @@ export default function AccountProfile({ session, displayName, role, isSuperAdmi
     setSavingPassword(true);
     try {
       const email = session.user.email;
-      if (email && currentPassword) {
-        const { error: verifyError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
-        if (verifyError) throw new Error('Nenosiri la sasa si sahihi.');
-      } else if (currentPassword) {
-        throw new Error('Akaunti hii haina barua pepe ya uthibitisho wa nenosiri la sasa.');
+      if (!currentPassword.trim()) {
+        throw new Error('Ingiza nenosiri lako la sasa ili kuthibitisha mabadiliko.');
       }
+      if (!email) {
+        throw new Error('Akaunti hii haina njia ya kuthibitisha nenosiri la sasa. Wasiliana na msimamizi.');
+      }
+      const { error: verifyError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+      if (verifyError) throw new Error('Nenosiri la sasa si sahihi.');
       const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
       if (updateError) throw updateError;
       setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
@@ -95,8 +97,8 @@ export default function AccountProfile({ session, displayName, role, isSuperAdmi
         </div>
         <form onSubmit={changePassword} style={{ display: 'grid', gap: 11, marginTop: 20 }}>
           <h3 style={{ margin: '0 0 2px', display: 'flex', alignItems: 'center', gap: 8, color: '#173b5e' }}><KeyRound size={18} /> Badilisha nenosiri</h3>
-          <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 600 }}>Nenosiri la sasa
-            <input style={field} type="password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Ingiza nenosiri la sasa" />
+          <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 600 }}>Nenosiri la sasa *
+            <input style={field} type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Ingiza nenosiri la sasa" />
           </label>
           <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 600 }}>Nenosiri jipya
             <input style={field} type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Angalau herufi 8" />
