@@ -653,7 +653,22 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
         ) : visible.length === 0 ? (
           <p>Hakuna madarasa yaliyopatikana.</p>
         ) : (
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14,marginTop:16}}>
+          <div
+            style={{
+              display: 'grid',
+              gridAutoFlow: 'column',
+              gridAutoColumns: 'minmax(260px, 300px)',
+              gap: 14,
+              marginTop: 16,
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              padding: '2px 2px 12px',
+              width: '100%',
+              maxWidth: '100%',
+              WebkitOverflowScrolling: 'touch',
+              overscrollBehaviorX: 'contain'
+            }}
+          >
             {visible.map(item => (
               <article key={item.id} style={{border:'1px solid #dbe4ed',borderRadius:14,padding:16,background:selectedClassId===item.id?'#eff6ff':'#fff',display:'grid',gap:10}}>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'start',gap:8}}>
