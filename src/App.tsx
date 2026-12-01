@@ -953,7 +953,7 @@ autoComplete="username"
                     <strong>{accountantSummaryLoading?'…':accountantSummary.students.toLocaleString()}</strong>
                     <span className="duty-link">Ona wanafunzi <ChevronDown size={15}/></span>
                   </button>
-                  <button className="accountant-summary-card" onClick={()=>setSection('staff-directory')}>
+                  <button className="accountant-summary-card" style={{ padding: 12, minHeight: 96 }} onClick={()=>setSection('staff-directory')}>
                     <span className="duty-icon"><Users size={22}/></span>
                     <span className="summary-label">Watumishi</span>
                     <strong>{accountantSummaryLoading?'…':accountantSummary.staff.toLocaleString()}</strong>
