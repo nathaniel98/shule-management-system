@@ -737,7 +737,7 @@ autoComplete="username"
               schools: ['Orodha ya shule', 'Sajili shule'],
               students: ['Sajili mwanafunzi', 'Import wanafunzi', 'Orodha ya wanafunzi'],
               enrollment: ['Sajili wanafunzi darasani', 'Hamisha darasa / mkondo', 'Orodha ya usajili'],
-              teachers: ['Sajili mwalimu', 'Import walimu', 'Orodha ya walimu'],
+              teachers: ['Sajili mwalimu', 'Import walimu', 'Orodha ya walimu', 'Ugawaji wa walimu wa madarasa'],
               classes: ['Ongeza darasa', 'Orodha ya madarasa'],
               streams: ['Ongeza mkondo', 'Orodha ya mikondo'],
               subjects: ['Ongeza somo', 'Orodha ya masomo'],
@@ -750,7 +750,7 @@ autoComplete="username"
               'staff-payments': ['Salary Advance', 'Tengeneza payroll', 'Historia ya malipo'],
               'salary-setup': ['Weka mishahara', 'Orodha ya mishahara'],
               settings: ['Mipangilio ya shule', 'Letterhead ya shule'],
-              users: ['Tengeneza akaunti', 'Orodha ya watumiaji', 'Ugawaji wa walimu wa madarasa']
+              users: ['Tengeneza akaunti', 'Orodha ya watumiaji']
             };
             const items = children[n.id] || [n.label];
             const isOpen = expandedMenu === n.id;
@@ -989,6 +989,8 @@ autoComplete="username"
             <StudentsModule key={`${section}-${activeMenuAction}`} isStaffTeacher={isRegularTeacher || isClassTeacher || isAccountant} view={activeMenuAction === 'students:0' ? 'register' : activeMenuAction === 'students:1' ? 'import' : activeMenuAction === 'students:2' ? 'list' : 'all'} />
           ) : section === 'enrollment' ? (
             <EnrollmentModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'enrollment:0' ? 'register' : activeMenuAction === 'enrollment:1' ? 'transfer' : activeMenuAction === 'enrollment:2' ? 'list' : 'all'} />
+          ) : section === 'teachers' && activeMenuAction === 'teachers:3' ? (
+            <StaffUsersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view="class-assignment" />
           ) : section === 'teachers' ? (
             <TeachersModule key={`${section}-${activeMenuAction}`} view={activeMenuAction === 'teachers:0' ? 'register' : activeMenuAction === 'teachers:1' ? 'import' : activeMenuAction === 'teachers:2' ? 'list' : 'all'} />
           ) : section === 'classes' ? (
@@ -1016,7 +1018,7 @@ autoComplete="username"
           ) : section === 'settings' ? (
             <SchoolSettingsModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'settings:0' ? 'settings' : activeMenuAction === 'settings:1' ? 'letterhead' : 'all'} />
           ) : section === 'users' && (isSuperAdmin || staffRole === 'school_admin') ? (
-            <StaffUsersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'users:0' ? 'create' : activeMenuAction === 'users:1' ? 'list' : activeMenuAction === 'users:2' ? 'class-assignment' : 'all'} />
+            <StaffUsersModule key={`${section}-${activeMenuAction}`} isSuperAdmin={isSuperAdmin} view={activeMenuAction === 'users:0' ? 'create' : activeMenuAction === 'users:1' ? 'list' : 'all'} />
           ) : (
             <section className="panel module-panel">
               <div className="module-icon">
