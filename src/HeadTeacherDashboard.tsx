@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 type Counts = { students: number; teachers: number; classes: number; present: number; absent: number; late: number; excused: number };
 const initial: Counts = { students: 0, teachers: 0, classes: 0, present: 0, absent: 0, late: 0, excused: 0 };
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18, minWidth: 0 };
-export default function HeadTeacherDashboard({ displayName, onNavigate }: { displayName: string; onNavigate: (section: string) => void }) {
+export default function HeadTeacherDashboard({ onNavigate }: { onNavigate: (section: string) => void }) {
   const [counts, setCounts] = useState(initial);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,10 +31,10 @@ export default function HeadTeacherDashboard({ displayName, onNavigate }: { disp
     void load(); return () => { active = false; };
   }, []);
   const tiles = [
-    { label: 'Wanafunzi hai', value: counts.students, icon: GraduationCap, action: 'students', hint: 'Wanafunzi waliosajiliwa' },
-    { label: 'Walimu', value: counts.teachers, icon: Users, action: 'teachers', hint: 'Orodha ya walimu' },
-    { label: 'Madarasa', value: counts.classes, icon: BookOpen, action: 'classes', hint: 'Madarasa ya shule' },
-    { label: 'Mahudhurio leo', value: counts.present + counts.absent + counts.late + counts.excused, icon: CalendarCheck, action: 'attendance', hint: 'Jumla ya kumbukumbu za leo' },
+    { label: 'Wanafunzi hai', value: counts.students, icon: GraduationCap, action: 'students' },
+    { label: 'Walimu', value: counts.teachers, icon: Users, action: 'teachers' },
+    { label: 'Madarasa', value: counts.classes, icon: BookOpen, action: 'classes' },
+    { label: 'Mahudhurio leo', value: counts.present + counts.absent + counts.late + counts.excused, icon: CalendarCheck, action: 'attendance' },
   ];
   return <div style={{ display: 'grid', gap: 18 }}>
     {error && <div role="alert" style={{ background: '#fff1f0', color: '#b42318', padding: 14, borderRadius: 10 }}>{error}<button type="button" onClick={() => window.location.reload()} style={{ marginLeft: 10 }}>Jaribu tena</button></div>}
