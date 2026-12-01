@@ -57,7 +57,7 @@ export default function AttendanceModule({ isSuperAdmin = false }: { isSuperAdmi
         const [classResult, studentResult, enrollmentResult, teacherResult, staffResult, attendanceResult] = await Promise.all([
           supabase.from('classes').select('id, class_name').eq('school_id', schoolId).order('sort_order'),
           supabase.from('students').select('id, admission_no, first_name, middle_name, last_name').eq('school_id', schoolId).order('first_name'),
-          supabase.from('student_enrollments').select('student_id, class_id, classes(class_name)').eq('status', 'active'),
+          supabase.from('student_enrollments').select('student_id, class_id, classes(class_name)').eq('status', 'Active'),
           supabase.from('teachers').select('id, first_name, middle_name, last_name, employee_no').eq('school_id', schoolId).order('first_name'),
           supabase.from('school_staff_accounts').select('id, display_name, role, teacher_id').eq('school_id', schoolId).eq('is_active', true).is('teacher_id', null).order('display_name'),
           supabase.from('attendance_records').select('person_id, person_type, status, notes').eq('school_id', schoolId).eq('attendance_date', date)
