@@ -762,7 +762,7 @@ export default function TeachersModule({ view = 'all', isSuperAdmin = false }: {
 
               <div style={{ display: 'grid', gap: 9 }}>
                 <label style={labelStyle}>Picha ya mwalimu
-                  <input ref={photoInputRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={e => {
+                  <input ref={photoInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={e => {
                     const file = e.target.files?.[0] || null;
                     if (!file) return;
                     if (!file.type.startsWith('image/')) { setError('Chagua faili la picha pekee.'); e.target.value = ''; return; }
@@ -775,10 +775,25 @@ export default function TeachersModule({ view = 'all', isSuperAdmin = false }: {
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                   {(photoPreview || form.photo_url) && <img src={photoPreview || form.photo_url} alt="Picha ya mwalimu" style={{ width: 76, height: 76, objectFit: 'cover', borderRadius: 12, border: '1px solid #cbd5e1' }} />}
-                  <button type="button" onClick={() => photoInputRef.current?.click()} style={{ ...buttonStyle, minHeight: 44 }}>📷 {photoFile || form.photo_url ? 'Badili picha' : 'Pakia picha kutoka simu'}</button>
+                  <button type="button" onClick={() => photoInputRef.current?.click()} style={{ ...buttonStyle, minHeight: 44 }}>📷 {photoFile || form.photo_url ? 'Badili picha' : 'Pakia picha kutoka kifaa'}</button>
                   {(photoFile || form.photo_url) && <button type="button" onClick={() => { setPhotoFile(null); setPhotoPreview(''); setForm(current => ({ ...current, photo_url: '' })); if (photoInputRef.current) photoInputRef.current.value = ''; }} style={{ ...buttonStyle, background: '#eef2f6', color: '#334155' }}>Ondoa picha</button>}
                 </div>
-                <small style={{ color: '#64748b' }}>Chagua picha kutoka kwenye simu au piga picha. Ukubwa wa juu MB 5.</small>
+                <small style={{ color: '#64748b' }}>Chagua picha kutoka kwenye simu, kompyuta au piga picha kwa kamera. Ukubwa wa juu MB 5.</small>
+                <label style={labelStyle}>Au weka kiungo cha picha (URL)
+                  <input
+                    style={inputStyle}
+                    type="url"
+                    value={form.photo_url}
+                    onChange={e => {
+                      setPhotoFile(null);
+                      setPhotoPreview('');
+                      if (photoInputRef.current) photoInputRef.current.value = '';
+                      setForm(current => ({ ...current, photo_url: e.target.value }));
+                    }}
+                    placeholder="https://mfano.com/picha.jpg"
+                  />
+                </label>
+                <small style={{ color: '#64748b' }}>Tumia njia moja tu: pakia picha au weka URL ya picha iliyo mtandaoni.</small>
               </div>
 
               <label style={labelStyle}>
