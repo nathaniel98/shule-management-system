@@ -13,15 +13,16 @@ export default function DirectorDashboard({ displayName, onNavigate }: { display
   if(schoolError) throw schoolError; const school=Array.isArray(schoolRows)?schoolRows[0]:schoolRows;
   if(!school?.id) throw new Error('Akaunti hii haijaunganishwa na shule. Wasiliana na Super Admin.');
   const today=new Date().toLocaleDateString('en-CA');
-  const [students,teachers,classes,attendance]=await Promise.all([
+  const [students,teachers,classes,staff,attendance]=await Promise.all([
    supabase!.from('students').select('id',{count:'exact',head:true}).eq('school_id',school.id),
    supabase!.from('teachers').select('id',{count:'exact',head:true}).eq('school_id',school.id),
    supabase!.from('classes').select('id',{count:'exact',head:true}).eq('school_id',school.id),
+   supabase!.from('school_staff_directory').select('id',{count:'exact',head:true}).eq('school_id',school.id),
    supabase!.from('attendance_records').select('status').eq('school_id',school.id).eq('attendance_date',today)
   ]);
-  for(const q of [students,teachers,classes,attendance]) if(q.error) throw q.error;
+  for(const q of [students,teachers,classes,staff,attendance]) if(q.error) throw q.error;
   const daily=(attendance.data||[]).reduce((a:any,r:any)=>{if(r.status in a)a[r.status]++;return a;},{present:0,absent:0,late:0,excused:0});
-  if(active)setData({school:school.school_name||'Shule yangu',students:students.count||0,teachers:teachers.count||0,classes:classes.count||0,staff:teachers.count||0,...daily});
+  if(active)setData({school:school.school_name||'Shule yangu',students:students.count||0,teachers:teachers.count||0,classes:classes.count||0,staff:staff.count||0,...daily});
  }catch(e){if(active)setError(e instanceof Error?e.message:'Imeshindikana kupakia takwimu za shule.');}finally{if(active)setLoading(false);}}
  void load(); return()=>{active=false};},[]);
  const tiles=[
