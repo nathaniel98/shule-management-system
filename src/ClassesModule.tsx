@@ -616,6 +616,8 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
           </select>
         </label>
 
+        {!selectedClassId ? (
+          <>
         <div
           style={{
             display: 'grid',
@@ -665,6 +667,23 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
                 </div>
               </article>
             ))}
+          </div>
+
+          </>
+        ) : (
+          <div style={{ marginTop: 14 }}>
+            <button
+              type="button"
+              style={{ ...button, background: '#64748b' }}
+              onClick={() => {
+                setSelectedClassId(null);
+                setClassStudents([]);
+                setStudentsError('');
+                setStudentSearch('');
+              }}
+            >
+              ← Rudi kwenye madarasa
+            </button>
           </div>
         )}
       </section>
