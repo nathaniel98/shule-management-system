@@ -82,12 +82,36 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
   }
 
   async function loadClassCounts(id: string, yearId: string) {
-    if (!id || !yearId) { setClassCounts({}); return; }
-    const { data, error } = await supabase.from('student_enrollments').select('class_id').eq('academic_year_id', yearId).or('status.eq.Active,status.is.null');
-    if (error) throw error;
-    const counts: Record<string, number> = {};
-    (data || []).forEach((row: any) => { counts[row.class_id] = (counts[row.class_id] || 0) + 1; });
-    setClassCounts(counts);
+    if (!id || !yearId) {
+      setClassCounts({});
+      return;
+    }
+
+    // Fetch exact server-side counts per class. Loading all enrollment rows
+    // into the browser is capped by Supabase's row limit and undercounts
+    // classes when a school has many students.
+    const { data: schoolClasses, error: classesError } = await supabase
+      .from('classes')
+      .select('id')
+      .eq('school_id', id);
+
+    if (classesError) throw classesError;
+
+    const entries = await Promise.all(
+      (schoolClasses || []).map(async (schoolClass) => {
+        const { count, error } = await supabase
+          .from('student_enrollments')
+          .select('id', { count: 'exact', head: true })
+          .eq('class_id', schoolClass.id)
+          .eq('academic_year_id', yearId)
+          .or('status.eq.Active,status.is.null');
+
+        if (error) throw error;
+        return [schoolClass.id, count || 0] as const;
+      })
+    );
+
+    setClassCounts(Object.fromEntries(entries));
   }
 
   async function loadClasses(id: string) {
