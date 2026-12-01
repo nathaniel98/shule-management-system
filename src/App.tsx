@@ -13,6 +13,7 @@ import ReportsModule from './ReportsModule';
 import SchoolSettingsModule from './SchoolSettingsModule';
 import StaffUsersModule from './StaffUsersModule';
 import ClassTeacherDashboard from './ClassTeacherDashboard';
+import HeadTeacherDashboard from './HeadTeacherDashboard';
 import AcademicYearsModule from './AcademicYearsModule';
 import AccountantStaffDirectory from './AccountantStaffDirectory';
 import AccountantPayrollModule from './AccountantPayrollModule';
@@ -939,6 +940,8 @@ autoComplete="username"
             <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin}>
             {isClassTeacher ? (
               <ClassTeacherDashboard classId={staffClassId} />
+            ) : isHeadTeacher ? (
+              <HeadTeacherDashboard displayName={staffDisplayName} onNavigate={setSection} />
             ) : isAccountant ? (
               <section className="accountant-dashboard">
                 <div className="accountant-dashboard-intro">
