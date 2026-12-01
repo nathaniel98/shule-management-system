@@ -117,6 +117,7 @@ function App() {
   });
 
   const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardSchoolId, setDashboardSchoolId] = useState('');
   const [dashboardError, setDashboardError] = useState('');
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
   const [activeSchoolName, setActiveSchoolName] = useState('Shule yangu');
@@ -928,7 +929,7 @@ autoComplete="username"
           </div>}
 
           {section === 'dashboard' ? (
-            <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin}>
+            <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin} onSchoolChange={setDashboardSchoolId}>
               <div className="welcome" style={{ marginBottom: 18 }}>
                 <div><h1>Dashboard</h1></div>
                 <button className="secondary">
@@ -986,6 +987,8 @@ autoComplete="username"
                   {accountantSummaryLoading ? <p className="muted">Inapakia mishahara...</p> : accountantSummary.salaryStaff.length ? <div className="accountant-salary-rows">{accountantSummary.salaryStaff.map(person=><div className="accountant-salary-row" key={person.id}><span>{person.name || 'Mtumishi'}</span><strong>{formatTsh(person.salary)}</strong></div>)}</div> : <p className="muted">Hakuna mishahara iliyosanidiwa bado.</p>}
                 </section>
               </section>
+            ) : isSuperAdmin && !dashboardSchoolId ? (
+              <p className="muted" style={{ padding: 12 }}>Chagua shule hapo juu ili kuona takwimu za shule hiyo.</p>
             ) : <>
               {dashboardError && (
                 <div className="notice" role="alert" style={{ marginBottom: 16 }}>
