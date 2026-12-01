@@ -584,7 +584,7 @@ function App() {
         accountant: 'Mhasibu',
         class_teacher: 'Mwalimu wa darasa',
         teacher: 'Mwalimu',
-        head_teacher: 'Mkuu wa shule',
+        head_teacher: 'Mwalimu Mkuu',
         academic: 'Academic (Mratibu wa Taaluma)'
       } as Record<string, string>)[staffRole || userMetadata.role || ''] || 'Mtumiaji wa mfumo';
   const isRegularTeacher = staffRole === 'teacher';
@@ -592,11 +592,15 @@ function App() {
   const isAcademic = staffRole === 'academic';
   const isAccountant = staffRole === 'accountant';
   const academicSections = ['dashboard', 'students', 'enrollment', 'teachers', 'classes', 'streams', 'subjects', 'academic-years', 'exams', 'results', 'reports'];
+  const headTeacherSections = [...academicSections, 'attendance', 'fees'];
   const accountantSections = ['dashboard', 'students', 'academic-years', 'fees', 'staff-directory', 'staff-payments', 'salary-setup'];
+  const isHeadTeacher = staffRole === 'head_teacher';
   const visibleNav = isSuperAdmin
     ? nav
     : isAccountant
       ? nav.filter(item => accountantSections.includes(item.id))
+    : isHeadTeacher
+      ? nav.filter(item => headTeacherSections.includes(item.id))
     : isAcademic
       ? nav.filter(item => academicSections.includes(item.id))
       : isClassTeacher
@@ -620,7 +624,7 @@ function App() {
     } else if (!isSuperAdmin && section === 'schools') {
       setSection('dashboard');
     }
-  }, [session, section, isSuperAdmin, isRegularTeacher, isClassTeacher, isAcademic, isAccountant]);
+  }, [session, section, isSuperAdmin, isRegularTeacher, isClassTeacher, isAcademic, isAccountant, isHeadTeacher]);
 
   if (!session) {
     return (
@@ -1028,7 +1032,7 @@ autoComplete="username"
             <SchoolModule />
           ) : section === 'account-management' && isSuperAdmin ? (
             <SuperAdminAccountsModule currentUserId={session.user.id} />
-          ) : section === 'attendance' && (isSuperAdmin || staffRole === 'school_admin') ? (
+          ) : section === 'attendance' && (isSuperAdmin || staffRole === 'school_admin' || isHeadTeacher) ? (
             <AttendanceModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'students' ? (
             <StudentsModule key={`${section}-${activeMenuAction}`} isStaffTeacher={isRegularTeacher || isClassTeacher || isAccountant} view={activeMenuAction === 'students:0' ? 'register' : activeMenuAction === 'students:1' ? 'import' : activeMenuAction === 'students:2' ? 'list' : 'all'} />
