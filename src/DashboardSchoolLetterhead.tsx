@@ -82,6 +82,6 @@ export default function DashboardSchoolLetterhead({ isSuperAdmin=false, children
           <p style={{margin:0,color:'#64748b',fontSize:13}}>{[school?.address,school?.phone,school?.email].filter(Boolean).join(' • ')||''}</p>
         </div>
       </div>:null}
-    {(!isSuperAdmin||Boolean(schoolId))&&<div style={{position:'relative',zIndex:1}}>{children}</div>}
+    <div style={{position:'relative',zIndex:1}}>{children}</div>
   </section>;
 }
