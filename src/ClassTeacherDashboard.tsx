@@ -103,12 +103,6 @@ export default function ClassTeacherDashboard({ classId }: { classId: string | n
 
   return (
     <div style={{ display: 'grid', gap: 18 }}>
-      <section style={{ ...cardStyle, background: '#f8fbff' }}>
-        <p style={{ margin: 0, color: '#64748b', fontSize: 13, fontWeight: 700, letterSpacing: 1 }}>DASHBOARD YA MWALIMU WA DARASA</p>
-        <h2 style={{ margin: '8px 0', color: '#173b5e' }}>{loading ? 'Inapakia darasa...' : classInfo?.class_name || 'Darasa langu'}</h2>
-        <p style={{ margin: 0, color: '#64748b' }}>Hapa unaona taarifa za darasa ulilopangiwa pekee.</p>
-      </section>
-
       {error && <div role="alert" style={{ background: '#fff1f0', color: '#b42318', padding: 14, borderRadius: 10 }}>{error}</div>}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>
@@ -129,9 +123,13 @@ export default function ClassTeacherDashboard({ classId }: { classId: string | n
             <span>Wasichana</span><Users size={20} />
           </div>
           <strong style={{ display: 'block', fontSize: 26, color: '#173b5e', marginTop: 6 }}>{loading ? '...' : girls}</strong>
-          <small style={{ color: '#64748b' }}>Kwa taarifa za jinsia zilizopo</small>
         </section>
       </div>
+
+      <section style={{ ...cardStyle, background: '#f8fbff' }}>
+        <h3 style={{ margin: 0, color: '#173b5e' }}>{loading ? 'Inapakia darasa...' : classInfo?.class_name || 'Darasa langu'}</h3>
+        <p style={{ margin: '6px 0 0', color: '#64748b' }}>Darasa ulilopangiwa</p>
+      </section>
 
       <section style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
