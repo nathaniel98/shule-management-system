@@ -907,17 +907,17 @@ autoComplete="username"
         <div className="content">
           <div className="welcome">
             <div>
-              <p className="eyebrow">MUHTASARI WA SHULE</p>
+              {!((staffRole === 'school_admin') && section === 'dashboard') && <p className="eyebrow">MUHTASARI WA SHULE</p>}
 
               <h1>
                 {section === 'dashboard' ? 'Dashboard' : current.label}
               </h1>
 
-              <p className="muted">
+              {!((staffRole === 'school_admin') && section === 'dashboard') && <p className="muted">
                 {isClassTeacher
                   ? `Karibu ${staffDisplayName || 'Mwalimu'}. Huu ni muhtasari wa darasa ulilopangiwa.`
                   : 'Karibu tena. Huu ni muhtasari wa usimamizi wa shule yako.'}
-              </p>
+              </p>}
             </div>
 
             <button className="secondary">
@@ -932,7 +932,7 @@ autoComplete="username"
             {isClassTeacher ? (
               <ClassTeacherDashboard classId={staffClassId} />
             ) : staffRole === 'school_admin' ? (
-              <DirectorDashboard displayName={staffDisplayName} onNavigate={setSection} />
+              <DirectorDashboard onNavigate={setSection} />
             ) : isHeadTeacher ? (
               <HeadTeacherDashboard displayName={staffDisplayName} onNavigate={setSection} />
             ) : isAccountant ? (
