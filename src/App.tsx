@@ -942,7 +942,7 @@ autoComplete="username"
             ) : isClassTeacher ? (
               <ClassTeacherDashboard classId={staffClassId} />
             ) : isHeadTeacher ? (
-              <HeadTeacherDashboard displayName={staffDisplayName} onNavigate={setSection} />
+              <HeadTeacherDashboard onNavigate={setSection} />
             ) : isAccountant ? (
               <section className="accountant-dashboard">
                 {accountantSummaryError && <div className="notice" role="alert">{accountantSummaryError}</div>}
