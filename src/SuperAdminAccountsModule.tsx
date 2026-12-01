@@ -123,9 +123,9 @@ export default function SuperAdminAccountsModule({ currentUserId }: { currentUse
         </div>
       </div>
       {loading ? <p>Inapakia akaunti...</p> : filtered.length === 0 ? <div style={{ background: '#fff', borderRadius: 14, padding: 20, color: '#64748b' }}>Hakuna akaunti zilizopatikana.</div> : (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', gap: 12, overflowX: 'auto', overflowY: 'hidden', paddingBottom: 10, WebkitOverflowScrolling: 'touch', scrollSnapType: 'x proximity', alignItems: 'stretch' }}>
           {filtered.map(account => (
-            <article key={account.user_id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 15, display: 'grid', gap: 8, minWidth: 0 }}>
+            <article key={account.user_id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 15, display: 'grid', alignContent: 'start', gap: 8, flex: '0 0 290px', width: 290, maxWidth: '82vw', boxSizing: 'border-box', scrollSnapAlign: 'start' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                 <b style={{ color: '#173b5e', fontSize: 16 }}>{account.name}</b>
                 <span style={{ fontSize: 12, padding: '4px 8px', borderRadius: 20, background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b' }}>{account.is_active ? 'Hai / Active' : 'Haifanyi kazi'}</span>
@@ -141,7 +141,7 @@ export default function SuperAdminAccountsModule({ currentUserId }: { currentUse
           ))}
         </div>
       )}
-      <p style={{ color: '#64748b', fontSize: 12, margin: 0 }}>Kwa usalama, password za zamani hazionyeshwi. Password mpya ya muda hutolewa mara moja tu unapobonyeza “Weka upya Password”.</p>
+      <p style={{ color: '#64748b', fontSize: 12, margin: 0 }}>Telezesha orodha kushoto au kulia kuona akaunti nyingine. Kwa usalama, password za zamani hazionyeshwi. Password mpya ya muda hutolewa mara moja tu unapobonyeza “Weka upya Password”.</p>
     </section>
   );
 }
