@@ -27,15 +27,15 @@ export default function DirectorDashboard({ displayName, onNavigate }: { display
  void load(); return()=>{active=false};},[]);
  const tiles=[
   {label:'Wanafunzi',value:data.students,icon:GraduationCap,action:'students',hint:'Wanafunzi wa shule hii'},
-  {label:'Walimu',value:data.teachers,icon:Users,action:'teachers',hint:'Walimu waliosajiliwa'},
+  {label:'Walimu',value:data.teachers,icon:Users,action:'teachers',hint:'Walimu wa shule hii'},
   {label:'Madarasa',value:data.classes,icon:BookOpen,action:'classes',hint:'Madarasa ya shule hii'},
-  {label:'Watumishi',value:data.staff,icon:UserRound,action:'staff-directory',hint:'Walimu waliosajiliwa'},
+  {label:'Watumishi',value:data.staff,icon:UserRound,action:'staff-directory',hint:'Watumishi wa shule hii'},
  ];
  return <div style={{display:'grid',gap:18}}>
   <section style={{...card,background:'#f3f8fc'}}><p style={{margin:0,color:'#64748b',fontSize:12,fontWeight:800,letterSpacing:1}}>DASHBOARD YA DIRECTOR</p><h2 style={{margin:'8px 0',color:'#173b5e'}}>Karibu {displayName||'Director'}</h2><p style={{margin:0,color:'#64748b'}}>{data.school} · Muhtasari wa usimamizi wa shule yako</p></section>
   {error&&<div role="alert" style={{background:'#fff1f0',color:'#b42318',padding:14,borderRadius:10}}>{error}</div>}
-  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(165px,1fr))',gap:14}}>
-   {tiles.map(x=><button key={x.label} onClick={()=>onNavigate(x.action)} style={{...card,textAlign:'left',cursor:'pointer',color:'#173b5e'}}><div style={{display:'flex',justifyContent:'space-between',color:'#64748b'}}><span>{x.label}</span><x.icon size={21}/></div><strong style={{display:'block',fontSize:30,marginTop:12}}>{loading?'…':fmt(x.value)}</strong><small style={{color:'#64748b'}}>{x.hint}</small></button>)}
+  <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:12}}>
+   {tiles.map(x=><button key={x.label} onClick={()=>onNavigate(x.action)} style={{...card,padding:14,textAlign:'left',cursor:'pointer',color:'#173b5e',minHeight:128,display:'flex',flexDirection:'column',justifyContent:'space-between'}}><div style={{display:'flex',justifyContent:'space-between',color:'#64748b'}}><span>{x.label}</span><x.icon size={21}/></div><strong style={{display:'block',fontSize:30,marginTop:12}}>{loading?'…':fmt(x.value)}</strong><small style={{color:'#64748b'}}>{x.hint}</small></button>)}
   </div>
   <section style={card}><div style={{display:'flex',alignItems:'center',gap:9,marginBottom:14}}><CalendarCheck color="#173b5e"/><h3 style={{margin:0,color:'#173b5e'}}>Mahudhurio ya leo</h3></div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:12}}>{[['Waliopo',data.present],['Wasiokuwepo',data.absent],['Waliochelewa',data.late],['Wenye ruhusa',data.excused]].map(([label,value])=><div key={label} style={{background:'#f8fafc',borderRadius:10,padding:12}}><small style={{color:'#64748b'}}>{label}</small><strong style={{display:'block',fontSize:23,color:'#173b5e'}}>{loading?'…':fmt(Number(value))}</strong></div>)}</div>
