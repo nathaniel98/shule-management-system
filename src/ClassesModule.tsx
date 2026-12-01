@@ -668,7 +668,7 @@ export default function ClassesModule({ view = 'all' }: { view?: 'all' | 'add' |
               </article>
             ))}
           </div>
-
+        )}
           </>
         ) : (
           <div style={{ marginTop: 14 }}>
