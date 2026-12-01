@@ -123,25 +123,32 @@ export default function SuperAdminAccountsModule({ currentUserId }: { currentUse
         </div>
       </div>
       {loading ? <p>Inapakia akaunti...</p> : filtered.length === 0 ? <div style={{ background: '#fff', borderRadius: 14, padding: 20, color: '#64748b' }}>Hakuna akaunti zilizopatikana.</div> : (
-        <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', gap: 12, overflowX: 'auto', overflowY: 'hidden', paddingBottom: 10, WebkitOverflowScrolling: 'touch', scrollSnapType: 'x proximity', alignItems: 'stretch' }}>
-          {filtered.map(account => (
-            <article key={account.user_id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 15, display: 'grid', alignContent: 'start', gap: 8, flex: '0 0 290px', width: 290, maxWidth: '82vw', boxSizing: 'border-box', scrollSnapAlign: 'start' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                <b style={{ color: '#173b5e', fontSize: 16 }}>{account.name}</b>
-                <span style={{ fontSize: 12, padding: '4px 8px', borderRadius: 20, background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b' }}>{account.is_active ? 'Hai / Active' : 'Haifanyi kazi'}</span>
+        <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>
+          <div style={{ overflowX: 'auto', overflowY: 'hidden', borderRadius: 12, WebkitOverflowScrolling: 'touch' }}>
+            <div style={{ minWidth: 1050 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '190px 150px 220px 190px 210px 110px 190px', gap: 10, padding: '11px 14px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, fontSize: 13, borderRadius: '12px 12px 0 0' }}>
+                <div>Jina</div><div>Aina / Nafasi</div><div>Shule</div><div>Username</div><div>Barua pepe</div><div>Hali</div><div>Hatua</div>
               </div>
-              <div style={{ color: '#64748b', fontSize: 13 }}>{typeLabels[account.account_type]} · {account.role}</div>
-              <div><small style={{ color: '#64748b' }}>Shule</small><div>{account.school_name}</div></div>
-              <div><small style={{ color: '#64748b' }}>Username / Njia ya kuingia</small><div style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{account.login_identifier || 'Haijawekwa'}</div></div>
-              {account.email && <div><small style={{ color: '#64748b' }}>Barua pepe</small><div style={{ overflowWrap: 'anywhere' }}>{account.email}</div></div>}
-              <button type="button" disabled={!!resetting || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ justifySelf: 'start', display: 'flex', gap: 7, alignItems: 'center', border: 0, borderRadius: 9, padding: '10px 13px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, opacity: account.user_id === currentUserId || !account.is_active ? .5 : 1 }}>
-                <KeyRound size={16} /> {resetting === account.user_id ? 'Inatengeneza...' : 'Weka upya Password'}
-              </button>
-            </article>
-          ))}
+              {filtered.map(account => (
+                <article key={account.user_id} style={{ display: 'grid', gridTemplateColumns: '190px 150px 220px 190px 210px 110px 190px', gap: 10, alignItems: 'center', minHeight: 82, padding: '12px 14px', background: '#fff', border: '1px solid #e2e8f0', borderTop: 0, boxSizing: 'border-box' }}>
+                  <div style={{ minWidth: 0, fontWeight: 700, color: '#173b5e', overflowWrap: 'anywhere' }}>{account.name}</div>
+                  <div style={{ minWidth: 0, color: '#64748b', fontSize: 13, overflowWrap: 'anywhere' }}>{typeLabels[account.account_type]}<br />{account.role}</div>
+                  <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{account.school_name}</div>
+                  <div style={{ minWidth: 0, fontWeight: 700, overflowWrap: 'anywhere' }}>{account.login_identifier || 'Haijawekwa'}</div>
+                  <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{account.email || '—'}</div>
+                  <div><span style={{ display: 'inline-block', fontSize: 12, padding: '5px 8px', borderRadius: 20, whiteSpace: 'nowrap', background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b' }}>{account.is_active ? 'Hai' : 'Imesimamishwa'}</span></div>
+                  <div>
+                    <button type="button" disabled={!!resetting || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ display: 'inline-flex', gap: 7, alignItems: 'center', border: 0, borderRadius: 9, padding: '10px 11px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, whiteSpace: 'nowrap', opacity: account.user_id === currentUserId || !account.is_active ? .5 : 1 }}>
+                      <KeyRound size={16} /> {resetting === account.user_id ? 'Inatengeneza...' : 'Weka upya Password'}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
       )}
-      <p style={{ color: '#64748b', fontSize: 12, margin: 0 }}>Telezesha orodha kushoto au kulia kuona akaunti nyingine. Kwa usalama, password za zamani hazionyeshwi. Password mpya ya muda hutolewa mara moja tu unapobonyeza “Weka upya Password”.</p>
+      <p style={{ color: '#64748b', fontSize: 12, margin: 0 }}>Kila akaunti imepangwa kwenye mstari wake kwenda chini; taarifa zake ziko kwenye safu za kwenda kulia. Telezesha kushoto au kulia kuona taarifa zote. Kwa usalama, password za zamani hazionyeshwi. Password mpya ya muda hutolewa mara moja tu unapobonyeza “Weka upya Password”.</p>
     </section>
   );
 }
