@@ -105,7 +105,7 @@ const buttonStyle: CSSProperties = {
   cursor: 'pointer'
 };
 
-export default function TeachersModule({ view = 'all' }: { view?: 'all' | 'register' | 'import' | 'list' }) {
+export default function TeachersModule({ view = 'all', isSuperAdmin = false }: { view?: 'all' | 'register' | 'import' | 'list'; isSuperAdmin?: boolean }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [schoolId, setSchoolId] = useState('');
@@ -154,34 +154,40 @@ export default function TeachersModule({ view = 'all' }: { view?: 'all' | 'regis
         setLoading(true);
         setError('');
 
-        // Staff users are not school_members. Resolve their assigned
-        // school through the staff RPC instead of querying schools directly.
-        const { data: assignedData, error: assignedError } =
-          await supabase.rpc('get_my_school_for_staff');
-
-        if (assignedError) throw assignedError;
-        if (!active) return;
-
-        const assignedSchool = Array.isArray(assignedData)
-          ? assignedData[0]
-          : assignedData;
-
         let rows: School[] = [];
 
-        if (assignedSchool?.id) {
-          rows = [{
-            id: assignedSchool.id,
-            school_name: assignedSchool.school_name || 'Shule yangu'
-          }];
-        } else {
-          // Preserve the existing school selector for platform and school admins.
+        if (isSuperAdmin) {
+          // Platform Super Admin must be able to choose any school,
+          // including when opening the teachers list directly.
           const { data, error } = await supabase
             .from('schools')
             .select('id, school_name, school_code')
             .order('school_name');
-
           if (error) throw error;
           rows = (data || []) as School[];
+        } else {
+          // Staff users resolve their assigned school through the staff RPC.
+          const { data: assignedData, error: assignedError } =
+            await supabase.rpc('get_my_school_for_staff');
+          if (assignedError) throw assignedError;
+
+          const assignedSchool = Array.isArray(assignedData)
+            ? assignedData[0]
+            : assignedData;
+
+          if (assignedSchool?.id) {
+            rows = [{
+              id: assignedSchool.id,
+              school_name: assignedSchool.school_name || 'Shule yangu'
+            }];
+          } else {
+            const { data, error } = await supabase
+              .from('schools')
+              .select('id, school_name, school_code')
+              .order('school_name');
+            if (error) throw error;
+            rows = (data || []) as School[];
+          }
         }
 
         if (!active) return;
@@ -219,7 +225,7 @@ export default function TeachersModule({ view = 'all' }: { view?: 'all' | 'regis
     return () => {
       active = false;
     };
-  }, []);
+  }, [isSuperAdmin]);
 
   async function changeSchool(id: string) {
     setSchoolId(id);
@@ -477,6 +483,32 @@ export default function TeachersModule({ view = 'all' }: { view?: 'all' | 'regis
 
   return (
     <div style={{ display: 'grid', gap: 22, color: '#243447' }}>
+      {isSuperAdmin && (
+        <section style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 16 }}>
+          <label style={labelStyle}>
+            Chagua shule
+            <select
+              style={inputStyle}
+              value={schoolId}
+              disabled={loading && schools.length === 0}
+              onChange={e => changeSchool(e.target.value)}
+            >
+              <option value="">Chagua shule</option>
+              {schools.map(s => (
+                <option key={s.id} value={s.id}>
+                  {s.school_name}{s.school_code ? ` (${s.school_code})` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          {schools.find(s => s.id === schoolId) && (
+            <p style={{ margin: '8px 0 0', color: '#64748b', fontSize: 12 }}>
+              Unaangalia walimu wa: <strong>{schools.find(s => s.id === schoolId)?.school_name}</strong>
+            </p>
+          )}
+        </section>
+      )}
+
       {(view === 'all' || view === 'register' || view === 'import') && <section style={{
         background: '#fff',
         border: '1px solid #e2e8f0',
@@ -522,22 +554,12 @@ export default function TeachersModule({ view = 'all' }: { view?: 'all' | 'regis
           <p>Hakuna shule iliyosajiliwa. Sajili shule kwanza.</p>
         ) : (
           <>
-            <label style={{ ...labelStyle, marginBottom: 16 }}>
+            {!isSuperAdmin && <label style={{ ...labelStyle, marginBottom: 16 }}>
               Chagua shule
-              <select
-                style={inputStyle}
-                value={schoolId}
-                disabled={!!editingId}
-                onChange={e => changeSchool(e.target.value)}
-              >
-                {schools.map(s => (
-                  <option key={s.id} value={s.id}>
-                    {s.school_name}
-                    {s.school_code ? ` (${s.school_code})` : ''}
-                  </option>
-                ))}
+              <select style={inputStyle} value={schoolId} disabled={!!editingId} onChange={e => changeSchool(e.target.value)}>
+                {schools.map(s => <option key={s.id} value={s.id}>{s.school_name}{s.school_code ? ` (${s.school_code})` : ''}</option>)}
               </select>
-            </label>
+            </label>}
 
             {!editingId && schoolId && (
               <div style={{ marginBottom: 18 }}>
