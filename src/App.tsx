@@ -964,7 +964,7 @@ autoComplete="username"
                     <span className="summary-label">Mishahara ya msingi kwa mwezi</span>
                     <strong>{accountantSummaryLoading?'…':formatTsh(accountantSummary.monthlyBaseSalary)}</strong>
                   </div>
-                  <button className="accountant-summary-card" onClick={()=>setSection('staff-payments')}>
+                  <button className="accountant-summary-card" style={{ padding: 12, minHeight: 96 }} onClick={()=>setSection('staff-payments')}>
                     <span className="duty-icon"><ClipboardList size={22}/></span>
                     <span className="summary-label">Payroll ya mwezi</span>
                     <strong>{accountantSummaryLoading?'…':formatTsh(accountantSummary.payrollNet)}</strong>
