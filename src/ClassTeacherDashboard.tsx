@@ -16,7 +16,7 @@ const cardStyle: React.CSSProperties = {
   background: '#fff',
   border: '1px solid #e2e8f0',
   borderRadius: 16,
-  padding: 18,
+  padding: 12,
   minWidth: 0
 };
 
@@ -111,26 +111,24 @@ export default function ClassTeacherDashboard({ classId }: { classId: string | n
 
       {error && <div role="alert" style={{ background: '#fff1f0', color: '#b42318', padding: 14, borderRadius: 10 }}>{error}</div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>
         <section style={cardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b' }}>
             <span>Wanafunzi wa darasa</span><GraduationCap size={20} />
           </div>
-          <strong style={{ display: 'block', fontSize: 30, color: '#173b5e', marginTop: 12 }}>{loading ? '...' : students.length}</strong>
-          <small style={{ color: '#64748b' }}>Waliosajiliwa kwa mwaka wa sasa</small>
+          <strong style={{ display: 'block', fontSize: 26, color: '#173b5e', marginTop: 6 }}>{loading ? '...' : students.length}</strong>
         </section>
         <section style={cardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b' }}>
             <span>Wavulana</span><Users size={20} />
           </div>
-          <strong style={{ display: 'block', fontSize: 30, color: '#173b5e', marginTop: 12 }}>{loading ? '...' : boys}</strong>
-          <small style={{ color: '#64748b' }}>Kwa taarifa za jinsia zilizopo</small>
+          <strong style={{ display: 'block', fontSize: 26, color: '#173b5e', marginTop: 6 }}>{loading ? '...' : boys}</strong>
         </section>
         <section style={cardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b' }}>
             <span>Wasichana</span><Users size={20} />
           </div>
-          <strong style={{ display: 'block', fontSize: 30, color: '#173b5e', marginTop: 12 }}>{loading ? '...' : girls}</strong>
+          <strong style={{ display: 'block', fontSize: 26, color: '#173b5e', marginTop: 6 }}>{loading ? '...' : girls}</strong>
           <small style={{ color: '#64748b' }}>Kwa taarifa za jinsia zilizopo</small>
         </section>
       </div>

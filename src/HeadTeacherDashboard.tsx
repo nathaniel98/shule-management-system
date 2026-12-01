@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 type Counts = { students: number; teachers: number; classes: number; present: number; absent: number; late: number; excused: number };
 const initial: Counts = { students: 0, teachers: 0, classes: 0, present: 0, absent: 0, late: 0, excused: 0 };
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18, minWidth: 0 };
-export default function HeadTeacherDashboard({ displayName, onNavigate }: { displayName: string; onNavigate: (section: string) => void }) {
+export default function HeadTeacherDashboard({ onNavigate }: { onNavigate: (section: string) => void }) {
   const [counts, setCounts] = useState(initial);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,23 +31,17 @@ export default function HeadTeacherDashboard({ displayName, onNavigate }: { disp
     void load(); return () => { active = false; };
   }, []);
   const tiles = [
-    { label: 'Wanafunzi hai', value: counts.students, icon: GraduationCap, action: 'students', hint: 'Wanafunzi waliosajiliwa' },
-    { label: 'Walimu', value: counts.teachers, icon: Users, action: 'teachers', hint: 'Orodha ya walimu' },
-    { label: 'Madarasa', value: counts.classes, icon: BookOpen, action: 'classes', hint: 'Madarasa ya shule' },
-    { label: 'Mahudhurio leo', value: counts.present + counts.absent + counts.late + counts.excused, icon: CalendarCheck, action: 'attendance', hint: 'Jumla ya kumbukumbu za leo' },
+    { label: 'Wanafunzi hai', value: counts.students, icon: GraduationCap, action: 'students' },
+    { label: 'Walimu', value: counts.teachers, icon: Users, action: 'teachers' },
+    { label: 'Madarasa', value: counts.classes, icon: BookOpen, action: 'classes' },
+    { label: 'Mahudhurio leo', value: counts.present + counts.absent + counts.late + counts.excused, icon: CalendarCheck, action: 'attendance' },
   ];
   return <div style={{ display: 'grid', gap: 18 }}>
-    <section style={{ ...card, background: '#f3f8fc' }}>
-      <p style={{ margin: 0, color: '#64748b', fontSize: 12, fontWeight: 800, letterSpacing: 1 }}>DASHBOARD YA MWALIMU MKUU</p>
-      <h2 style={{ margin: '8px 0', color: '#173b5e' }}>Karibu {displayName || 'Mwalimu Mkuu'}</h2>
-      <p style={{ margin: 0, color: '#64748b' }}>Muhtasari wa taaluma, wanafunzi, walimu na shughuli za kila siku za shule.</p>
-    </section>
     {error && <div role="alert" style={{ background: '#fff1f0', color: '#b42318', padding: 14, borderRadius: 10 }}>{error}<button type="button" onClick={() => window.location.reload()} style={{ marginLeft: 10 }}>Jaribu tena</button></div>}
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(165px,1fr))', gap: 14 }}>
-      {tiles.map(item => <button key={item.label} onClick={() => onNavigate(item.action)} style={{ ...card, textAlign: 'left', cursor: 'pointer', color: '#173b5e' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b' }}><span>{item.label}</span><item.icon size={21}/></div>
-        <strong style={{ display: 'block', fontSize: 30, marginTop: 12 }}>{loading ? '…' : item.value.toLocaleString()}</strong>
-        <small style={{ color: '#64748b' }}>{item.hint}</small>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>
+      {tiles.map(item => <button key={item.label} onClick={() => onNavigate(item.action)} style={{ ...card, padding: 12, minHeight: 96, textAlign: 'left', cursor: 'pointer', color: '#173b5e', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b' }}><span>{item.label}</span><item.icon size={19}/></div>
+        <strong style={{ display: 'block', fontSize: 26, marginTop: 6 }}>{loading ? '…' : item.value.toLocaleString()}</strong>
       </button>)}
     </div>
     <section style={card}>
