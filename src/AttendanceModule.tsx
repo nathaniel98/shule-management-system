@@ -23,6 +23,11 @@ export default function AttendanceModule({ isSuperAdmin = false }: { isSuperAdmi
   const [saving, setSaving] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [reportFrom, setReportFrom] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1).toLocaleDateString('en-CA'));
+  const [reportTo, setReportTo] = useState(new Date().toLocaleDateString('en-CA'));
+  const [reportRows, setReportRows] = useState<{person_id:string;person_type:string;present:number;absent:number;late:number;excused:number;total:number}[]>([]);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -132,6 +137,34 @@ export default function AttendanceModule({ isSuperAdmin = false }: { isSuperAdmi
 
   const count = (status: AttendanceStatus) => visiblePeople.filter(p => statuses[`${p.source}:${p.id}`] === status).length;
 
+  async function loadReport() {
+    if (!supabase || !schoolId) return;
+    if (reportFrom > reportTo) { setReportError('Tarehe ya kuanzia haiwezi kuwa baada ya tarehe ya mwisho.'); return; }
+    setReportLoading(true); setReportError('');
+    const { data, error } = await supabase.from('attendance_records')
+      .select('person_id, person_type, status, attendance_date')
+      .eq('school_id', schoolId)
+      .gte('attendance_date', reportFrom)
+      .lte('attendance_date', reportTo);
+    if (error) { setReportError(error.message); setReportRows([]); setReportLoading(false); return; }
+    const grouped = new Map<string, {person_id:string;person_type:string;present:number;absent:number;late:number;excused:number;total:number}>();
+    (data || []).forEach((row: any) => {
+      const key = `${row.person_type}:${row.person_id}`;
+      const current = grouped.get(key) || {person_id:row.person_id,person_type:row.person_type,present:0,absent:0,late:0,excused:0,total:0};
+      if (row.status in current) current[row.status as 'present'|'absent'|'late'|'excused'] += 1;
+      current.total += 1;
+      grouped.set(key,current);
+    });
+    setReportRows(Array.from(grouped.values()).sort((a,b)=>b.absent-a.absent || b.late-a.late));
+    setReportLoading(false);
+  }
+
+  const reportPeople = reportRows.map(row => ({
+    ...row,
+    person: people.find(p => p.id === row.person_id && p.source === row.person_type)
+  }));
+  const reportTotals = reportRows.reduce((acc,row)=>({present:acc.present+row.present,absent:acc.absent+row.absent,late:acc.late+row.late,excused:acc.excused+row.excused,total:acc.total+row.total}),{present:0,absent:0,late:0,excused:0,total:0});
+
   return <section style={{display:'grid',gap:16,minWidth:0}}>
     <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:16,padding:18,display:'grid',gap:14}}>
       <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap'}}>
@@ -170,5 +203,33 @@ export default function AttendanceModule({ isSuperAdmin = false }: { isSuperAdmi
         </article>;
       })}
     </div>}
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:16,padding:18,display:'grid',gap:12}}>
+      <div><h3 style={{margin:0,color:'#173b5e',fontSize:21}}>Ripoti za mahudhurio</h3><p style={{margin:'5px 0 0',color:'#64748b'}}>Angalia muhtasari wa kila mtu kwa kipindi ulichochagua.</p></div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(145px,1fr))',gap:10}}>
+        <label style={{display:'grid',gap:6,fontWeight:600}}>Kuanzia<input type="date" value={reportFrom} onChange={e=>setReportFrom(e.target.value)} style={{padding:10,border:'1px solid #cbd5e1',borderRadius:8}}/></label>
+        <label style={{display:'grid',gap:6,fontWeight:600}}>Mpaka<input type="date" value={reportTo} onChange={e=>setReportTo(e.target.value)} style={{padding:10,border:'1px solid #cbd5e1',borderRadius:8}}/></label>
+      </div>
+      <button type="button" disabled={reportLoading || !schoolId} onClick={()=>void loadReport()} style={{padding:11,border:0,borderRadius:9,background:'#173b5e',color:'#fff',fontWeight:700}}>{reportLoading?'Inatengeneza ripoti...':'Tengeneza ripoti'}</button>
+      {reportError && <p role="alert" style={{margin:0,color:'#b42318'}}>{reportError}</p>}
+      {reportRows.length>0 && <>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <span style={{background:'#f1f5f9',padding:8,borderRadius:8}}>Yupo: <b>{reportTotals.present}</b></span>
+          <span style={{background:'#f1f5f9',padding:8,borderRadius:8}}>Hajafika: <b>{reportTotals.absent}</b></span>
+          <span style={{background:'#f1f5f9',padding:8,borderRadius:8}}>Kawahi: <b>{reportTotals.late}</b></span>
+          <span style={{background:'#f1f5f9',padding:8,borderRadius:8}}>Ruhusa: <b>{reportTotals.excused}</b></span>
+        </div>
+        <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
+          <table style={{width:'100%',minWidth:650,borderCollapse:'collapse',fontSize:13}}>
+            <thead><tr style={{background:'#eaf1f7',textAlign:'left'}}>{['Jina','Aina','Yupo','Hajafika','Kawahi','Ruhusa','Jumla'].map(x=><th key={x} style={{padding:9}}>{x}</th>)}</tr></thead>
+            <tbody>{reportPeople.map(row=><tr key={row.person_id} style={{borderBottom:'1px solid #e2e8f0'}}>
+              <td style={{padding:9,fontWeight:600}}>{row.person?.name || 'Akaunti haipo kwenye orodha ya sasa'}</td>
+              <td style={{padding:9}}>{row.person_type==='student'?'Mwanafunzi':row.person_type==='teacher'?'Mwalimu':'Mfanyakazi'}</td>
+              <td style={{padding:9}}>{row.present}</td><td style={{padding:9}}>{row.absent}</td><td style={{padding:9}}>{row.late}</td><td style={{padding:9}}>{row.excused}</td><td style={{padding:9,fontWeight:700}}>{row.total}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </>}
+      {!reportLoading && reportRows.length===0 && !reportError && <p style={{margin:0,color:'#64748b'}}>Chagua kipindi kisha bonyeza “Tengeneza ripoti”.</p>}
+    </div>
   </section>;
 }
