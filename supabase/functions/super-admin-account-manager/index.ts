@@ -41,25 +41,42 @@ Deno.serve(async (req) => {
   const action = String(body.action || "list");
 
   if (action === "list") {
-    const [schoolsResult, adminsResult, staffResult, systemAdminsResult] = await Promise.all([
+    const [schoolsResult, adminsResult, membersResult, staffResult, systemAdminsResult] = await Promise.all([
       admin.from("schools").select("id, school_name"),
       admin.from("school_admin_profiles").select("id, school_id, user_id, username, created_at"),
+      admin.from("school_members").select("school_id, user_id, is_active, role, created_at").eq("role", "school_admin"),
       admin.from("school_staff_accounts").select("id, school_id, user_id, display_name, email, phone, role, is_active, created_at"),
       admin.from("system_admins").select("user_id, role, is_active"),
     ]);
-    const failure = schoolsResult.error || adminsResult.error || staffResult.error || systemAdminsResult.error;
+    const failure = schoolsResult.error || adminsResult.error || membersResult.error || staffResult.error || systemAdminsResult.error;
     if (failure) return json({ error: failure.message }, 500);
     const schoolNames = new Map((schoolsResult.data || []).map((s: any) => [s.id, s.school_name]));
     const rows: any[] = [];
-
-    for (const item of adminsResult.data || []) {
+    const adminAccounts = new Map<string, any>();
+    for (const item of adminsResult.data || []) adminAccounts.set(item.user_id, { ...item });
+    // Some older School Admin accounts were created in school_members without a
+    // school_admin_profiles row. Include them too, and use email as login identifier.
+    for (const member of membersResult.data || []) {
+      const existing = adminAccounts.get(member.user_id);
+      if (existing) {
+        existing.is_active = member.is_active;
+        continue;
+      }
+      adminAccounts.set(member.user_id, {
+        id: member.user_id, user_id: member.user_id, school_id: member.school_id,
+        username: null, created_at: member.created_at, is_active: member.is_active,
+      });
+    }
+    for (const item of adminAccounts.values()) {
       const { data: authData } = await admin.auth.admin.getUserById(item.user_id);
+      const email = authData?.user?.email || "";
+      const username = item.username || authData?.user?.user_metadata?.username || "";
       rows.push({
         id: item.id, user_id: item.user_id, account_type: "school_admin",
-        name: "School Admin", username: item.username,
-        login_identifier: item.username, email: authData?.user?.email || "",
+        name: authData?.user?.user_metadata?.display_name || "School Admin",
+        username, login_identifier: username || email, email,
         school_id: item.school_id, school_name: schoolNames.get(item.school_id) || "Shule haijulikani",
-        role: "Msimamizi wa shule", is_active: authData?.user?.banned_until ? false : true,
+        role: "Msimamizi wa shule", is_active: item.is_active ?? !authData?.user?.banned_until,
         created_at: item.created_at,
       });
     }
@@ -103,9 +120,12 @@ Deno.serve(async (req) => {
     }
     let exists = false;
     if (accountType === "school_admin") {
-      const { data, error } = await admin.from("school_admin_profiles").select("user_id").eq("user_id", userId).maybeSingle();
-      if (error) return json({ error: error.message }, 500);
-      exists = !!data;
+      const [{ data: profile, error: profileError }, { data: membership, error: membershipError }] = await Promise.all([
+        admin.from("school_admin_profiles").select("user_id").eq("user_id", userId).maybeSingle(),
+        admin.from("school_members").select("user_id").eq("user_id", userId).eq("role", "school_admin").maybeSingle(),
+      ]);
+      if (profileError || membershipError) return json({ error: profileError?.message || membershipError?.message }, 500);
+      exists = !!profile || !!membership;
     } else if (accountType === "school_staff") {
       const { data, error } = await admin.from("school_staff_accounts").select("user_id").eq("user_id", userId).maybeSingle();
       if (error) return json({ error: error.message }, 500);
