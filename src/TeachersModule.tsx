@@ -4,7 +4,8 @@ import {
   useMemo,
   useState,
   type FormEvent,
-  type CSSProperties
+  type CSSProperties,
+  useRef
 } from 'react';
 import { Printer, FileDown, FileSpreadsheet, ChevronDown } from 'lucide-react';
 import { supabase } from './supabase';
@@ -110,6 +111,9 @@ export default function TeachersModule({ view = 'all', isSuperAdmin = false }: {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [schoolId, setSchoolId] = useState('');
   const [form, setForm] = useState<TeacherForm>(emptyForm);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -314,15 +318,26 @@ export default function TeachersModule({ view = 'all', isSuperAdmin = false }: {
     };
 
     try {
+      let photoUrl = form.photo_url.trim() || null;
+      if (photoFile) {
+        const extension = photoFile.name.split('.').pop()?.toLowerCase() || 'jpg';
+        const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : 'jpg';
+        const filePath = `${schoolId}/${form.employee_no}-${Date.now()}.${safeExtension}`;
+        const { error: uploadError } = await supabase!.storage.from('teacher-photos').upload(filePath, photoFile, { upsert: true, contentType: photoFile.type || 'image/jpeg' });
+        if (uploadError) throw uploadError;
+        const { data: publicUrl } = supabase!.storage.from('teacher-photos').getPublicUrl(filePath);
+        photoUrl = publicUrl.publicUrl;
+      }
+      const savedPayload = { ...payload, photo_url: photoUrl };
       const result = editingId
         ? await supabase
             .from('teachers')
-            .update(payload)
+            .update(savedPayload)
             .eq('id', editingId)
             .eq('school_id', schoolId)
         : await supabase
             .from('teachers')
-            .insert(payload);
+            .insert(savedPayload);
 
       if (result.error) throw result.error;
 
@@ -335,6 +350,8 @@ export default function TeachersModule({ view = 'all', isSuperAdmin = false }: {
       setEditingId(null);
       setShowForm(false);
       setForm({ ...emptyForm, employee_no: generateEmployeeNo() });
+      setPhotoFile(null);
+      setPhotoPreview('');
 
       await loadTeachers(schoolId);
     } catch (e) {
@@ -743,16 +760,26 @@ export default function TeachersModule({ view = 'all', isSuperAdmin = false }: {
                 />
               </label>
 
-              <label style={labelStyle}>
-                Kiungo cha picha (URL)
-                <input
-                  style={inputStyle}
-                  value={form.photo_url}
-                  onChange={e =>
-                    setForm({ ...form, photo_url: e.target.value })
-                  }
-                />
-              </label>
+              <div style={{ display: 'grid', gap: 9 }}>
+                <label style={labelStyle}>Picha ya mwalimu
+                  <input ref={photoInputRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={e => {
+                    const file = e.target.files?.[0] || null;
+                    if (!file) return;
+                    if (!file.type.startsWith('image/')) { setError('Chagua faili la picha pekee.'); e.target.value = ''; return; }
+                    if (file.size > 5 * 1024 * 1024) { setError('Picha isiwe kubwa kuliko MB 5.'); e.target.value = ''; return; }
+                    setPhotoFile(file);
+                    setPhotoPreview(URL.createObjectURL(file));
+                    setForm(current => ({ ...current, photo_url: '' }));
+                    setError('');
+                  }} />
+                </label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  {(photoPreview || form.photo_url) && <img src={photoPreview || form.photo_url} alt="Picha ya mwalimu" style={{ width: 76, height: 76, objectFit: 'cover', borderRadius: 12, border: '1px solid #cbd5e1' }} />}
+                  <button type="button" onClick={() => photoInputRef.current?.click()} style={{ ...buttonStyle, minHeight: 44 }}>📷 {photoFile || form.photo_url ? 'Badili picha' : 'Pakia picha kutoka simu'}</button>
+                  {(photoFile || form.photo_url) && <button type="button" onClick={() => { setPhotoFile(null); setPhotoPreview(''); setForm(current => ({ ...current, photo_url: '' })); if (photoInputRef.current) photoInputRef.current.value = ''; }} style={{ ...buttonStyle, background: '#eef2f6', color: '#334155' }}>Ondoa picha</button>}
+                </div>
+                <small style={{ color: '#64748b' }}>Chagua picha kutoka kwenye simu au piga picha. Ukubwa wa juu MB 5.</small>
+              </div>
 
               <label style={labelStyle}>
                 Tarehe ya kuajiriwa
