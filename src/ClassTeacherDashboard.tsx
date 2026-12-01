@@ -122,13 +122,13 @@ export default function ClassTeacherDashboard({ classId }: { classId: string | n
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b' }}>
             <span>Wavulana</span><Users size={20} />
           </div>
-          <strong style={{ display: 'block', fontSize: 30, color: '#173b5e', marginTop: 12 }}>{loading ? '...' : boys}</strong>
+          <strong style={{ display: 'block', fontSize: 26, color: '#173b5e', marginTop: 6 }}>{loading ? '...' : boys}</strong>
         </section>
         <section style={cardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b' }}>
             <span>Wasichana</span><Users size={20} />
           </div>
-          <strong style={{ display: 'block', fontSize: 30, color: '#173b5e', marginTop: 12 }}>{loading ? '...' : girls}</strong>
+          <strong style={{ display: 'block', fontSize: 26, color: '#173b5e', marginTop: 6 }}>{loading ? '...' : girls}</strong>
           <small style={{ color: '#64748b' }}>Kwa taarifa za jinsia zilizopo</small>
         </section>
       </div>
