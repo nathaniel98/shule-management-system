@@ -135,7 +135,7 @@ function App() {
   const [accountantSummaryError, setAccountantSummaryError] = useState('');
 
 
-  async function loadDashboardStats() {
+  async function loadDashboardStats(selectedSchoolId?: string) {
     if (!supabase) {
       setDashboardError('Supabase haijaunganishwa. Kagua mipangilio ya Vercel.');
       setDashboardLoading(false);
@@ -155,25 +155,16 @@ function App() {
         recentStudents,
         recentTeachers
       ] = await Promise.all([
-        supabase.from('schools').select('id', { count: 'exact', head: true }),
-        supabase.from('students').select('id', { count: 'exact', head: true }),
-        supabase.from('teachers').select('id', { count: 'exact', head: true }),
-        supabase.from('classes').select('id', { count: 'exact', head: true }),
+        (selectedSchoolId ? supabase.from('schools').select('id', { count: 'exact', head: true }).eq('id', selectedSchoolId) : supabase.from('schools').select('id', { count: 'exact', head: true })),
+        (selectedSchoolId ? supabase.from('students').select('id', { count: 'exact', head: true }).eq('school_id', selectedSchoolId) : supabase.from('students').select('id', { count: 'exact', head: true })),
+        (selectedSchoolId ? supabase.from('teachers').select('id', { count: 'exact', head: true }).eq('school_id', selectedSchoolId) : supabase.from('teachers').select('id', { count: 'exact', head: true })),
+        (selectedSchoolId ? supabase.from('classes').select('id', { count: 'exact', head: true }).eq('school_id', selectedSchoolId) : supabase.from('classes').select('id', { count: 'exact', head: true })),
 
-        supabase.from('schools')
-          .select('id, school_name, created_at')
-          .order('created_at', { ascending: false })
-          .limit(5),
+        (selectedSchoolId ? supabase.from('schools').select('id, school_name, created_at').eq('id', selectedSchoolId) : supabase.from('schools').select('id, school_name, created_at').order('created_at', { ascending: false }).limit(5)),
 
-        supabase.from('students')
-          .select('id, admission_no, first_name, middle_name, last_name, created_at')
-          .order('created_at', { ascending: false })
-          .limit(5),
+        (selectedSchoolId ? supabase.from('students').select('id, admission_no, first_name, middle_name, last_name, created_at').eq('school_id', selectedSchoolId).order('created_at', { ascending: false }).limit(5) : supabase.from('students').select('id, admission_no, first_name, middle_name, last_name, created_at').order('created_at', { ascending: false }).limit(5)),
 
-        supabase.from('teachers')
-          .select('id, employee_no, first_name, middle_name, last_name, created_at')
-          .order('created_at', { ascending: false })
-          .limit(5)
+        (selectedSchoolId ? supabase.from('teachers').select('id, employee_no, first_name, middle_name, last_name, created_at').eq('school_id', selectedSchoolId).order('created_at', { ascending: false }).limit(5) : supabase.from('teachers').select('id, employee_no, first_name, middle_name, last_name, created_at').order('created_at', { ascending: false }).limit(5))
       ]);
 
       const results = [
@@ -929,7 +920,7 @@ autoComplete="username"
           </div>}
 
           {section === 'dashboard' ? (
-            <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin} onSchoolChange={setDashboardSchoolId}>
+            <DashboardSchoolLetterhead isSuperAdmin={isSuperAdmin} onSchoolChange={(id)=>{setDashboardSchoolId(id);if(id)void loadDashboardStats(id);else{setDashboardCounts({schools:0,students:0,teachers:0,classes:0});setDashboardLoading(false);setDashboardError('');setRecentActivities([]);}}}>
               <div className="welcome" style={{ marginBottom: 18 }}>
                 <div><h1>Dashboard</h1></div>
                 <button className="secondary">
