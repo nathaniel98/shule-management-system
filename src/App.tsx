@@ -20,6 +20,7 @@ import StaffSalarySetupModule from './StaffSalarySetupModule';
 import DashboardSchoolLetterhead from './DashboardSchoolLetterhead';
 import AccountProfile from './AccountProfile';
 import SuperAdminAccountsModule from './SuperAdminAccountsModule';
+import AttendanceModule from './AttendanceModule';
 
 import {
   Activity,
@@ -65,7 +66,8 @@ type Section =
   | 'salary-setup'
   | 'settings'
   | 'users'
-  | 'account-management';
+  | 'account-management'
+  | 'attendance';
 
 const formatTsh = (value: number) => new Intl.NumberFormat('sw-TZ', { style: 'currency', currency: 'TZS', maximumFractionDigits: 0 }).format(Number(value || 0));
 
@@ -73,6 +75,7 @@ const nav: { id: Section; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'schools', label: 'Shule', icon: School },
   { id: 'students', label: 'Wanafunzi', icon: GraduationCap },
+  { id: 'attendance', label: 'Mahudhurio', icon: CalendarDays },
   { id: 'enrollment', label: 'Usajili wa Madarasa', icon: Users },
   { id: 'teachers', label: 'Walimu', icon: Users },
   { id: 'classes', label: 'Madarasa', icon: Building2 },
@@ -600,7 +603,7 @@ function App() {
         ? nav.filter(item => ['dashboard', 'students', 'exams', 'results'].includes(item.id))
         : isRegularTeacher
           ? nav.filter(item => ['dashboard', 'students', 'subjects', 'exams', 'results'].includes(item.id))
-          : nav.filter(item => !['schools', 'staff-directory'].includes(item.id));
+          : nav.filter(item => !['schools', 'staff-directory', 'attendance'].includes(item.id));
   const current = nav.find(n => n.id === section)!;
 
   // School registration is a platform-owner function, never a school-admin function.
@@ -1025,6 +1028,8 @@ autoComplete="username"
             <SchoolModule />
           ) : section === 'account-management' && isSuperAdmin ? (
             <SuperAdminAccountsModule currentUserId={session.user.id} />
+          ) : section === 'attendance' && (isSuperAdmin || staffRole === 'school_admin') ? (
+            <AttendanceModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'students' ? (
             <StudentsModule key={`${section}-${activeMenuAction}`} isStaffTeacher={isRegularTeacher || isClassTeacher || isAccountant} view={activeMenuAction === 'students:0' ? 'register' : activeMenuAction === 'students:1' ? 'import' : activeMenuAction === 'students:2' ? 'list' : 'all'} />
           ) : section === 'enrollment' ? (
