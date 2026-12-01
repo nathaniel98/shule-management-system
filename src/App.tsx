@@ -881,8 +881,24 @@ autoComplete="username"
               <i /> Mfumo wa shule
             </span>
 
-            <button type="button" className="user-avatar" onClick={() => setProfileOpen(true)} title="Wasifu wa akaunti" style={{ border: 0, cursor: 'pointer', overflow: 'hidden', padding: 0 }}>
-              {session.user.user_metadata?.avatar_url ? <img src={session.user.user_metadata.avatar_url} alt="Picha ya wasifu" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (accountDisplayName[0]?.toUpperCase() || 'A')}
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              title="My Profile"
+              aria-label="Fungua My Profile"
+              style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9,
+                minHeight: 44, padding: '5px 13px 5px 6px', border: '1px solid #dbe7f1',
+                borderRadius: 24, background: '#fff', color: '#173b5e', cursor: 'pointer',
+                fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap', boxShadow: '0 1px 3px rgba(15,23,42,.06)'
+              }}
+            >
+              <span style={{ width: 36, height: 36, flex: '0 0 36px', borderRadius: '50%', overflow: 'hidden', display: 'grid', placeItems: 'center', background: '#eaf1f7', color: '#173b5e' }}>
+                {session.user.user_metadata?.avatar_url
+                  ? <img src={session.user.user_metadata.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  : (accountDisplayName[0]?.toUpperCase() || 'A')}
+              </span>
+              <span>My Profile</span>
             </button>
           </div>
         </header>
