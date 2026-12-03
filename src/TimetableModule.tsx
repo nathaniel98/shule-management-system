@@ -232,13 +232,13 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
       <label>Darasa<select style={inputStyle} value={classFilter} onChange={e => { setClassFilter(e.target.value); setStreamFilter(''); }}><option value="">Madarasa yote</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label>Mkondo<select style={inputStyle} value={streamFilter} onChange={e => setStreamFilter(e.target.value)}><option value="">Mikondo yote</option>{streams.filter(s => !classFilter || s.class_id === classFilter).map(s => <option key={s.id} value={s.id}>{className(s.class_id)} - {s.name}</option>)}</select></label>
     </div>
-    {isWeeklyView && <div style={{ margin: '18px 0' }}>
+    {isWeeklyView && <div className="timetable-week-view" style={{ margin: '18px 0', width: '100%', maxWidth: '100%', minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
         <div><h3 style={{ margin: 0 }}>Ratiba ya Wiki</h3><p className="muted" style={{ margin: '5px 0 0' }}>{classFilter ? className(classFilter) : 'Madarasa yote'}{streamFilter ? ' / ' + streamName(streamFilter) : ''} · {years.find(y => y.id === yearFilter)?.name || ''}</p></div>
         <button type="button" style={buttonStyle} onClick={() => window.print()}>Chapisha / Hifadhi PDF</button>
       </div>
       {visibleEntries.length === 0 ? <div className="muted" style={{ padding: 18, background: '#f8fafc', borderRadius: 10 }}>Hakuna vipindi vya kuonyesha kwa mwaka, darasa na mkondo uliochagua.</div> :
-      <div style={{ overflowX: 'auto', border: '1px solid #dbe5ef', borderRadius: 10 }}>
+      <div className="timetable-week-desktop" style={{ overflowX: 'auto', border: '1px solid #dbe5ef', borderRadius: 10, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
         <table style={{ width: '100%', minWidth: 680, borderCollapse: 'collapse' }}>
           <thead><tr><th style={{ padding: 10, textAlign: 'left', background: '#173b5e', color: '#fff', position: 'sticky', left: 0 }}>Muda</th>{weekDays.map(day => <th key={day} style={{ padding: 10, textAlign: 'left', background: '#173b5e', color: '#fff' }}>{day}</th>)}</tr></thead>
           <tbody>{timeSlots.map(slot => {
@@ -260,6 +260,23 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
           })}</tbody>
         </table>
       </div>}
+      <div className="timetable-week-mobile">
+        {weekDays.map((day, dayIndex) => {
+          const dayEntries = visibleEntries.filter(e => e.day_of_week === dayIndex + 1).sort((a, b) => a.start_time.localeCompare(b.start_time));
+          return <section key={day} className="timetable-mobile-day">
+            <h4>{day}</h4>
+            {dayEntries.length === 0 ? <p className="timetable-mobile-empty">Hakuna vipindi vilivyopangwa.</p> :
+              <div className="timetable-mobile-periods">{dayEntries.map(e => <article key={e.id} className="timetable-mobile-period">
+                <div className="timetable-mobile-time">{e.start_time.slice(0,5)} – {e.end_time.slice(0,5)}</div>
+                <strong>{subjectName(e.subject_id)}</strong>
+                <div>{className(e.class_id)}{streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''}</div>
+                {teacherName(e.teacher_id) && <div>Mwalimu: {teacherName(e.teacher_id)}</div>}
+                {e.room && <div>Chumba: {e.room}</div>}
+                {canManage && <span className={e.is_published ? 'timetable-mobile-status published' : 'timetable-mobile-status'}>{e.is_published ? 'Imechapishwa' : 'Rasimu'}</span>}
+              </article>)}</div>}
+          </section>;
+        })}
+      </div>
     </div>}
     {canManage && !isWeeklyView && <div style={{ border: '1px solid #dbe5ef', borderRadius: 12, padding: 14, marginBottom: 18, background: '#f8fafc' }}>
       <h3 style={{ marginTop: 0 }}>{editingId ? 'Hariri kipindi' : 'Ongeza kipindi kwenye ratiba'}</h3>
