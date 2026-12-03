@@ -154,6 +154,15 @@ export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAd
     finally { setLoading(false); }
   }
 
+  // Keep the form's actual academic_year_id synchronized with the selected filter.
+  // Previously the select displayed yearFilter as a fallback while form.academic_year_id
+  // stayed empty, so save() rejected a visibly selected year.
+  useEffect(() => {
+    if (!editingId) {
+      setForm(f => ({ ...f, academic_year_id: yearFilter || '' }));
+    }
+  }, [yearFilter, editingId]);
+
   useEffect(() => {
     if (!schoolId || !yearFilter) return;
     void loadEntries(schoolId, yearFilter).catch(e => setError((e as Error).message));
@@ -221,7 +230,7 @@ export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAd
     {canManage && <div style={{ border: '1px solid #dbe5ef', borderRadius: 12, padding: 14, marginBottom: 18, background: '#f8fafc' }}>
       <h3 style={{ marginTop: 0 }}>{editingId ? 'Hariri kipindi' : 'Ongeza kipindi kwenye ratiba'}</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10 }}>
-        <label>Mwaka<select style={inputStyle} value={form.academic_year_id || yearFilter} onChange={e => setForm(f => ({ ...f, academic_year_id: e.target.value }))}>{years.map(y => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
+        <label>Mwaka<select style={inputStyle} value={form.academic_year_id} onChange={e => setForm(f => ({ ...f, academic_year_id: e.target.value }))}>{years.map(y => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
         <label>Darasa<select style={inputStyle} value={form.class_id} onChange={e => setForm(f => ({ ...f, class_id: e.target.value, stream_id: '' }))}><option value="">Chagua darasa</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Mkondo<select style={inputStyle} value={form.stream_id} onChange={e => setForm(f => ({ ...f, stream_id: e.target.value }))}><option value="">Darasa lote / hakuna</option>{streams.filter(s => s.class_id === form.class_id).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <label>Somo<select style={inputStyle} value={form.subject_id} onChange={e => setForm(f => ({ ...f, subject_id: e.target.value }))}><option value="">Chagua somo</option>{subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
