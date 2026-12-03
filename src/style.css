@@ -478,21 +478,97 @@ button.accountant-summary-card { cursor:pointer; }
   height: 0;
 }
 
-/* Weekly timetable: desktop grid stays scroll-contained; mobile uses readable day cards. */
+/* Weekly timetable: one row per period, horizontally swipeable on small screens. */
 .timetable-week-view,
 .timetable-week-view * { box-sizing: border-box; }
-.timetable-week-mobile { display: none; }
-.timetable-week-desktop { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.timetable-week-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid #dbe5ef;
+  border-radius: 10px;
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.timetable-week-table {
+  width: 100%;
+  min-width: 940px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #334155;
+  font-size: 13px;
+}
+.timetable-week-table th {
+  padding: 12px 14px;
+  background: #173b5e;
+  color: #fff;
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 700;
+  border-right: 1px solid rgba(255,255,255,.15);
+}
+.timetable-week-table td {
+  padding: 11px 14px;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+}
+.timetable-week-table tbody tr:nth-child(even) td { background: #f8fafc; }
+.timetable-week-table tbody tr:hover td { background: #eaf2f9; }
+.timetable-week-table .timetable-day-cell {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 125px;
+  background: #f1f5f9;
+  color: #173b5e;
+  font-weight: 700;
+}
+.timetable-week-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+.timetable-week-table .timetable-time-cell {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #173b5e;
+}
+.timetable-week-table .timetable-subject-cell { font-weight: 700; }
 @media (max-width: 760px) {
-  .timetable-week-desktop { display: none; }
-  .timetable-week-mobile { display: grid; gap: 12px; width: 100%; max-width: 100%; min-width: 0; }
-  .timetable-mobile-day { min-width: 0; overflow: hidden; border: 1px solid #dbe5ef; border-radius: 12px; background: #fff; }
-  .timetable-mobile-day h4 { margin: 0; padding: 12px 14px; background: #173b5e; color: #fff; font-size: 16px; line-height: 1.35; }
-  .timetable-mobile-periods { display: grid; gap: 9px; padding: 10px; }
-  .timetable-mobile-period { min-width: 0; padding: 12px; border: 1px solid #dbe5ef; border-radius: 9px; background: #f8fafc; color: #334155; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-  .timetable-mobile-period strong { display: block; margin: 5px 0; color: #173b5e; font-size: 15px; }
-  .timetable-mobile-time { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #eaf2f9; color: #173b5e; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .timetable-mobile-empty { margin: 0; padding: 12px 14px; color: #7b8794; font-size: 13px; }
-  .timetable-mobile-status { display: inline-block; margin-top: 7px; padding: 3px 7px; border-radius: 5px; background: #fff7ed; color: #9a3412; font-size: 11px; font-weight: 700; }
-  .timetable-mobile-status.published { background: #ecfdf5; color: #047857; }
+  .timetable-week-table { min-width: 940px; font-size: 12px; }
+  .timetable-week-table th,
+  .timetable-week-table td { padding: 10px 12px; }
+  .timetable-week-scroll { touch-action: pan-x pan-y; }
+}
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  .timetable-week-scroll {
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: 0 !important;
+  }
+  .timetable-week-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto;
+    font-size: 9pt;
+  }
+  .timetable-week-table th,
+  .timetable-week-table td {
+    position: static !important;
+    padding: 6px 7px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  .timetable-week-table thead { display: table-header-group; }
+  .timetable-week-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .timetable-week-table th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .timetable-week-view button { display: none !important; }
 }
