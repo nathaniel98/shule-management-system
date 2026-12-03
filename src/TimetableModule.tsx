@@ -13,7 +13,7 @@ const inputStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box'
 const buttonStyle: React.CSSProperties = { padding: '10px 14px', border: 0, borderRadius: 8, background: '#173b5e', color: '#fff', fontWeight: 700, cursor: 'pointer' };
 const emptyForm = { academic_year_id: '', class_id: '', stream_id: '', subject_id: '', teacher_id: '', day_of_week: '1', start_time: '08:00', end_time: '08:40', room: '' };
 
-export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAdmin: boolean; staffRole: string | null }) {
+export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAction }: { isSuperAdmin: boolean; staffRole: string | null; activeMenuAction?: string }) {
   const canManage = isSuperAdmin || ['school_admin', 'academic', 'head_teacher'].includes(staffRole || '');
   const isTeacher = ['teacher', 'class_teacher'].includes(staffRole || '');
   const [schools, setSchools] = useState<School[]>([]);
@@ -32,6 +32,8 @@ export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAd
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [classFilter, setClassFilter] = useState('');
+  const [streamFilter, setStreamFilter] = useState('');
+  const isWeeklyView = activeMenuAction !== 'timetable:1';
   const [myTeacherId, setMyTeacherId] = useState('');
   const [myClassId, setMyClassId] = useState('');
 
@@ -168,7 +170,9 @@ export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAd
     void loadEntries(schoolId, yearFilter).catch(e => setError((e as Error).message));
   }, [schoolId, yearFilter, myTeacherId, myClassId]);
 
-  const visibleEntries = useMemo(() => entries.filter(e => !classFilter || e.class_id === classFilter), [entries, classFilter]);
+  const visibleEntries = useMemo(() => entries.filter(e => (!classFilter || e.class_id === classFilter) && (!streamFilter || e.stream_id === streamFilter)), [entries, classFilter, streamFilter]);
+  const weekDays = useMemo(() => entries.some(e => e.day_of_week === 6) ? days.slice(0, 6) : days.slice(0, 5), [entries]);
+  const timeSlots = useMemo(() => Array.from(new Set(visibleEntries.map(e => e.start_time.slice(0, 5) + '–' + e.end_time.slice(0, 5)))).sort((a, b) => a.localeCompare(b)), [visibleEntries]);
   const className = (id: string) => classes.find(x => x.id === id)?.name || 'Darasa';
   const streamName = (id: string | null) => streams.find(x => x.id === id)?.name || '';
   const subjectName = (id: string) => subjects.find(x => x.id === id)?.name || 'Somo';
@@ -225,9 +229,39 @@ export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAd
     {notice && <div role="status" style={{ margin: '12px 0', padding: 12, background: '#ecfdf5', color: '#047857', borderRadius: 8 }}>{notice}</div>}
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 12, margin: '16px 0' }}>
       <label>Mwaka wa masomo<select style={inputStyle} value={yearFilter} onChange={e => setYearFilter(e.target.value)}>{years.map(y => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
-      <label>Darasa<select style={inputStyle} value={classFilter} onChange={e => setClassFilter(e.target.value)}><option value="">Madarasa yote</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <label>Darasa<select style={inputStyle} value={classFilter} onChange={e => { setClassFilter(e.target.value); setStreamFilter(''); }}><option value="">Madarasa yote</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <label>Mkondo<select style={inputStyle} value={streamFilter} onChange={e => setStreamFilter(e.target.value)}><option value="">Mikondo yote</option>{streams.filter(s => !classFilter || s.class_id === classFilter).map(s => <option key={s.id} value={s.id}>{className(s.class_id)} - {s.name}</option>)}</select></label>
     </div>
-    {canManage && <div style={{ border: '1px solid #dbe5ef', borderRadius: 12, padding: 14, marginBottom: 18, background: '#f8fafc' }}>
+    {isWeeklyView && <div style={{ margin: '18px 0' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div><h3 style={{ margin: 0 }}>Ratiba ya Wiki</h3><p className="muted" style={{ margin: '5px 0 0' }}>{classFilter ? className(classFilter) : 'Madarasa yote'}{streamFilter ? ' / ' + streamName(streamFilter) : ''} · {years.find(y => y.id === yearFilter)?.name || ''}</p></div>
+        <button type="button" style={buttonStyle} onClick={() => window.print()}>Chapisha / Hifadhi PDF</button>
+      </div>
+      {visibleEntries.length === 0 ? <div className="muted" style={{ padding: 18, background: '#f8fafc', borderRadius: 10 }}>Hakuna vipindi vya kuonyesha kwa mwaka, darasa na mkondo uliochagua.</div> :
+      <div style={{ overflowX: 'auto', border: '1px solid #dbe5ef', borderRadius: 10 }}>
+        <table style={{ width: '100%', minWidth: 680, borderCollapse: 'collapse' }}>
+          <thead><tr><th style={{ padding: 10, textAlign: 'left', background: '#173b5e', color: '#fff', position: 'sticky', left: 0 }}>Muda</th>{weekDays.map(day => <th key={day} style={{ padding: 10, textAlign: 'left', background: '#173b5e', color: '#fff' }}>{day}</th>)}</tr></thead>
+          <tbody>{timeSlots.map(slot => {
+            const [start, end] = slot.split('–');
+            return <tr key={slot}><th style={{ padding: 9, minWidth: 90, textAlign: 'left', verticalAlign: 'top', background: '#f1f5f9', borderBottom: '1px solid #dbe5ef', position: 'sticky', left: 0 }}>{slot}</th>
+              {weekDays.map((day, dayIndex) => {
+                const items = visibleEntries.filter(e => e.day_of_week === dayIndex + 1 && e.start_time.slice(0,5) === start && e.end_time.slice(0,5) === end);
+                return <td key={day} style={{ padding: 7, minWidth: 120, verticalAlign: 'top', borderBottom: '1px solid #dbe5ef', borderLeft: '1px solid #e2e8f0' }}>
+                  {items.map(e => <div key={e.id} style={{ padding: 8, marginBottom: 5, borderRadius: 7, background: e.is_published ? '#eaf2f9' : '#fff7ed', color: '#173b5e', fontSize: 12 }}>
+                    <b>{subjectName(e.subject_id)}</b>
+                    <div>{className(e.class_id)}{streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''}</div>
+                    <div>{teacherName(e.teacher_id)}</div>
+                    {e.room && <div>{e.room}</div>}
+                    {canManage && <div style={{ marginTop: 4, fontWeight: 700 }}>{e.is_published ? 'Imechapishwa' : 'Rasimu'}</div>}
+                  </div>)}
+                </td>;
+              })}
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>}
+    </div>}
+    {canManage && !isWeeklyView && <div style={{ border: '1px solid #dbe5ef', borderRadius: 12, padding: 14, marginBottom: 18, background: '#f8fafc' }}>
       <h3 style={{ marginTop: 0 }}>{editingId ? 'Hariri kipindi' : 'Ongeza kipindi kwenye ratiba'}</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10 }}>
         <label>Mwaka<select style={inputStyle} value={form.academic_year_id} onChange={e => setForm(f => ({ ...f, academic_year_id: e.target.value }))}>{years.map(y => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
@@ -242,10 +276,10 @@ export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAd
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}><button style={buttonStyle} disabled={saving} onClick={() => void save()}>{saving ? 'Inahifadhi...' : editingId ? 'Hifadhi mabadiliko' : 'Ongeza kipindi'}</button>{editingId && <button style={{ ...buttonStyle, background: '#64748b' }} onClick={cancelEdit}>Ghairi</button>}</div>
     </div>}
-    {visibleEntries.length === 0 ? <p className="muted">Hakuna ratiba iliyopatikana kwa vichujio hivi. {canManage ? 'Ongeza kipindi kipya hapo juu.' : 'Ratiba inaweza kuwa haijachapishwa bado.'}</p> :
+    {!isWeeklyView && (visibleEntries.length === 0 ? <p className="muted">Hakuna ratiba iliyopatikana kwa vichujio hivi. {canManage ? 'Ongeza kipindi kipya hapo juu.' : 'Ratiba inaweza kuwa haijachapishwa bado.'}</p> :
     <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}><thead><tr>{['Siku','Muda','Darasa / Mkondo','Somo','Mwalimu','Chumba',...(canManage ? ['Hali','Vitendo'] : [])].map(h => <th key={h} style={{ textAlign: 'left', padding: 10, background: '#eef4f9', borderBottom: '1px solid #dbe5ef' }}>{h}</th>)}</tr></thead><tbody>{visibleEntries.map(e => <tr key={e.id}>{[
       days[e.day_of_week - 1] || '—', e.start_time.slice(0,5) + '–' + e.end_time.slice(0,5), className(e.class_id) + (streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''), subjectName(e.subject_id), teacherName(e.teacher_id), e.room || '—'
-    ].map((v,i) => <td key={i} style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}>{v}</td>)}{canManage && <><td style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}>{e.is_published ? 'Imechapishwa' : 'Rasimu'}</td><td style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><button style={{ ...buttonStyle, padding: '6px 9px' }} onClick={() => startEdit(e)}>Hariri</button><button style={{ ...buttonStyle, padding: '6px 9px', background: e.is_published ? '#64748b' : '#047857' }} onClick={() => void togglePublish(e)}>{e.is_published ? 'Ficha' : 'Chapisha'}</button><button style={{ ...buttonStyle, padding: '6px 9px', background: '#be123c' }} onClick={() => void remove(e)}>Futa</button></div></td></>}</tr>)}</tbody></table></div>}
+    ].map((v,i) => <td key={i} style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}>{v}</td>)}{canManage && <><td style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}>{e.is_published ? 'Imechapishwa' : 'Rasimu'}</td><td style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><button style={{ ...buttonStyle, padding: '6px 9px' }} onClick={() => startEdit(e)}>Hariri</button><button style={{ ...buttonStyle, padding: '6px 9px', background: e.is_published ? '#64748b' : '#047857' }} onClick={() => void togglePublish(e)}>{e.is_published ? 'Ficha' : 'Chapisha'}</button><button style={{ ...buttonStyle, padding: '6px 9px', background: '#be123c' }} onClick={() => void remove(e)}>Futa</button></div></td></>}</tr>)}</tbody></table></div>)}
     {!canManage && isTeacher && <p className="muted" style={{ marginTop: 12 }}>Unaona vipindi ulivyopangiwa pekee. Ratiba hii ni ya kusoma tu.</p>}
   </section>;
 }

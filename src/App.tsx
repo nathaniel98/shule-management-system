@@ -1025,7 +1025,7 @@ autoComplete="username"
           ) : section === 'account-management' && isSuperAdmin ? (
             <SuperAdminAccountsModule currentUserId={session.user.id} />
           ) : section === 'timetable' ? (
-            <TimetableModule isSuperAdmin={isSuperAdmin} staffRole={staffRole} />
+            <TimetableModule isSuperAdmin={isSuperAdmin} staffRole={staffRole} activeMenuAction={activeMenuAction} />
           ) : section === 'attendance' && (isSuperAdmin || staffRole === 'school_admin' || isHeadTeacher) ? (
             <AttendanceModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'students' ? (
