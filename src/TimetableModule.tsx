@@ -238,44 +238,23 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
         <button type="button" style={buttonStyle} onClick={() => window.print()}>Chapisha / Hifadhi PDF</button>
       </div>
       {visibleEntries.length === 0 ? <div className="muted" style={{ padding: 18, background: '#f8fafc', borderRadius: 10 }}>Hakuna vipindi vya kuonyesha kwa mwaka, darasa na mkondo uliochagua.</div> :
-      <div className="timetable-week-desktop" style={{ overflowX: 'auto', border: '1px solid #dbe5ef', borderRadius: 10, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
-        <table style={{ width: '100%', minWidth: 680, borderCollapse: 'collapse' }}>
-          <thead><tr><th style={{ padding: 10, textAlign: 'left', background: '#173b5e', color: '#fff', position: 'sticky', left: 0 }}>Muda</th>{weekDays.map(day => <th key={day} style={{ padding: 10, textAlign: 'left', background: '#173b5e', color: '#fff' }}>{day}</th>)}</tr></thead>
-          <tbody>{timeSlots.map(slot => {
-            const [start, end] = slot.split('–');
-            return <tr key={slot}><th style={{ padding: 9, minWidth: 90, textAlign: 'left', verticalAlign: 'top', background: '#f1f5f9', borderBottom: '1px solid #dbe5ef', position: 'sticky', left: 0 }}>{slot}</th>
-              {weekDays.map((day, dayIndex) => {
-                const items = visibleEntries.filter(e => e.day_of_week === dayIndex + 1 && e.start_time.slice(0,5) === start && e.end_time.slice(0,5) === end);
-                return <td key={day} style={{ padding: 7, minWidth: 120, verticalAlign: 'top', borderBottom: '1px solid #dbe5ef', borderLeft: '1px solid #e2e8f0' }}>
-                  {items.map(e => <div key={e.id} style={{ padding: 8, marginBottom: 5, borderRadius: 7, background: e.is_published ? '#eaf2f9' : '#fff7ed', color: '#173b5e', fontSize: 12 }}>
-                    <b>{subjectName(e.subject_id)}</b>
-                    <div>{className(e.class_id)}{streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''}</div>
-                    <div>{teacherName(e.teacher_id)}</div>
-                    {e.room && <div>{e.room}</div>}
-                    {canManage && <div style={{ marginTop: 4, fontWeight: 700 }}>{e.is_published ? 'Imechapishwa' : 'Rasimu'}</div>}
-                  </div>)}
-                </td>;
-              })}
-            </tr>;
-          })}</tbody>
+      <div className="timetable-week-scroll" role="region" aria-label="Ratiba ya wiki, sogeza jedwali kulia au kushoto" tabIndex={0}>
+        <table className="timetable-week-table">
+          <thead><tr>
+            <th>Siku</th><th>Muda</th><th>Somo</th><th>Darasa</th><th>Mkondo</th><th>Mwalimu</th><th>Chumba</th>
+          </tr></thead>
+          <tbody>{visibleEntries.slice().sort((a, b) => a.day_of_week - b.day_of_week || a.start_time.localeCompare(b.start_time)).map(e => (
+            <tr key={e.id}>
+              <td className="timetable-day-cell">{weekDays[e.day_of_week - 1] || '—'}</td>
+              <td className="timetable-time-cell">{e.start_time.slice(0,5)}–{e.end_time.slice(0,5)}</td>
+              <td className="timetable-subject-cell">{subjectName(e.subject_id)}</td>
+              <td>{className(e.class_id)}</td>
+              <td>{streamName(e.stream_id) || '—'}</td>
+              <td>{teacherName(e.teacher_id) || '—'}</td>
+              <td>{e.room || '—'}</td>
+            </tr>
+          ))}</tbody>
         </table>
-      </div>}
-      <div className="timetable-week-mobile">
-        {weekDays.map((day, dayIndex) => {
-          const dayEntries = visibleEntries.filter(e => e.day_of_week === dayIndex + 1).sort((a, b) => a.start_time.localeCompare(b.start_time));
-          return <section key={day} className="timetable-mobile-day">
-            <h4>{day}</h4>
-            {dayEntries.length === 0 ? <p className="timetable-mobile-empty">Hakuna vipindi vilivyopangwa.</p> :
-              <div className="timetable-mobile-periods">{dayEntries.map(e => <article key={e.id} className="timetable-mobile-period">
-                <div className="timetable-mobile-time">{e.start_time.slice(0,5)} – {e.end_time.slice(0,5)}</div>
-                <strong>{subjectName(e.subject_id)}</strong>
-                <div>{className(e.class_id)}{streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''}</div>
-                {teacherName(e.teacher_id) && <div>Mwalimu: {teacherName(e.teacher_id)}</div>}
-                {e.room && <div>Chumba: {e.room}</div>}
-                {canManage && <span className={e.is_published ? 'timetable-mobile-status published' : 'timetable-mobile-status'}>{e.is_published ? 'Imechapishwa' : 'Rasimu'}</span>}
-              </article>)}</div>}
-          </section>;
-        })}
       </div>
     </div>}
     {canManage && !isWeeklyView && <div style={{ border: '1px solid #dbe5ef', borderRadius: 12, padding: 14, marginBottom: 18, background: '#f8fafc' }}>
