@@ -58,14 +58,23 @@ export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAd
           if (e) throw e;
           availableSchools = (data || []) as School[];
         } else if (staffRole === 'school_admin') {
-          const { data, error: e } = await supabase.from('school_admin_profiles').select('school_id,schools(id,school_name)').maybeSingle();
+          const { data, error: e } = await supabase.from('school_admin_profiles').select('school_id').maybeSingle();
           if (e) throw e;
-          const school = (data as any)?.schools;
-          if (school?.id) availableSchools = [{ id: school.id, school_name: school.school_name }];
-          else if ((data as any)?.school_id) {
-            const { data: row, error: schoolError } = await supabase.from('schools').select('id,school_name').eq('id', (data as any).school_id).maybeSingle();
+          let assignedSchoolId = (data as any)?.school_id || '';
+          if (!assignedSchoolId) {
+            const { data: authData, error: authError } = await supabase.auth.getUser();
+            if (authError) throw authError;
+            const userId = authData.user?.id;
+            if (userId) {
+              const { data: membership, error: membershipError } = await supabase.from('school_members').select('school_id').eq('user_id', userId).eq('role', 'school_admin').eq('is_active', true).order('created_at', { ascending: true }).limit(1).maybeSingle();
+              if (membershipError) throw membershipError;
+              assignedSchoolId = membership?.school_id || '';
+            }
+          }
+          if (assignedSchoolId) {
+            const { data: school, error: schoolError } = await supabase.from('schools').select('id,school_name').eq('id', assignedSchoolId).maybeSingle();
             if (schoolError) throw schoolError;
-            if (row) availableSchools = [row as School];
+            if (school) availableSchools = [school as School];
           }
         } else {
           const { data: roleData, error: roleError } = await supabase.rpc('get_my_staff_role');
