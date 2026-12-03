@@ -115,20 +115,15 @@ CREATE POLICY timetable_staff_read_published ON public.school_timetable
     is_published IS TRUE
     AND (
       EXISTS (
-        SELECT 1 FROM public.school_staff_accounts ssa
-        WHERE ssa.user_id = (SELECT auth.uid())
-          AND ssa.school_id = school_timetable.school_id
-          AND ssa.is_active IS TRUE
-          AND ssa.role = 'class_teacher'
-          AND ssa.class_id = school_timetable.class_id
+        SELECT 1 FROM public.get_my_staff_role() staff
+        WHERE staff.role = 'class_teacher'
+          AND staff.school_id = school_timetable.school_id
+          AND staff.class_id = school_timetable.class_id
+          AND staff.is_active IS TRUE
       )
-      OR EXISTS (
-        SELECT 1 FROM public.school_staff_accounts ssa
-        WHERE ssa.user_id = (SELECT auth.uid())
-          AND ssa.school_id = school_timetable.school_id
-          AND ssa.is_active IS TRUE
-          AND ssa.role = 'teacher'
-          AND ssa.teacher_id = school_timetable.teacher_id
+      OR (
+        public.staff_can_access_class(school_timetable.school_id, school_timetable.class_id)
+        AND public.staff_can_access_subject(school_timetable.school_id, school_timetable.subject_id)
       )
     )
   );
