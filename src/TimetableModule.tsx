@@ -68,13 +68,15 @@ export default function TimetableModule({ isSuperAdmin, staffRole }: { isSuperAd
             if (row) availableSchools = [row as School];
           }
         } else {
-          const { data, error: e } = await supabase.rpc('get_my_school_for_staff');
-          if (e) throw e;
-          availableSchools = (Array.isArray(data) ? data : data ? [data] : []).map((s: any) => ({ id: s.id, school_name: s.school_name }));
           const { data: roleData, error: roleError } = await supabase.rpc('get_my_staff_role');
           if (roleError) throw roleError;
           const staff = Array.isArray(roleData) ? roleData[0] : roleData;
           assignedClassId = staff?.class_id || '';
+          if (staff?.school_id) {
+            const { data: school, error: schoolError } = await supabase.from('schools').select('id,school_name').eq('id', staff.school_id).maybeSingle();
+            if (schoolError) throw schoolError;
+            if (school) availableSchools = [school as School];
+          }
           if (staff?.staff_account_id && staffRole === 'teacher') {
             const { data: teacherId, error: teacherError } = await supabase.rpc('get_my_timetable_teacher_id');
             if (teacherError) throw teacherError;
