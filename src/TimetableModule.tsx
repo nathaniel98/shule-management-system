@@ -232,7 +232,7 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
       <label>Darasa<select style={inputStyle} value={classFilter} onChange={e => { setClassFilter(e.target.value); setStreamFilter(''); }}><option value="">Madarasa yote</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label>Mkondo<select style={inputStyle} value={streamFilter} onChange={e => setStreamFilter(e.target.value)}><option value="">Mikondo yote</option>{streams.filter(s => !classFilter || s.class_id === classFilter).map(s => <option key={s.id} value={s.id}>{className(s.class_id)} - {s.name}</option>)}</select></label>
     </div>
-    {isWeeklyView && <div style={{ margin: '18px 0' }}>
+    {isWeeklyView && <div className="timetable-week-view" style={{ margin: '18px 0', width: '100%', maxWidth: '100%', minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
         <div><h3 style={{ margin: 0 }}>Ratiba ya Wiki</h3><p className="muted" style={{ margin: '5px 0 0' }}>{classFilter ? className(classFilter) : 'Madarasa yote'}{streamFilter ? ' / ' + streamName(streamFilter) : ''} · {years.find(y => y.id === yearFilter)?.name || ''}</p></div>
         <button type="button" style={buttonStyle} onClick={() => window.print()}>Chapisha / Hifadhi PDF</button>
