@@ -23,6 +23,7 @@ import DashboardSchoolLetterhead from './DashboardSchoolLetterhead';
 import AccountProfile from './AccountProfile';
 import SuperAdminAccountsModule from './SuperAdminAccountsModule';
 import AttendanceModule from './AttendanceModule';
+import TimetableModule from './TimetableModule';
 
 import {
   Activity,
@@ -69,7 +70,8 @@ type Section =
   | 'settings'
   | 'users'
   | 'account-management'
-  | 'attendance';
+  | 'attendance'
+  | 'timetable';
 
 const formatTsh = (value: number) => new Intl.NumberFormat('sw-TZ', { style: 'currency', currency: 'TZS', maximumFractionDigits: 0 }).format(Number(value || 0));
 
@@ -83,6 +85,7 @@ const nav: { id: Section; label: string; icon: any }[] = [
   { id: 'classes', label: 'Madarasa', icon: Building2 },
   { id: 'streams', label: 'Mikondo', icon: Users },
   { id: 'subjects', label: 'Masomo', icon: BookOpen },
+  { id: 'timetable', label: 'Ratiba za Masomo', icon: CalendarDays },
   { id: 'academic-years', label: 'Miaka ya Masomo', icon: CalendarDays },
   { id: 'exams', label: 'Mitihani', icon: ClipboardList },
   { id: 'results', label: 'Matokeo', icon: ClipboardList },
@@ -575,7 +578,7 @@ function App() {
   const isClassTeacher = staffRole === 'class_teacher';
   const isAcademic = staffRole === 'academic';
   const isAccountant = staffRole === 'accountant';
-  const academicSections = ['dashboard', 'students', 'enrollment', 'teachers', 'classes', 'streams', 'subjects', 'academic-years', 'exams', 'results', 'reports'];
+  const academicSections = ['dashboard', 'students', 'enrollment', 'teachers', 'classes', 'streams', 'subjects', 'academic-years', 'exams', 'results', 'reports', 'timetable'];
   const headTeacherSections = [...academicSections, 'attendance', 'fees'];
   const accountantSections = ['dashboard', 'students', 'academic-years', 'fees', 'staff-directory', 'staff-payments', 'salary-setup'];
   const isHeadTeacher = staffRole === 'head_teacher';
@@ -590,9 +593,9 @@ function App() {
     : isAcademic
       ? nav.filter(item => academicSections.includes(item.id))
       : isClassTeacher
-        ? nav.filter(item => ['dashboard', 'students', 'exams', 'results'].includes(item.id))
+        ? nav.filter(item => ['dashboard', 'students', 'exams', 'results', 'timetable'].includes(item.id))
         : isRegularTeacher
-          ? nav.filter(item => ['dashboard', 'students', 'subjects', 'exams', 'results'].includes(item.id))
+          ? nav.filter(item => ['dashboard', 'students', 'subjects', 'exams', 'results', 'timetable'].includes(item.id))
           : nav.filter(item => !['schools', 'staff-directory', 'attendance'].includes(item.id));
   const current = nav.find(n => n.id === section)!;
 
@@ -601,11 +604,11 @@ function App() {
     if (!session) return;
     if (isAcademic && !academicSections.includes(section)) {
       setSection('dashboard');
-    } else if (isClassTeacher && !['dashboard', 'students', 'exams', 'results'].includes(section)) {
+    } else if (isClassTeacher && !['dashboard', 'students', 'exams', 'results', 'timetable'].includes(section)) {
       setSection('dashboard');
     } else if (isAccountant && !accountantSections.includes(section)) {
       setSection('dashboard');
-    } else if (isRegularTeacher && !['dashboard', 'students', 'subjects', 'exams', 'results'].includes(section)) {
+    } else if (isRegularTeacher && !['dashboard', 'students', 'subjects', 'exams', 'results', 'timetable'].includes(section)) {
       setSection('dashboard');
     } else if (!isSuperAdmin && section === 'schools') {
       setSection('dashboard');
@@ -756,6 +759,7 @@ autoComplete="username"
               classes: ['Ongeza darasa', 'Orodha ya madarasa'],
               streams: ['Ongeza mkondo', 'Orodha ya mikondo'],
               subjects: ['Ongeza somo', 'Orodha ya masomo'],
+              timetable: ['Ratiba ya wiki', 'Panga vipindi'],
               'academic-years': ['Ongeza mwaka wa masomo', 'Orodha ya miaka ya masomo'],
               exams: ['Tengeneza mtihani', 'Orodha ya mitihani'],
               results: ['Ingiza alama', 'Orodha ya matokeo'],
@@ -1020,6 +1024,8 @@ autoComplete="username"
             <SchoolModule />
           ) : section === 'account-management' && isSuperAdmin ? (
             <SuperAdminAccountsModule currentUserId={session.user.id} />
+          ) : section === 'timetable' ? (
+            <TimetableModule isSuperAdmin={isSuperAdmin} staffRole={staffRole} />
           ) : section === 'attendance' && (isSuperAdmin || staffRole === 'school_admin' || isHeadTeacher) ? (
             <AttendanceModule isSuperAdmin={isSuperAdmin} />
           ) : section === 'students' ? (
