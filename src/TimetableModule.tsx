@@ -255,7 +255,7 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
             </tr>
           ))}</tbody>
         </table>
-      </div>
+      </div>}
     </div> : null}
     {canManage && !isWeeklyView && <div style={{ border: '1px solid #dbe5ef', borderRadius: 12, padding: 14, marginBottom: 18, background: '#f8fafc' }}>
       <h3 style={{ marginTop: 0 }}>{editingId ? 'Hariri kipindi' : 'Ongeza kipindi kwenye ratiba'}</h3>
