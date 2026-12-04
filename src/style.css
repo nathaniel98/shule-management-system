@@ -753,13 +753,13 @@ button.accountant-summary-card { cursor:pointer; }
 }
 
 
-/* Print the full-page school letterhead as the paper background and overlay the timetable in its writing area. */
+/* Single-page print: the complete uploaded letterhead is the page background, with timetable fitted into its writing area. */
 .timetable-print-letterhead { display: none; }
 @media print {
   @page { size: letter portrait; margin: 0; }
 
   html, body, #root, .app-shell {
-    width: auto !important;
+    width: 8.5in !important;
     height: 0 !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -779,56 +779,65 @@ button.accountant-summary-card { cursor:pointer; }
     position: absolute !important;
     top: 0 !important;
     left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
+    width: 8.5in !important;
+    height: 11in !important;
     max-width: none !important;
     min-width: 0 !important;
-    height: auto !important;
     min-height: 0 !important;
     margin: 0 !important;
-    padding: 48mm 12mm 12mm !important;
+    padding: 66mm 10mm 8mm !important;
     box-sizing: border-box !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     background: transparent !important;
-    break-after: auto !important;
-    page-break-after: auto !important;
+    break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
   }
 
-  /* The uploaded letterhead artwork is a complete page template, not a small header. */
+  /* Absolute, not fixed: prevent the full-page stationery from repeating on page 2. */
   .timetable-week-view .timetable-print-letterhead {
     display: block !important;
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    max-height: none !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 8.5in !important;
+    height: 11in !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
-    z-index: -1 !important;
+    z-index: 0 !important;
     pointer-events: none !important;
   }
 
   .timetable-week-view .timetable-print-letterhead-image {
     display: block !important;
     position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 8.5in !important;
+    height: 11in !important;
     max-height: none !important;
     margin: 0 !important;
     object-fit: fill !important;
     object-position: center !important;
   }
 
-  /* If no full-page letterhead file is uploaded, use a simple school identity behind the schedule. */
+  .timetable-week-view > div:not(.timetable-print-letterhead) {
+    position: relative !important;
+    z-index: 1 !important;
+    margin-top: 0 !important;
+    margin-bottom: 2mm !important;
+    background: transparent !important;
+  }
+
   .timetable-print-school-identity {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 5mm !important;
     width: 100% !important;
-    margin: 0 0 5mm !important;
+    margin: 0 0 4mm !important;
     padding: 0 0 3mm !important;
     border-bottom: 1.5pt solid #173b5e !important;
     text-align: center !important;
@@ -856,12 +865,6 @@ button.accountant-summary-card { cursor:pointer; }
     font-size: 8pt !important;
   }
 
-  .timetable-week-view > div:not(.timetable-print-letterhead) {
-    margin-top: 0 !important;
-    margin-bottom: 2mm !important;
-    background: transparent !important;
-  }
-
   .timetable-week-view h3 {
     margin: 0 0 1.5mm !important;
     font-size: 11pt !important;
@@ -876,6 +879,8 @@ button.accountant-summary-card { cursor:pointer; }
 
   .timetable-week-scroll {
     display: block !important;
+    position: relative !important;
+    z-index: 1 !important;
     width: 100% !important;
     max-width: none !important;
     min-width: 0 !important;
@@ -891,10 +896,10 @@ button.accountant-summary-card { cursor:pointer; }
     max-width: none !important;
     table-layout: fixed !important;
     border-collapse: collapse !important;
-    font-size: 8pt !important;
+    font-size: 7.5pt !important;
     background: transparent !important;
-    break-inside: auto !important;
-    page-break-inside: auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   .timetable-week-table thead { display: table-header-group !important; }
@@ -904,12 +909,12 @@ button.accountant-summary-card { cursor:pointer; }
   .timetable-week-table th,
   .timetable-week-table td {
     position: static !important;
-    padding: 4px 5px !important;
+    padding: 3px 4px !important;
     white-space: normal !important;
     overflow-wrap: anywhere !important;
     word-break: normal !important;
     vertical-align: middle !important;
-    background-color: rgba(255,255,255,.88) !important;
+    background-color: rgba(255,255,255,.9) !important;
   }
 
   .timetable-week-table th {
@@ -918,7 +923,7 @@ button.accountant-summary-card { cursor:pointer; }
   }
 
   .timetable-week-table .timetable-break-row td {
-    background: rgba(255,247,230,.94) !important;
+    background: rgba(255,247,230,.95) !important;
     color: #805515 !important;
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
