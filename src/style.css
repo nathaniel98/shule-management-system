@@ -614,3 +614,20 @@ button.accountant-summary-card { cursor:pointer; }
   .timetable-manage-table th,
   .timetable-manage-table td { padding: 10px 12px !important; }
 }
+
+
+/* Tea break periods are visibly distinct from lesson rows. */
+.timetable-break-row td,
+.timetable-manage-table .timetable-break-row td {
+  background: #fff7e6 !important;
+  color: #805515;
+  font-weight: 700;
+}
+.timetable-break-cell {
+  color: #805515 !important;
+  font-weight: 800;
+}
+.timetable-manage-table { min-width: 1080px; }
+@media (max-width: 760px) {
+  .timetable-manage-table { min-width: 1080px; }
+}
