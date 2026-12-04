@@ -18,6 +18,8 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
   const isTeacher = ['teacher', 'class_teacher'].includes(staffRole || '');
   const [schools, setSchools] = useState<School[]>([]);
   const [schoolId, setSchoolId] = useState('');
+  const [printSchool, setPrintSchool] = useState<{ school_name: string; address?: string | null; phone?: string | null; email?: string | null } | null>(null);
+  const [printBranding, setPrintBranding] = useState<{ logo_path: string | null; letterhead_path: string | null } | null>(null);
   const [years, setYears] = useState<Basic[]>([]);
   const [classes, setClasses] = useState<Basic[]>([]);
   const [streams, setStreams] = useState<{ id: string; class_id: string; name: string }[]>([]);
@@ -36,6 +38,29 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
   const isWeeklyView = activeMenuAction !== 'timetable:1';
   const [myTeacherId, setMyTeacherId] = useState('');
   const [myClassId, setMyClassId] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    async function loadPrintIdentity() {
+      if (!supabase || !schoolId) {
+        setPrintSchool(null);
+        setPrintBranding(null);
+        return;
+      }
+      const [schoolResult, brandingResult] = await Promise.all([
+        supabase.from('schools').select('school_name,address,phone,email').eq('id', schoolId).maybeSingle(),
+        supabase.from('school_branding').select('logo_path,letterhead_path').eq('school_id', schoolId).maybeSingle()
+      ]);
+      if (!alive) return;
+      setPrintSchool((schoolResult.data as any) || null);
+      setPrintBranding((brandingResult.data as any) || null);
+    }
+    void loadPrintIdentity();
+    return () => { alive = false; };
+  }, [schoolId]);
+
+  const schoolBrandingUrl = (path: string | null | undefined) =>
+    path && supabase ? supabase.storage.from('school-branding').getPublicUrl(path).data.publicUrl : '';
 
   async function loadEntries(id: string, yearId: string) {
     if (!supabase || !id) { setEntries([]); return; }
@@ -254,6 +279,19 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
       <label>Mkondo<select style={inputStyle} value={streamFilter} onChange={e => setStreamFilter(e.target.value)}><option value="">Mikondo yote</option>{streams.filter(s => !classFilter || s.class_id === classFilter).map(s => <option key={s.id} value={s.id}>{className(s.class_id)} - {s.name}</option>)}</select></label>
     </div>
     {isWeeklyView ? <div className="timetable-week-view" style={{ margin: '18px 0', width: '100%', maxWidth: '100%', minWidth: 0 }}>
+      <div className="timetable-print-letterhead">
+        {schoolBrandingUrl(printBranding?.letterhead_path) ? (
+          <img className="timetable-print-letterhead-image" src={schoolBrandingUrl(printBranding?.letterhead_path)} alt={printSchool?.school_name ? `Letterhead ya ${printSchool.school_name}` : 'Letterhead ya shule'} />
+        ) : (
+          <div className="timetable-print-school-identity">
+            {schoolBrandingUrl(printBranding?.logo_path) && <img src={schoolBrandingUrl(printBranding?.logo_path)} alt="Nembo ya shule" />}
+            <div>
+              <h2>{printSchool?.school_name || schools.find(s => s.id === schoolId)?.school_name || 'Shule'}</h2>
+              <p>{[printSchool?.address, printSchool?.phone, printSchool?.email].filter(Boolean).join(' • ')}</p>
+            </div>
+          </div>
+        )}
+      </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
         <div><h3 style={{ margin: 0 }}>Ratiba ya Wiki</h3><p className="muted" style={{ margin: '5px 0 0' }}>{classFilter ? className(classFilter) : 'Madarasa yote'}{streamFilter ? ' / ' + streamName(streamFilter) : ''} · {years.find(y => y.id === yearFilter)?.name || ''}</p></div>
         <button type="button" style={buttonStyle} onClick={() => window.print()}>Chapisha / Hifadhi PDF</button>
