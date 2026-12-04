@@ -753,15 +753,13 @@ button.accountant-summary-card { cursor:pointer; }
 }
 
 
-/* Final print fixes: remove the hidden app shell's page height and print school identity. */
+/* Final print layout: full-width school letterhead with the timetable below it. */
 .timetable-print-letterhead { display: none; }
 @media print {
-  @page { size: landscape; margin: 8mm; }
+  @page { size: letter landscape; margin: 7mm; }
 
-  html,
-  body,
-  #root,
-  .app-shell {
+  html, body, #root, .app-shell {
+    width: auto !important;
     height: 0 !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -772,6 +770,10 @@ button.accountant-summary-card { cursor:pointer; }
   }
 
   body { position: relative !important; }
+  body * { visibility: hidden !important; }
+
+  .timetable-week-view,
+  .timetable-week-view * { visibility: visible !important; }
 
   .timetable-week-view {
     position: absolute !important;
@@ -786,15 +788,19 @@ button.accountant-summary-card { cursor:pointer; }
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
-    break-after: avoid-page !important;
-    page-break-after: avoid !important;
+    background: #fff !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
   }
 
   .timetable-print-letterhead {
     display: block !important;
     width: 100% !important;
-    margin: 0 0 5mm !important;
+    height: 34mm !important;
+    max-height: 34mm !important;
+    margin: 0 0 3mm !important;
     padding: 0 !important;
+    overflow: hidden !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
@@ -802,18 +808,22 @@ button.accountant-summary-card { cursor:pointer; }
   .timetable-print-letterhead-image {
     display: block !important;
     width: 100% !important;
-    max-height: 32mm !important;
-    object-fit: contain !important;
-    object-position: top center !important;
+    height: 34mm !important;
+    max-height: 34mm !important;
+    margin: 0 !important;
+    object-fit: fill !important;
+    object-position: center !important;
   }
 
   .timetable-print-school-identity {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8mm !important;
+    gap: 6mm !important;
     width: 100% !important;
-    padding: 0 0 4mm !important;
+    height: 30mm !important;
+    box-sizing: border-box !important;
+    padding: 0 0 3mm !important;
     border-bottom: 1.5pt solid #173b5e !important;
     text-align: center !important;
     break-inside: avoid !important;
@@ -837,22 +847,75 @@ button.accountant-summary-card { cursor:pointer; }
   .timetable-print-school-identity p {
     margin: 0 !important;
     color: #334155 !important;
-    font-size: 8.5pt !important;
+    font-size: 8pt !important;
   }
 
   .timetable-week-view > div:not(.timetable-print-letterhead) {
     margin-top: 0 !important;
+    margin-bottom: 2mm !important;
   }
 
-  .timetable-week-view h3 { font-size: 12pt !important; }
-  .timetable-week-view .muted { font-size: 8pt !important; }
+  .timetable-week-view h3 {
+    margin: 0 0 1.5mm !important;
+    font-size: 11pt !important;
+  }
+
+  .timetable-week-view .muted {
+    margin: 0 !important;
+    font-size: 7.5pt !important;
+  }
+
+  .timetable-week-view button { display: none !important; }
+
+  .timetable-week-scroll {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+  }
 
   .timetable-week-table {
-    font-size: 9pt !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 8pt !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .timetable-week-table thead { display: table-header-group !important; }
+  .timetable-week-table tbody { display: table-row-group !important; }
+
+  .timetable-week-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   .timetable-week-table th,
   .timetable-week-table td {
-    padding: 5px 6px !important;
+    position: static !important;
+    padding: 4px 5px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    vertical-align: middle !important;
+  }
+
+  .timetable-week-table th {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .timetable-week-table .timetable-break-row td {
+    background: #fff7e6 !important;
+    color: #805515 !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
   }
 }
