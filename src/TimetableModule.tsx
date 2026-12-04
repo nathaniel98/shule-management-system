@@ -208,7 +208,7 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
       } else {
         const entriesToInsert = classIds
           .filter(classId => !isBreak || !entries.some(e => e.entry_type === 'break' && e.class_id === classId && e.day_of_week === Number(form.day_of_week) && e.start_time.slice(0,5) === form.start_time && e.end_time.slice(0,5) === form.end_time))
-          .map(classId => ({ ...basePayload, class_id: classId }));
+          .map(classId => ({ ...basePayload, class_id: classId, is_published: isBreak }));
         if (!entriesToInsert.length) {
           setNotice('Mapumziko ya muda huu tayari yamewekwa kwa madarasa yote uliyochagua.');
           return;
@@ -217,7 +217,7 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
         if (result.error) throw result.error;
         const skippedCount = classIds.length - entriesToInsert.length;
         setNotice(isBreak
-          ? (skippedCount ? `Mapumziko yameongezwa kwa madarasa ${entriesToInsert.length}; ${skippedCount} yaliyokuwa tayari yameachwa.` : 'Mapumziko ya chai yameongezwa.')
+          ? (skippedCount ? `Mapumziko yameongezwa kwa madarasa ${entriesToInsert.length}; ${skippedCount} yaliyokuwa tayari yameachwa.` : 'Mapumziko ya chai yameongezwa na kuchapishwa.')
           : 'Ratiba imeongezwa.');
       }
       cancelEdit();
