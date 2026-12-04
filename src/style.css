@@ -631,3 +631,123 @@ button.accountant-summary-card { cursor:pointer; }
 @media (max-width: 760px) {
   .timetable-manage-table { min-width: 1080px; }
 }
+
+
+/* Print the weekly timetable as a clean, compact document rather than printing the entire app shell. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .timetable-week-view,
+  .timetable-week-view * {
+    visibility: visible !important;
+  }
+
+  .timetable-week-view {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    color: #172b3d !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .timetable-week-view h3 {
+    margin: 0 0 3mm !important;
+    font-size: 15pt !important;
+  }
+
+  .timetable-week-view p {
+    margin: 0 0 3mm !important;
+    font-size: 8pt !important;
+  }
+
+  .timetable-week-view button {
+    display: none !important;
+  }
+
+  .timetable-week-scroll {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+  }
+
+  .timetable-week-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 7.5pt !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .timetable-week-table thead {
+    display: table-header-group !important;
+  }
+
+  .timetable-week-table tbody {
+    display: table-row-group !important;
+  }
+
+  .timetable-week-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .timetable-week-table th,
+  .timetable-week-table td {
+    position: static !important;
+    padding: 4px 5px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    vertical-align: middle !important;
+  }
+
+  .timetable-week-table th {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .timetable-week-table .timetable-day-cell {
+    min-width: 0 !important;
+  }
+
+  .timetable-week-table .timetable-break-row td {
+    background: #fff7e6 !important;
+    color: #805515 !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+}
