@@ -572,3 +572,45 @@ button.accountant-summary-card { cursor:pointer; }
   .timetable-week-table th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .timetable-week-view button { display: none !important; }
 }
+
+
+/* Timetable management list: keep table columns readable inside a dedicated horizontal scroller. */
+.timetable-manage-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  border: 1px solid #dbe5ef;
+  border-radius: 10px;
+  background: #fff;
+}
+.timetable-manage-table {
+  width: max-content;
+  min-width: 980px;
+  border-collapse: collapse;
+  color: #263f54;
+  font-size: 13px;
+}
+.timetable-manage-table th {
+  padding: 12px 14px !important;
+  white-space: nowrap;
+  background: #eef4f9;
+}
+.timetable-manage-table td {
+  padding: 12px 14px !important;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.timetable-manage-table tbody tr:nth-child(even) { background: #f8fafc; }
+.timetable-manage-actions { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
+.timetable-manage-actions button { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 760px) {
+  .timetable-manage-scroll { touch-action: pan-x pan-y; }
+  .timetable-manage-table { min-width: 980px; font-size: 12px; }
+  .timetable-manage-table th,
+  .timetable-manage-table td { padding: 10px 12px !important; }
+}
