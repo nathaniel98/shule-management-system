@@ -751,3 +751,108 @@ button.accountant-summary-card { cursor:pointer; }
     -webkit-print-color-adjust: exact !important;
   }
 }
+
+
+/* Final print fixes: remove the hidden app shell's page height and print school identity. */
+.timetable-print-letterhead { display: none; }
+@media print {
+  @page { size: landscape; margin: 8mm; }
+
+  html,
+  body,
+  #root,
+  .app-shell {
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body { position: relative !important; }
+
+  .timetable-week-view {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    break-after: avoid-page !important;
+    page-break-after: avoid !important;
+  }
+
+  .timetable-print-letterhead {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 0 5mm !important;
+    padding: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .timetable-print-letterhead-image {
+    display: block !important;
+    width: 100% !important;
+    max-height: 32mm !important;
+    object-fit: contain !important;
+    object-position: top center !important;
+  }
+
+  .timetable-print-school-identity {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8mm !important;
+    width: 100% !important;
+    padding: 0 0 4mm !important;
+    border-bottom: 1.5pt solid #173b5e !important;
+    text-align: center !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .timetable-print-school-identity img {
+    display: block !important;
+    width: 22mm !important;
+    height: 22mm !important;
+    object-fit: contain !important;
+  }
+
+  .timetable-print-school-identity h2 {
+    margin: 0 0 2mm !important;
+    color: #173b5e !important;
+    font-size: 16pt !important;
+    font-weight: 800 !important;
+  }
+
+  .timetable-print-school-identity p {
+    margin: 0 !important;
+    color: #334155 !important;
+    font-size: 8.5pt !important;
+  }
+
+  .timetable-week-view > div:not(.timetable-print-letterhead) {
+    margin-top: 0 !important;
+  }
+
+  .timetable-week-view h3 { font-size: 12pt !important; }
+  .timetable-week-view .muted { font-size: 8pt !important; }
+
+  .timetable-week-table {
+    font-size: 9pt !important;
+  }
+
+  .timetable-week-table th,
+  .timetable-week-table td {
+    padding: 5px 6px !important;
+  }
+}
