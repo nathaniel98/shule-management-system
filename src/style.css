@@ -753,13 +753,13 @@ button.accountant-summary-card { cursor:pointer; }
 }
 
 
-/* Print isolation: keep all other application content out of the print flow and fit the schedule to one sheet. */
+/* Isolate the weekly timetable without collapsing its nested content. */
 .timetable-print-letterhead { display: none; }
 @media print {
-  @page { size: letter portrait; margin: 0.15in; }
+  @page { size: letter portrait; margin: 0; }
 
   html, body, #root, .app-shell {
-    width: 8.2in !important;
+    width: 8.5in !important;
     height: 0 !important;
     min-height: 0 !important;
     max-height: 0 !important;
@@ -770,70 +770,59 @@ button.accountant-summary-card { cursor:pointer; }
   }
 
   body { position: relative !important; }
-
-  /* Hidden app content must not retain its layout height and create an extra print page. */
-  body * {
-    visibility: hidden !important;
-    position: absolute !important;
-    width: 0 !important;
-    height: 0 !important;
-    min-height: 0 !important;
-    max-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-  }
+  body * { visibility: hidden !important; }
 
   .timetable-week-view,
   .timetable-week-view * { visibility: visible !important; }
 
   .timetable-week-view {
     display: block !important;
-    position: absolute !important;
+    position: fixed !important;
     top: 0 !important;
     left: 0 !important;
-    width: 8.2in !important;
-    height: 10.65in !important;
+    width: 8.5in !important;
+    height: 11in !important;
+    max-width: 8.5in !important;
+    max-height: 11in !important;
     min-width: 0 !important;
     min-height: 0 !important;
-    max-width: 8.2in !important;
-    max-height: 10.65in !important;
     margin: 0 !important;
-    padding: 62mm 8mm 6mm !important;
+    padding: 2.25in 0.45in 0.35in !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
     background: transparent !important;
     break-inside: avoid !important;
-    break-after: avoid !important;
     page-break-inside: avoid !important;
-    page-break-after: avoid !important;
   }
 
-  .timetable-week-view > div:not(.timetable-print-letterhead) {
-    display: block !important;
-    position: relative !important;
-    width: 100% !important;
+  /* Do not zero-out descendants: the previous print isolation hid/collapsed nested header and table content. */
+  .timetable-week-view * {
+    position: static !important;
+    width: auto !important;
     height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
     max-height: none !important;
-    margin: 0 0 2mm !important;
-    padding: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
     overflow: visible !important;
-    background: transparent !important;
+    box-sizing: border-box !important;
   }
 
-  /* Uploaded stationery is the full-page background, scaled to the print-safe page area. */
   .timetable-week-view .timetable-print-letterhead {
     display: block !important;
     position: absolute !important;
     top: 0 !important;
     left: 0 !important;
-    width: 8.2in !important;
-    height: 10.65in !important;
-    max-height: 10.65in !important;
+    width: 8.5in !important;
+    height: 11in !important;
+    max-width: 8.5in !important;
+    max-height: 11in !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
-    z-index: 0 !important;
+    z-index: -1 !important;
     pointer-events: none !important;
   }
 
@@ -842,26 +831,38 @@ button.accountant-summary-card { cursor:pointer; }
     position: absolute !important;
     top: 0 !important;
     left: 0 !important;
-    width: 8.2in !important;
-    height: 10.65in !important;
-    max-height: 10.65in !important;
-    margin: 0 !important;
+    width: 8.5in !important;
+    height: 11in !important;
     object-fit: fill !important;
     object-position: center !important;
   }
 
-  .timetable-week-view h3 {
+  .timetable-week-view > div:not(.timetable-print-letterhead) {
+    display: block !important;
     position: relative !important;
-    width: auto !important;
-    height: auto !important;
+    width: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 2mm !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  .timetable-week-view > div:not(.timetable-print-letterhead) > div:first-child {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+
+  .timetable-week-view h3 {
+    display: block !important;
+    position: relative !important;
     margin: 0 0 1.5mm !important;
     font-size: 10pt !important;
   }
 
   .timetable-week-view .muted {
+    display: block !important;
     position: relative !important;
-    width: auto !important;
-    height: auto !important;
     margin: 0 !important;
     font-size: 7pt !important;
   }
@@ -871,16 +872,11 @@ button.accountant-summary-card { cursor:pointer; }
   .timetable-week-scroll {
     display: block !important;
     position: relative !important;
-    z-index: 1 !important;
     width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
     border: 0 !important;
-    border-radius: 0 !important;
     background: transparent !important;
   }
 
@@ -888,10 +884,6 @@ button.accountant-summary-card { cursor:pointer; }
     display: table !important;
     position: relative !important;
     width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    min-width: 0 !important;
-    max-width: none !important;
     table-layout: fixed !important;
     border-collapse: collapse !important;
     font-size: 7pt !important;
@@ -904,9 +896,6 @@ button.accountant-summary-card { cursor:pointer; }
   .timetable-week-table tbody { display: table-row-group !important; }
   .timetable-week-table tr {
     display: table-row !important;
-    position: static !important;
-    width: auto !important;
-    height: auto !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
@@ -914,15 +903,11 @@ button.accountant-summary-card { cursor:pointer; }
   .timetable-week-table th,
   .timetable-week-table td {
     display: table-cell !important;
-    position: static !important;
-    width: auto !important;
-    height: auto !important;
     padding: 2.5px 3px !important;
     white-space: normal !important;
     overflow-wrap: anywhere !important;
-    word-break: normal !important;
     vertical-align: middle !important;
-    background-color: rgba(255,255,255,.9) !important;
+    background-color: rgba(255,255,255,.88) !important;
   }
 
   .timetable-week-table th {
