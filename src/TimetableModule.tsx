@@ -5,13 +5,13 @@ type School = { id: string; school_name: string };
 type Basic = { id: string; name: string };
 type TimetableEntry = {
   id: string; school_id: string; academic_year_id: string; class_id: string; stream_id: string | null;
-  subject_id: string; teacher_id: string | null; day_of_week: number; start_time: string; end_time: string;
-  room: string | null; is_published: boolean;
+  subject_id: string | null; teacher_id: string | null; day_of_week: number; start_time: string; end_time: string;
+  room: string | null; is_published: boolean; entry_type: 'lesson' | 'break';
 };
 const days = ['Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi', 'Jumapili'];
 const inputStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', padding: 10, border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff', fontSize: 14 };
 const buttonStyle: React.CSSProperties = { padding: '10px 14px', border: 0, borderRadius: 8, background: '#173b5e', color: '#fff', fontWeight: 700, cursor: 'pointer' };
-const emptyForm = { academic_year_id: '', class_id: '', stream_id: '', subject_id: '', teacher_id: '', day_of_week: '1', start_time: '08:00', end_time: '08:40', room: '' };
+const emptyForm = { entry_type: 'lesson', academic_year_id: '', class_id: '', stream_id: '', subject_id: '', teacher_id: '', day_of_week: '1', start_time: '08:00', end_time: '08:40', room: '' };
 
 export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAction }: { isSuperAdmin: boolean; staffRole: string | null; activeMenuAction?: string }) {
   const canManage = isSuperAdmin || ['school_admin', 'academic', 'head_teacher'].includes(staffRole || '');
@@ -41,7 +41,10 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
     if (!supabase || !id) { setEntries([]); return; }
     let query = supabase.from('school_timetable').select('*').eq('school_id', id).order('day_of_week').order('start_time');
     if (yearId) query = query.eq('academic_year_id', yearId);
-    if (!canManage && staffRole === 'teacher' && myTeacherId) query = query.eq('teacher_id', myTeacherId).eq('is_published', true);
+    if (!canManage && staffRole === 'teacher') {
+      query = query.eq('is_published', true);
+      if (myTeacherId) query = query.or(`teacher_id.eq.${myTeacherId},entry_type.eq.break`);
+    }
     if (!canManage && staffRole === 'class_teacher' && myClassId) query = query.eq('class_id', myClassId).eq('is_published', true);
     const { data, error: queryError } = await query;
     if (queryError) throw queryError;
@@ -175,30 +178,45 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
   const timeSlots = useMemo(() => Array.from(new Set(visibleEntries.map(e => e.start_time.slice(0, 5) + '–' + e.end_time.slice(0, 5)))).sort((a, b) => a.localeCompare(b)), [visibleEntries]);
   const className = (id: string) => classes.find(x => x.id === id)?.name || 'Darasa';
   const streamName = (id: string | null) => streams.find(x => x.id === id)?.name || '';
-  const subjectName = (id: string) => subjects.find(x => x.id === id)?.name || 'Somo';
+  const subjectName = (id: string | null) => subjects.find(x => x.id === id)?.name || 'Somo';
+  const entrySubject = (entry: TimetableEntry) => entry.entry_type === 'break' ? 'Mapumziko ya Chai' : subjectName(entry.subject_id);
+  const entryTeacher = (entry: TimetableEntry) => entry.entry_type === 'break' ? '—' : teacherName(entry.teacher_id);
   const teacherName = (id: string | null) => teachers.find(x => x.id === id)?.name || 'Mwalimu hajapangwa';
 
   function startEdit(entry: TimetableEntry) {
     setEditingId(entry.id);
-    setForm({ academic_year_id: entry.academic_year_id, class_id: entry.class_id, stream_id: entry.stream_id || '', subject_id: entry.subject_id, teacher_id: entry.teacher_id || '', day_of_week: String(entry.day_of_week), start_time: entry.start_time.slice(0,5), end_time: entry.end_time.slice(0,5), room: entry.room || '' });
+    setForm({ entry_type: entry.entry_type || 'lesson', academic_year_id: entry.academic_year_id, class_id: entry.class_id, stream_id: entry.stream_id || '', subject_id: entry.subject_id || '', teacher_id: entry.teacher_id || '', day_of_week: String(entry.day_of_week), start_time: entry.start_time.slice(0,5), end_time: entry.end_time.slice(0,5), room: entry.room || '' });
     setError(''); setNotice('');
   }
   function cancelEdit() { setEditingId(null); setForm(emptyForm); }
 
   async function save() {
     if (!supabase || !canManage) return;
-    if (!form.academic_year_id || !form.class_id || !form.subject_id || !form.day_of_week || !form.start_time || !form.end_time) {
-      setError('Jaza mwaka, darasa, somo, siku na muda wa kipindi.'); return;
+    const isBreak = form.entry_type === 'break';
+    if (!form.academic_year_id || !form.class_id || form.class_id === '' || (!isBreak && !form.subject_id) || !form.day_of_week || !form.start_time || !form.end_time) {
+      setError(isBreak ? 'Jaza mwaka, darasa, siku na muda wa mapumziko.' : 'Jaza mwaka, darasa, somo, siku na muda wa kipindi.'); return;
     }
     if (form.start_time >= form.end_time) { setError('Muda wa kuanza lazima uwe kabla ya muda wa kumaliza.'); return; }
     setSaving(true); setError(''); setNotice('');
-    const payload = { school_id: schoolId, academic_year_id: form.academic_year_id, class_id: form.class_id, stream_id: form.stream_id || null, subject_id: form.subject_id, teacher_id: form.teacher_id || null, day_of_week: Number(form.day_of_week), start_time: form.start_time, end_time: form.end_time, room: form.room.trim() || null };
+    const classIds = form.class_id === 'all' && isBreak ? classes.map(x => x.id) : [form.class_id];
+    const basePayload = { school_id: schoolId, academic_year_id: form.academic_year_id, stream_id: isBreak ? null : form.stream_id || null, subject_id: isBreak ? null : form.subject_id, teacher_id: isBreak ? null : form.teacher_id || null, day_of_week: Number(form.day_of_week), start_time: form.start_time, end_time: form.end_time, room: isBreak ? null : form.room.trim() || null, entry_type: isBreak ? 'break' : 'lesson' };
     try {
-      const result = editingId
-        ? await supabase.from('school_timetable').update(payload).eq('id', editingId).eq('school_id', schoolId)
-        : await supabase.from('school_timetable').insert(payload);
-      if (result.error) throw result.error;
-      setNotice(editingId ? 'Ratiba imebadilishwa.' : 'Ratiba imeongezwa.');
+      if (editingId) {
+        const result = await supabase.from('school_timetable').update({ ...basePayload, class_id: classIds[0] }).eq('id', editingId).eq('school_id', schoolId);
+        if (result.error) throw result.error;
+      } else {
+        const entriesToInsert = classIds
+          .filter(classId => !isBreak || !entries.some(e => e.entry_type === 'break' && e.class_id === classId && e.day_of_week === Number(form.day_of_week) && e.start_time.slice(0,5) === form.start_time && e.end_time.slice(0,5) === form.end_time))
+          .map(classId => ({ ...basePayload, class_id: classId }));
+        if (!entriesToInsert.length) {
+          setNotice('Mapumziko ya muda huu tayari yamewekwa kwa madarasa yote uliyochagua.');
+          return;
+        }
+        const result = await supabase.from('school_timetable').insert(entriesToInsert);
+        if (result.error) throw result.error;
+        if (isBreak && entriesToInsert.length < classIds.length) setNotice(`Mapumziko yameongezwa kwa madarasa ${entriesToInsert.length}; yaliyokuwa tayari yameachwa.`);
+      }
+      if (!notice) setNotice(editingId ? 'Ratiba imebadilishwa.' : isBreak ? 'Mapumziko ya chai yameongezwa.' : 'Ratiba imeongezwa.');
       cancelEdit();
       await loadEntries(schoolId, yearFilter);
     } catch (e) { setError((e as Error).message); }
@@ -247,7 +265,7 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
             <tr key={e.id}>
               <td className="timetable-day-cell">{weekDays[e.day_of_week - 1] || '—'}</td>
               <td className="timetable-time-cell">{e.start_time.slice(0,5)}–{e.end_time.slice(0,5)}</td>
-              <td className="timetable-subject-cell">{subjectName(e.subject_id)}</td>
+              <td className={e.entry_type === 'break' ? 'timetable-break-cell' : 'timetable-subject-cell'}>{entrySubject(e)}</td>
               <td>{className(e.class_id)}</td>
               <td>{streamName(e.stream_id) || '—'}</td>
               <td>{teacherName(e.teacher_id) || '—'}</td>
@@ -261,20 +279,23 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
       <h3 style={{ marginTop: 0 }}>{editingId ? 'Hariri kipindi' : 'Ongeza kipindi kwenye ratiba'}</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10 }}>
         <label>Mwaka<select style={inputStyle} value={form.academic_year_id} onChange={e => setForm(f => ({ ...f, academic_year_id: e.target.value }))}>{years.map(y => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
-        <label>Darasa<select style={inputStyle} value={form.class_id} onChange={e => setForm(f => ({ ...f, class_id: e.target.value, stream_id: '' }))}><option value="">Chagua darasa</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>Aina ya kipindi<select style={inputStyle} value={form.entry_type} onChange={e => setForm(f => ({ ...f, entry_type: e.target.value, class_id: e.target.value === 'break' ? (f.class_id || 'all') : (f.class_id === 'all' ? '' : f.class_id), stream_id: '', subject_id: '', teacher_id: '' }))}><option value="lesson">Somo</option><option value="break">Mapumziko ya chai</option></select></label>
+        <label>{form.entry_type === 'break' ? 'Darasa / matumizi' : 'Darasa'}<select style={inputStyle} value={form.class_id} onChange={e => setForm(f => ({ ...f, class_id: e.target.value, stream_id: '' }))}><option value="">Chagua darasa</option>{form.entry_type === 'break' && <option value="all">Madarasa yote (mapumziko ya shule)</option>}{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        {form.entry_type === 'lesson' && <>
         <label>Mkondo<select style={inputStyle} value={form.stream_id} onChange={e => setForm(f => ({ ...f, stream_id: e.target.value }))}><option value="">Darasa lote / hakuna</option>{streams.filter(s => s.class_id === form.class_id).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <label>Somo<select style={inputStyle} value={form.subject_id} onChange={e => setForm(f => ({ ...f, subject_id: e.target.value }))}><option value="">Chagua somo</option>{subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <label>Mwalimu<select style={inputStyle} value={form.teacher_id} onChange={e => setForm(f => ({ ...f, teacher_id: e.target.value }))}><option value="">Chagua mwalimu</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+        </>}
         <label>Siku<select style={inputStyle} value={form.day_of_week} onChange={e => setForm(f => ({ ...f, day_of_week: e.target.value }))}>{days.slice(0,6).map((d,i) => <option key={i} value={i+1}>{d}</option>)}</select></label>
         <label>Muda wa kuanza<input type="time" style={inputStyle} value={form.start_time} onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))}/></label>
         <label>Muda wa kumaliza<input type="time" style={inputStyle} value={form.end_time} onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))}/></label>
-        <label>Chumba / eneo<input style={inputStyle} value={form.room} onChange={e => setForm(f => ({ ...f, room: e.target.value }))} placeholder="Mf. Chumba 2"/></label>
+        {form.entry_type === 'lesson' && <label>Chumba / eneo<input style={inputStyle} value={form.room} onChange={e => setForm(f => ({ ...f, room: e.target.value }))} placeholder="Mf. Chumba 2"/></label>}
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}><button style={buttonStyle} disabled={saving} onClick={() => void save()}>{saving ? 'Inahifadhi...' : editingId ? 'Hifadhi mabadiliko' : 'Ongeza kipindi'}</button>{editingId && <button style={{ ...buttonStyle, background: '#64748b' }} onClick={cancelEdit}>Ghairi</button>}</div>
     </div>}
     {!isWeeklyView && (visibleEntries.length === 0 ? <p className="muted">Hakuna ratiba iliyopatikana kwa vichujio hivi. {canManage ? 'Ongeza kipindi kipya hapo juu.' : 'Ratiba inaweza kuwa haijachapishwa bado.'}</p> :
     <div className="timetable-manage-scroll"><table className="timetable-manage-table" style={{ borderCollapse: 'collapse' }}><thead><tr>{['Siku','Muda','Darasa / Mkondo','Somo','Mwalimu','Chumba',...(canManage ? ['Hali','Vitendo'] : [])].map(h => <th key={h} style={{ textAlign: 'left', padding: 10, background: '#eef4f9', borderBottom: '1px solid #dbe5ef' }}>{h}</th>)}</tr></thead><tbody>{visibleEntries.map(e => <tr key={e.id}>{[
-      days[e.day_of_week - 1] || '—', e.start_time.slice(0,5) + '–' + e.end_time.slice(0,5), className(e.class_id) + (streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''), subjectName(e.subject_id), teacherName(e.teacher_id), e.room || '—'
+      days[e.day_of_week - 1] || '—', e.start_time.slice(0,5) + '–' + e.end_time.slice(0,5), className(e.class_id) + (streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''), entrySubject(e), entryTeacher(e), e.room || '—'
     ].map((v,i) => <td key={i} style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}>{v}</td>)}{canManage && <><td style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}>{e.is_published ? 'Imechapishwa' : 'Rasimu'}</td><td style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}><div className="timetable-manage-actions" style={{ display: 'flex', gap: 6, flexWrap: 'nowrap' }}><button style={{ ...buttonStyle, padding: '6px 9px' }} onClick={() => startEdit(e)}>Hariri</button><button style={{ ...buttonStyle, padding: '6px 9px', background: e.is_published ? '#64748b' : '#047857' }} onClick={() => void togglePublish(e)}>{e.is_published ? 'Ficha' : 'Chapisha'}</button><button style={{ ...buttonStyle, padding: '6px 9px', background: '#be123c' }} onClick={() => void remove(e)}>Futa</button></div></td></>}</tr>)}</tbody></table></div>)}
     {!canManage && isTeacher && <p className="muted" style={{ marginTop: 12 }}>Unaona vipindi ulivyopangiwa pekee. Ratiba hii ni ya kusoma tu.</p>}
   </section>;
