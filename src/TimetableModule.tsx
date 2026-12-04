@@ -265,7 +265,7 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
             <th>Siku</th><th>Muda</th><th>Somo</th><th>Darasa</th><th>Mkondo</th><th>Mwalimu</th><th>Chumba</th>
           </tr></thead>
           <tbody>{visibleEntries.slice().sort((a, b) => a.day_of_week - b.day_of_week || a.start_time.localeCompare(b.start_time)).map(e => (
-            <tr key={e.id}>
+            <tr key={e.id} className={e.entry_type === 'break' ? 'timetable-break-row' : undefined}>
               <td className="timetable-day-cell">{weekDays[e.day_of_week - 1] || '—'}</td>
               <td className="timetable-time-cell">{e.start_time.slice(0,5)}–{e.end_time.slice(0,5)}</td>
               <td className={e.entry_type === 'break' ? 'timetable-break-cell' : 'timetable-subject-cell'}>{entrySubject(e)}</td>
@@ -298,7 +298,7 @@ export default function TimetableModule({ isSuperAdmin, staffRole, activeMenuAct
     </div>}
     {!isWeeklyView && (visibleEntries.length === 0 ? <p className="muted">Hakuna ratiba iliyopatikana kwa vichujio hivi. {canManage ? 'Ongeza kipindi kipya hapo juu.' : 'Ratiba inaweza kuwa haijachapishwa bado.'}</p> :
     <div className="timetable-manage-scroll"><table className="timetable-manage-table" style={{ borderCollapse: 'collapse' }}><thead><tr>{['Siku','Muda','Aina','Darasa / Mkondo','Somo','Mwalimu','Chumba',...(canManage ? ['Hali','Vitendo'] : [])].map(h => <th key={h} style={{ textAlign: 'left', padding: 10, background: '#eef4f9', borderBottom: '1px solid #dbe5ef' }}>{h}</th>)}</tr></thead><tbody>{visibleEntries.map(e => <tr key={e.id} className={e.entry_type === 'break' ? 'timetable-break-row' : undefined}>{[
-      days[e.day_of_week - 1] || '—', e.start_time.slice(0,5) + '–' + e.end_time.slice(0,5), e.entry_type === 'break' ? 'Mapumziko' : 'Somo', className(e.class_id) + (streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''), e.entry_type === 'break' ? 'Mapumziko' : 'Somo', entrySubject(e), entryTeacher(e), e.room || '—'
+      days[e.day_of_week - 1] || '—', e.start_time.slice(0,5) + '–' + e.end_time.slice(0,5), e.entry_type === 'break' ? 'Mapumziko' : 'Somo', className(e.class_id) + (streamName(e.stream_id) ? ' / ' + streamName(e.stream_id) : ''), entrySubject(e), entryTeacher(e), e.room || '—'
     ].map((v,i) => <td key={i} style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}>{v}</td>)}{canManage && <><td style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}>{e.is_published ? 'Imechapishwa' : 'Rasimu'}</td><td style={{ padding: 10, borderBottom: '1px solid #e2e8f0' }}><div className="timetable-manage-actions" style={{ display: 'flex', gap: 6, flexWrap: 'nowrap' }}><button style={{ ...buttonStyle, padding: '6px 9px' }} onClick={() => startEdit(e)}>Hariri</button><button style={{ ...buttonStyle, padding: '6px 9px', background: e.is_published ? '#64748b' : '#047857' }} onClick={() => void togglePublish(e)}>{e.is_published ? 'Ficha' : 'Chapisha'}</button><button style={{ ...buttonStyle, padding: '6px 9px', background: '#be123c' }} onClick={() => void remove(e)}>Futa</button></div></td></>}</tr>)}</tbody></table></div>)}
     {!canManage && isTeacher && <p className="muted" style={{ marginTop: 12 }}>Unaona vipindi ulivyopangiwa pekee. Ratiba hii ni ya kusoma tu.</p>}
   </section>;
