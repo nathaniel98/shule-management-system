@@ -137,6 +137,64 @@ Deno.serve(async (req) => {
     return json({ success: true, accounts: rows, scope: isSuperAdmin ? "all_schools" : "own_school" });
   }
 
+
+  if (action === "set_active" || action === "delete_account") {
+    const userId = String(body.user_id || ""), accountType = String(body.account_type || "");
+    if (!userId || !["school_admin", "school_staff", "system_admin"].includes(accountType)) return json({ error: "Akaunti iliyochaguliwa si sahihi." }, 400);
+    if (userId === callerId) return json({ error: "Huwezi kusimamisha au kufuta akaunti unayotumia sasa." }, 400);
+    if (!isSuperAdmin && accountType === "system_admin") return json({ error: "School Admin hawezi kusimamia akaunti za Super Admin." }, 403);
+    let targetSchoolIds: string[] = [], exists = false;
+    if (accountType === "school_admin") {
+      const [{ data: profile, error: pe }, { data: memberships, error: me }] = await Promise.all([
+        admin.from("school_admin_profiles").select("school_id").eq("user_id", userId).maybeSingle(),
+        admin.from("school_members").select("school_id").eq("user_id", userId).eq("role", "school_admin"),
+      ]);
+      if (pe || me) return json({ error: pe?.message || me?.message }, 500);
+      targetSchoolIds = [...new Set([profile?.school_id, ...(memberships || []).map((m: any) => m.school_id)].filter(Boolean))] as string[];
+      exists = targetSchoolIds.length > 0;
+    } else if (accountType === "school_staff") {
+      const { data, error } = await admin.from("school_staff_accounts").select("school_id").eq("user_id", userId).maybeSingle();
+      if (error) return json({ error: error.message }, 500);
+      targetSchoolIds = data?.school_id ? [data.school_id] : []; exists = targetSchoolIds.length > 0;
+    } else {
+      const { data, error } = await admin.from("system_admins").select("user_id").eq("user_id", userId).maybeSingle();
+      if (error) return json({ error: error.message }, 500); exists = !!data;
+    }
+    if (!exists) return json({ error: "Akaunti haikupatikana au haipo tena." }, 404);
+    if (!isSuperAdmin && !targetSchoolIds.some(id => allowedSchoolIds.has(id))) return json({ error: "Huna ruhusa ya kusimamia akaunti ya shule nyingine." }, 403);
+    if (action === "set_active") {
+      const active = body.is_active === true;
+      if (accountType === "school_admin") {
+        const { error } = await admin.from("school_members").update({ is_active: active }).eq("user_id", userId).eq("role", "school_admin");
+        if (error) return json({ error: error.message }, 500);
+      } else if (accountType === "school_staff") {
+        const { error } = await admin.from("school_staff_accounts").update({ is_active: active }).eq("user_id", userId);
+        if (error) return json({ error: error.message }, 500);
+      } else {
+        const { error } = await admin.from("system_admins").update({ is_active: active }).eq("user_id", userId);
+        if (error) return json({ error: error.message }, 500);
+      }
+      const { error: authError } = await admin.auth.admin.updateUserById(userId, { ban_duration: active ? "none" : "876000h" });
+      if (authError) return json({ error: authError.message }, 400);
+      return json({ success: true, is_active: active, message: active ? "Akaunti imewashwa tena." : "Akaunti imesimamishwa." });
+    }
+    if (accountType === "school_admin") {
+      const { error: profileError } = await admin.from("school_admin_profiles").delete().eq("user_id", userId);
+      if (profileError) return json({ error: profileError.message }, 500);
+      const { error: memberError } = await admin.from("school_members").delete().eq("user_id", userId);
+      if (memberError) return json({ error: memberError.message }, 500);
+    } else if (accountType === "school_staff") {
+      const { error } = await admin.from("school_staff_accounts").delete().eq("user_id", userId);
+      if (error) return json({ error: error.message }, 500);
+    } else {
+      const { error } = await admin.from("system_admins").delete().eq("user_id", userId);
+      if (error) return json({ error: error.message }, 500);
+    }
+    const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
+    if (deleteError) return json({ error: deleteError.message }, 400);
+    return json({ success: true, message: "Akaunti na login yake vimefutwa kabisa." });
+  }
+
   if (action === "reset_password") {
     const userId = String(body.user_id || "");
     const accountType = String(body.account_type || "");
