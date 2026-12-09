@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { KeyRound, RefreshCw, Search, Copy, ShieldCheck, Users } from 'lucide-react';
+import { KeyRound, RefreshCw, Search, Copy, ShieldCheck, Users, Power, Trash2 } from 'lucide-react';
 import { supabase } from './supabase';
 
 type Account = {
@@ -28,6 +28,7 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [resetting, setResetting] = useState('');
+  const [accountAction, setAccountAction] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [error, setError] = useState('');
@@ -61,6 +62,30 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
     const matchesSearch = !q || [account.name, account.username, account.login_identifier, account.email, account.phone, account.school_name, account.role].some(v => String(v || '').toLowerCase().includes(q));
     return matchesType && matchesSearch;
   }), [accounts, filter, search]);
+
+
+  async function changeAccountStatus(account: Account, active: boolean) {
+    if (account.user_id === currentUserId) { setError('Huwezi kusimamisha akaunti unayotumia sasa.'); return; }
+    if (!window.confirm(`Unataka ${active ? 'kuwasha tena' : 'kusimamisha'} akaunti ya ${account.name}?`)) return;
+    setAccountAction(account.user_id); setError(''); setMessage('');
+    try {
+      const result = await callManager({ action: 'set_active', user_id: account.user_id, account_type: account.account_type, is_active: active });
+      await loadAccounts(); setMessage(String(result.message || 'Hali ya akaunti imebadilishwa.'));
+    } catch (e) { setError(e instanceof Error ? e.message : 'Imeshindikana kubadilisha hali ya akaunti.'); }
+    finally { setAccountAction(''); }
+  }
+
+  async function deleteAccount(account: Account) {
+    if (account.user_id === currentUserId) { setError('Huwezi kufuta akaunti unayotumia sasa.'); return; }
+    if (!window.confirm(`ONYO: Akaunti ya ${account.name} na login yake vitafutwa kabisa. Huwezi kurejesha hatua hii. Una uhakika?`)) return;
+    if (window.prompt('Andika FUTA kuthibitisha kufuta kabisa:') !== 'FUTA') { setMessage('Ufutaji umeghairiwa.'); return; }
+    setAccountAction(account.user_id); setError(''); setMessage('');
+    try {
+      const result = await callManager({ action: 'delete_account', user_id: account.user_id, account_type: account.account_type });
+      await loadAccounts(); setMessage(String(result.message || 'Akaunti imefutwa kabisa.'));
+    } catch (e) { setError(e instanceof Error ? e.message : 'Imeshindikana kufuta akaunti.'); }
+    finally { setAccountAction(''); }
+  }
 
   async function resetPassword(account: Account) {
     if (account.user_id === currentUserId) {
@@ -160,9 +185,11 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
                   <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{account.email || '—'}</div>
                   <div><span style={{ display: 'inline-block', fontSize: 12, padding: '5px 8px', borderRadius: 20, whiteSpace: 'nowrap', background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b' }}>{account.is_active ? 'Hai' : 'Imesimamishwa'}</span></div>
                   <div>
-                    <button type="button" disabled={!!resetting || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ display: 'inline-flex', gap: 7, alignItems: 'center', border: 0, borderRadius: 9, padding: '10px 11px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, whiteSpace: 'nowrap', opacity: account.user_id === currentUserId || !account.is_active ? .5 : 1 }}>
-                      <KeyRound size={16} /> {resetting === account.user_id ? 'Inatengeneza...' : 'Weka upya Password'}
-                    </button>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+                    <button type="button" disabled={!!resetting || !!accountAction || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ display: 'inline-flex', gap: 7, alignItems: 'center', border: 0, borderRadius: 9, padding: '8px 10px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, whiteSpace: 'nowrap' }}><KeyRound size={15} /> Weka upya Password</button>
+                    <button type="button" disabled={!!resetting || !!accountAction || account.user_id === currentUserId} onClick={() => void changeAccountStatus(account, !account.is_active)} style={{ display: 'inline-flex', gap: 7, alignItems: 'center', border: 0, borderRadius: 9, padding: '8px 10px', background: account.is_active ? '#fff7ed' : '#ecfdf3', color: account.is_active ? '#9a3412' : '#166534', fontWeight: 700, whiteSpace: 'nowrap' }}><Power size={15} /> {accountAction === account.user_id ? 'Inatekeleza...' : account.is_active ? 'Simamisha' : 'Washa tena'}</button>
+                    <button type="button" disabled={!!resetting || !!accountAction || account.user_id === currentUserId} onClick={() => void deleteAccount(account)} style={{ display: 'inline-flex', gap: 7, alignItems: 'center', border: 0, borderRadius: 9, padding: '8px 10px', background: '#fff1f0', color: '#b42318', fontWeight: 700, whiteSpace: 'nowrap' }}><Trash2 size={15} /> Futa kabisa</button>
+                  </div>
                   </div>
                 </article>
               ))}
@@ -178,7 +205,11 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
                   <div className="accounts-mobile-field"><span className="accounts-mobile-label">Username / Login</span><div className="accounts-mobile-value" style={{ fontWeight: 700 }}>{account.login_identifier || account.username || 'Haijawekwa'}</div></div>
                   <div className="accounts-mobile-field"><span className="accounts-mobile-label">Barua pepe</span><div className="accounts-mobile-value">{account.email || '—'}</div></div>
                   <div className="accounts-mobile-field"><span className="accounts-mobile-label">Hali</span><span style={{ display: 'inline-block', fontSize: 12, padding: '5px 9px', borderRadius: 20, background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b', whiteSpace: 'nowrap' }}>{account.is_active ? 'Hai' : 'Imesimamishwa'}</span></div>
-                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Hatua</span><button type="button" className="accounts-mobile-reset" disabled={!!resetting || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', border: 0, borderRadius: 9, padding: '11px 12px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, opacity: account.user_id === currentUserId || !account.is_active ? .5 : 1 }}><KeyRound size={16} /> {resetting === account.user_id ? 'Inatengeneza...' : 'Weka upya Password'}</button></div>
+                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Hatua</span><div style={{ display: 'grid', gap: 7 }}>
+                    <button type="button" className="accounts-mobile-reset" disabled={!!resetting || !!accountAction || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', border: 0, borderRadius: 9, padding: '10px 12px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, whiteSpace: 'nowrap' }}><KeyRound size={16} /> Weka upya Password</button>
+                    <button type="button" disabled={!!resetting || !!accountAction || account.user_id === currentUserId} onClick={() => void changeAccountStatus(account, !account.is_active)} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', border: 0, borderRadius: 9, padding: '10px 12px', background: account.is_active ? '#fff7ed' : '#ecfdf3', color: account.is_active ? '#9a3412' : '#166534', fontWeight: 700, whiteSpace: 'nowrap' }}><Power size={16} /> {account.is_active ? 'Simamisha' : 'Washa tena'}</button>
+                    <button type="button" disabled={!!resetting || !!accountAction || account.user_id === currentUserId} onClick={() => void deleteAccount(account)} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', border: 0, borderRadius: 9, padding: '10px 12px', background: '#fff1f0', color: '#b42318', fontWeight: 700, whiteSpace: 'nowrap' }}><Trash2 size={16} /> Futa kabisa</button>
+                  </div></div>
                 </div>
               </article>
             ))}
