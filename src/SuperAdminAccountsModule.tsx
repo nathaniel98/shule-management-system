@@ -91,13 +91,23 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
       <style>{`
         .accounts-desktop-table { display: block; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; border-radius: 12px; -webkit-overflow-scrolling: touch; }
         .accounts-mobile-list { display: none; }
+        .accounts-mobile-row { display: flex; align-items: stretch; gap: 12px; min-width: 1320px; }
+        .accounts-mobile-field { flex: 0 0 auto; min-width: 0; padding: 4px 8px; border-right: 1px solid #e2e8f0; }
+        .accounts-mobile-field:nth-child(1) { width: 190px; }
+        .accounts-mobile-field:nth-child(2) { width: 150px; }
+        .accounts-mobile-field:nth-child(3) { width: 220px; }
+        .accounts-mobile-field:nth-child(4) { width: 200px; }
+        .accounts-mobile-field:nth-child(5) { width: 230px; }
+        .accounts-mobile-field:nth-child(6) { width: 130px; }
+        .accounts-mobile-field:nth-child(7) { width: 220px; border-right: 0; }
+        .accounts-mobile-label { display: block; color: #64748b; font-size: 12px; margin-bottom: 6px; white-space: nowrap; }
         @media (max-width: 760px) {
           .accounts-desktop-table { display: none; }
           .accounts-mobile-list { display: grid; gap: 12px; min-width: 0; width: 100%; }
-          .accounts-mobile-card { min-width: 0; width: 100%; box-sizing: border-box; overflow: hidden; }
+          .accounts-mobile-card { min-width: 0; width: 100%; box-sizing: border-box; overflow-x: auto; overflow-y: hidden; padding: 12px !important; -webkit-overflow-scrolling: touch; scrollbar-width: thin; touch-action: pan-x pan-y; }
           .accounts-search-filter { grid-template-columns: minmax(0, 1fr) !important; }
           .accounts-mobile-value { overflow-wrap: anywhere; word-break: break-word; }
-          .accounts-mobile-reset { width: 100%; justify-content: center; white-space: normal !important; }
+          .accounts-mobile-reset { justify-content: center; white-space: nowrap !important; }
         }
       `}</style>
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
@@ -160,18 +170,16 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
           </div>
           <div className="accounts-mobile-list">
             {filtered.map(account => (
-              <article key={account.user_id} className="accounts-mobile-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 13, padding: 14, display: 'grid', gap: 10, boxShadow: '0 1px 2px rgba(15, 23, 42, .04)' }}>
-                <div className="accounts-mobile-value" style={{ color: '#173b5e', fontWeight: 800, fontSize: 17 }}>{account.name || 'Jina halijawekwa'}</div>
-                <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
-                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Aina / Nafasi</span><div className="accounts-mobile-value">{typeLabels[account.account_type]} · {account.role || '—'}</div></div>
-                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Shule</span><div className="accounts-mobile-value">{account.school_name || '—'}</div></div>
-                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Username / Login</span><div className="accounts-mobile-value" style={{ fontWeight: 700 }}>{account.login_identifier || account.username || 'Haijawekwa'}</div></div>
-                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Barua pepe</span><div className="accounts-mobile-value">{account.email || '—'}</div></div>
-                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Hali</span><span style={{ display: 'inline-block', fontSize: 12, padding: '5px 9px', borderRadius: 20, background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b' }}>{account.is_active ? 'Hai' : 'Imesimamishwa'}</span></div>
+              <article key={account.user_id} className="accounts-mobile-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 13, boxShadow: '0 1px 2px rgba(15, 23, 42, .04)' }}>
+                <div className="accounts-mobile-row">
+                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Jina</span><div className="accounts-mobile-value" style={{ color: '#173b5e', fontWeight: 800, fontSize: 16 }}>{account.name || 'Jina halijawekwa'}</div></div>
+                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Aina / Nafasi</span><div className="accounts-mobile-value">{typeLabels[account.account_type]} · {account.role || '—'}</div></div>
+                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Shule</span><div className="accounts-mobile-value">{account.school_name || '—'}</div></div>
+                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Username / Login</span><div className="accounts-mobile-value" style={{ fontWeight: 700 }}>{account.login_identifier || account.username || 'Haijawekwa'}</div></div>
+                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Barua pepe</span><div className="accounts-mobile-value">{account.email || '—'}</div></div>
+                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Hali</span><span style={{ display: 'inline-block', fontSize: 12, padding: '5px 9px', borderRadius: 20, background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b', whiteSpace: 'nowrap' }}>{account.is_active ? 'Hai' : 'Imesimamishwa'}</span></div>
+                  <div className="accounts-mobile-field"><span className="accounts-mobile-label">Hatua</span><button type="button" className="accounts-mobile-reset" disabled={!!resetting || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', border: 0, borderRadius: 9, padding: '11px 12px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, opacity: account.user_id === currentUserId || !account.is_active ? .5 : 1 }}><KeyRound size={16} /> {resetting === account.user_id ? 'Inatengeneza...' : 'Weka upya Password'}</button></div>
                 </div>
-                <button type="button" className="accounts-mobile-reset" disabled={!!resetting || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', border: 0, borderRadius: 9, padding: '11px 12px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, opacity: account.user_id === currentUserId || !account.is_active ? .5 : 1 }}>
-                  <KeyRound size={16} /> {resetting === account.user_id ? 'Inatengeneza...' : 'Weka upya Password'}
-                </button>
               </article>
             ))}
           </div>
