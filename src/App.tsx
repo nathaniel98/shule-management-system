@@ -1022,8 +1022,8 @@ autoComplete="username"
             </DashboardSchoolLetterhead>
           ) : section === 'schools' && isSuperAdmin ? (
             <SchoolModule />
-          ) : section === 'account-management' && isSuperAdmin ? (
-            <SuperAdminAccountsModule currentUserId={session.user.id} />
+          ) : section === 'account-management' && (isSuperAdmin || staffRole === 'school_admin') ? (
+            <SuperAdminAccountsModule currentUserId={session.user.id} isSuperAdmin={isSuperAdmin} />
           ) : section === 'timetable' ? (
             <TimetableModule isSuperAdmin={isSuperAdmin} staffRole={staffRole} activeMenuAction={activeMenuAction} />
           ) : section === 'attendance' && (isSuperAdmin || staffRole === 'school_admin' || isHeadTeacher) ? (
