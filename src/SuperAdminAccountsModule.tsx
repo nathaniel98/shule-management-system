@@ -24,7 +24,7 @@ const typeLabels = {
   system_admin: 'Super Admin',
 };
 
-export default function SuperAdminAccountsModule({ currentUserId }: { currentUserId: string }) {
+export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin = true }: { currentUserId: string; isSuperAdmin?: boolean }) {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [resetting, setResetting] = useState('');
@@ -92,7 +92,7 @@ export default function SuperAdminAccountsModule({ currentUserId }: { currentUse
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <div>
             <h2 style={{ margin: 0, color: '#173b5e', fontSize: 25 }}>Usimamizi wa Akaunti</h2>
-            <p style={{ margin: '6px 0 0', color: '#64748b' }}>Akaunti za shule, School Admin na wafanyakazi wote.</p>
+            <p style={{ margin: '6px 0 0', color: '#64748b' }}>{isSuperAdmin ? 'Akaunti za shule zote, School Admin na wafanyakazi wote.' : 'Akaunti zote za shule yako: School Admin na wafanyakazi.'}</p>
           </div>
           <button type="button" onClick={() => void loadAccounts()} disabled={loading} style={{ border: 0, borderRadius: 9, padding: '10px 13px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, display: 'flex', gap: 7, alignItems: 'center' }}><RefreshCw size={16} /> Onyesha upya</button>
         </div>
@@ -118,7 +118,7 @@ export default function SuperAdminAccountsModule({ currentUserId }: { currentUse
             <option value="all">Aina zote</option>
             <option value="school_admin">School Admin</option>
             <option value="school_staff">Wafanyakazi</option>
-            <option value="system_admin">Super Admin</option>
+            {isSuperAdmin && <option value="system_admin">Super Admin</option>}
           </select>
         </div>
       </div>

@@ -32,30 +32,50 @@ Deno.serve(async (req) => {
   if (callerError || !callerData.user) return json({ error: "Invalid session" }, 401);
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const callerId = callerData.user.id;
   const { data: superAdmin, error: roleError } = await admin.from("system_admins")
-    .select("user_id").eq("user_id", callerData.user.id).eq("role", "super_admin").eq("is_active", true).maybeSingle();
-  if (roleError || !superAdmin) return json({ error: "Ruhusa ya Super Admin inahitajika." }, 403);
+    .select("user_id").eq("user_id", callerId).eq("role", "super_admin").eq("is_active", true).maybeSingle();
+  if (roleError) return json({ error: roleError.message }, 500);
+
+  const isSuperAdmin = !!superAdmin;
+  const allowedSchoolIds = new Set<string>();
+  if (!isSuperAdmin) {
+    const [{ data: profile, error: profileError }, { data: memberships, error: membershipsError }] = await Promise.all([
+      admin.from("school_admin_profiles").select("school_id").eq("user_id", callerId).maybeSingle(),
+      admin.from("school_members").select("school_id").eq("user_id", callerId).eq("role", "school_admin").eq("is_active", true),
+    ]);
+    if (profileError || membershipsError) return json({ error: profileError?.message || membershipsError?.message }, 500);
+    if (profile?.school_id) allowedSchoolIds.add(profile.school_id);
+    for (const item of memberships || []) if (item.school_id) allowedSchoolIds.add(item.school_id);
+    if (allowedSchoolIds.size === 0) return json({ error: "Ruhusa ya Super Admin au School Admin inahitajika." }, 403);
+  }
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Taarifa si sahihi." }, 400); }
   const action = String(body.action || "list");
 
   if (action === "list") {
-    const [schoolsResult, adminsResult, membersResult, staffResult, systemAdminsResult] = await Promise.all([
-      admin.from("schools").select("id, school_name"),
-      admin.from("school_admin_profiles").select("id, school_id, user_id, username, created_at"),
-      admin.from("school_members").select("school_id, user_id, is_active, role, created_at").eq("role", "school_admin"),
-      admin.from("school_staff_accounts").select("id, school_id, user_id, display_name, email, phone, role, is_active, created_at"),
-      admin.from("system_admins").select("user_id, role, is_active"),
+    let schoolsQuery = admin.from("schools").select("id, school_name");
+    let adminsQuery = admin.from("school_admin_profiles").select("id, school_id, user_id, username, created_at");
+    let membersQuery = admin.from("school_members").select("school_id, user_id, is_active, role, created_at").eq("role", "school_admin");
+    let staffQuery = admin.from("school_staff_accounts").select("id, school_id, user_id, display_name, email, phone, role, is_active, created_at");
+    if (!isSuperAdmin) {
+      const schoolIds = Array.from(allowedSchoolIds);
+      schoolsQuery = schoolsQuery.in("id", schoolIds);
+      adminsQuery = adminsQuery.in("school_id", schoolIds);
+      membersQuery = membersQuery.in("school_id", schoolIds);
+      staffQuery = staffQuery.in("school_id", schoolIds);
+    }
+    const [schoolsResult, adminsResult, membersResult, staffResult] = await Promise.all([
+      schoolsQuery, adminsQuery, membersQuery, staffQuery,
     ]);
-    const failure = schoolsResult.error || adminsResult.error || membersResult.error || staffResult.error || systemAdminsResult.error;
+    const failure = schoolsResult.error || adminsResult.error || membersResult.error || staffResult.error;
     if (failure) return json({ error: failure.message }, 500);
     const schoolNames = new Map((schoolsResult.data || []).map((s: any) => [s.id, s.school_name]));
     const rows: any[] = [];
     const adminAccounts = new Map<string, any>();
     for (const item of adminsResult.data || []) adminAccounts.set(item.user_id, { ...item });
-    // Some older School Admin accounts were created in school_members without a
-    // school_admin_profiles row. Include them too, and use email as login identifier.
+    // Older School Admin accounts may exist only in school_members.
     for (const member of membersResult.data || []) {
       const existing = adminAccounts.get(member.user_id);
       if (existing) {
@@ -97,19 +117,24 @@ Deno.serve(async (req) => {
         created_at: item.created_at,
       });
     }
-    for (const item of systemAdminsResult.data || []) {
-      const { data: authData } = await admin.auth.admin.getUserById(item.user_id);
-      rows.push({
-        id: item.user_id, user_id: item.user_id, account_type: "system_admin",
-        name: authData?.user?.user_metadata?.display_name || "Super Admin",
-        username: authData?.user?.email || "", login_identifier: authData?.user?.email || "",
-        email: authData?.user?.email || "", school_id: null, school_name: "Mfumo mzima",
-        role: item.role === "super_admin" ? "Super Admin" : item.role,
-        is_active: item.is_active, created_at: authData?.user?.created_at || null,
-      });
+    // Only platform Super Admins may view system-wide admin accounts.
+    if (isSuperAdmin) {
+      const { data: systemAdmins, error: systemAdminsError } = await admin.from("system_admins").select("user_id, role, is_active");
+      if (systemAdminsError) return json({ error: systemAdminsError.message }, 500);
+      for (const item of systemAdmins || []) {
+        const { data: authData } = await admin.auth.admin.getUserById(item.user_id);
+        rows.push({
+          id: item.user_id, user_id: item.user_id, account_type: "system_admin",
+          name: authData?.user?.user_metadata?.display_name || "Super Admin",
+          username: authData?.user?.email || "", login_identifier: authData?.user?.email || "",
+          email: authData?.user?.email || "", school_id: null, school_name: "Mfumo mzima",
+          role: item.role === "super_admin" ? "Super Admin" : item.role,
+          is_active: item.is_active, created_at: authData?.user?.created_at || null,
+        });
+      }
     }
     rows.sort((a, b) => String(a.school_name).localeCompare(String(b.school_name)) || String(a.name).localeCompare(String(b.name)));
-    return json({ success: true, accounts: rows });
+    return json({ success: true, accounts: rows, scope: isSuperAdmin ? "all_schools" : "own_school" });
   }
 
   if (action === "reset_password") {
@@ -118,24 +143,34 @@ Deno.serve(async (req) => {
     if (!userId || !["school_admin", "school_staff", "system_admin"].includes(accountType)) {
       return json({ error: "Akaunti iliyochaguliwa si sahihi." }, 400);
     }
+    if (!isSuperAdmin && accountType === "system_admin") {
+      return json({ error: "School Admin hawezi kusimamia akaunti za Super Admin." }, 403);
+    }
+
+    let targetSchoolIds: string[] = [];
     let exists = false;
     if (accountType === "school_admin") {
-      const [{ data: profile, error: profileError }, { data: membership, error: membershipError }] = await Promise.all([
-        admin.from("school_admin_profiles").select("user_id").eq("user_id", userId).maybeSingle(),
-        admin.from("school_members").select("user_id").eq("user_id", userId).eq("role", "school_admin").maybeSingle(),
+      const [{ data: profile, error: profileError }, { data: memberships, error: membershipError }] = await Promise.all([
+        admin.from("school_admin_profiles").select("school_id").eq("user_id", userId).maybeSingle(),
+        admin.from("school_members").select("school_id").eq("user_id", userId).eq("role", "school_admin").eq("is_active", true),
       ]);
       if (profileError || membershipError) return json({ error: profileError?.message || membershipError?.message }, 500);
-      exists = !!profile || !!membership;
+      targetSchoolIds = [...new Set([profile?.school_id, ...(memberships || []).map((m: any) => m.school_id)].filter(Boolean))] as string[];
+      exists = targetSchoolIds.length > 0;
     } else if (accountType === "school_staff") {
-      const { data, error } = await admin.from("school_staff_accounts").select("user_id").eq("user_id", userId).maybeSingle();
+      const { data, error } = await admin.from("school_staff_accounts").select("school_id").eq("user_id", userId).maybeSingle();
       if (error) return json({ error: error.message }, 500);
-      exists = !!data;
+      targetSchoolIds = data?.school_id ? [data.school_id] : [];
+      exists = targetSchoolIds.length > 0;
     } else {
       const { data, error } = await admin.from("system_admins").select("user_id").eq("user_id", userId).maybeSingle();
       if (error) return json({ error: error.message }, 500);
       exists = !!data;
     }
     if (!exists) return json({ error: "Akaunti haikupatikana au haipo tena." }, 404);
+    if (!isSuperAdmin && !targetSchoolIds.some(id => allowedSchoolIds.has(id))) {
+      return json({ error: "Huna ruhusa ya kusimamia akaunti ya shule nyingine." }, 403);
+    }
 
     const password = temporaryPassword();
     const { error: updateError } = await admin.auth.admin.updateUserById(userId, { password });
