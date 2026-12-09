@@ -87,7 +87,19 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
   }
 
   return (
-    <section style={{ display: 'grid', gap: 16, minWidth: 0 }}>
+    <section style={{ display: 'grid', gap: 16, minWidth: 0, width: '100%', maxWidth: '100%' }}>
+      <style>{`
+        .accounts-desktop-table { display: block; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; border-radius: 12px; -webkit-overflow-scrolling: touch; }
+        .accounts-mobile-list { display: none; }
+        @media (max-width: 760px) {
+          .accounts-desktop-table { display: none; }
+          .accounts-mobile-list { display: grid; gap: 12px; min-width: 0; width: 100%; }
+          .accounts-mobile-card { min-width: 0; width: 100%; box-sizing: border-box; overflow: hidden; }
+          .accounts-search-filter { grid-template-columns: minmax(0, 1fr) !important; }
+          .accounts-mobile-value { overflow-wrap: anywhere; word-break: break-word; }
+          .accounts-mobile-reset { width: 100%; justify-content: center; white-space: normal !important; }
+        }
+      `}</style>
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 18 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <div>
@@ -109,7 +121,7 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
           <p style={{ margin: 0, color: '#854d0e', fontSize: 13 }}>Inaonekana mara hii tu. Nakili na mpe mmiliki wa akaunti; mtumiaji aingie kisha abadilishe password yake.</p>
           <button type="button" onClick={() => void copyPassword()} style={{ justifySelf: 'start', display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px', border: 0, borderRadius: 8, background: '#173b5e', color: '#fff', fontWeight: 700 }}><Copy size={15} /> Nakili password</button>
         </div>}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(130px, 190px)', gap: 10, marginTop: 16 }}>
+        <div className="accounts-search-filter" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(130px, 190px)', gap: 10, marginTop: 16 }}>
           <div style={{ position: 'relative' }}>
             <Search size={17} style={{ position: 'absolute', left: 12, top: 14, color: '#64748b' }} />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Tafuta jina, username, shule..." style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px 11px 38px', border: '1px solid #cbd5e1', borderRadius: 9, fontSize: 14 }} />
@@ -124,7 +136,7 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
       </div>
       {loading ? <p>Inapakia akaunti...</p> : filtered.length === 0 ? <div style={{ background: '#fff', borderRadius: 14, padding: 20, color: '#64748b' }}>Hakuna akaunti zilizopatikana.</div> : (
         <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>
-          <div style={{ overflowX: 'auto', overflowY: 'hidden', borderRadius: 12, WebkitOverflowScrolling: 'touch' }}>
+          <div className="accounts-desktop-table">
             <div style={{ minWidth: 1050 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '190px 150px 220px 190px 210px 110px 190px', gap: 10, padding: '11px 14px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, fontSize: 13, borderRadius: '12px 12px 0 0' }}>
                 <div>Jina</div><div>Aina / Nafasi</div><div>Shule</div><div>Username</div><div>Barua pepe</div><div>Hali</div><div>Hatua</div>
@@ -146,9 +158,26 @@ export default function SuperAdminAccountsModule({ currentUserId, isSuperAdmin =
               ))}
             </div>
           </div>
+          <div className="accounts-mobile-list">
+            {filtered.map(account => (
+              <article key={account.user_id} className="accounts-mobile-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 13, padding: 14, display: 'grid', gap: 10, boxShadow: '0 1px 2px rgba(15, 23, 42, .04)' }}>
+                <div className="accounts-mobile-value" style={{ color: '#173b5e', fontWeight: 800, fontSize: 17 }}>{account.name || 'Jina halijawekwa'}</div>
+                <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
+                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Aina / Nafasi</span><div className="accounts-mobile-value">{typeLabels[account.account_type]} · {account.role || '—'}</div></div>
+                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Shule</span><div className="accounts-mobile-value">{account.school_name || '—'}</div></div>
+                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Username / Login</span><div className="accounts-mobile-value" style={{ fontWeight: 700 }}>{account.login_identifier || account.username || 'Haijawekwa'}</div></div>
+                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Barua pepe</span><div className="accounts-mobile-value">{account.email || '—'}</div></div>
+                  <div><span style={{ color: '#64748b', fontSize: 12, display: 'block' }}>Hali</span><span style={{ display: 'inline-block', fontSize: 12, padding: '5px 9px', borderRadius: 20, background: account.is_active ? '#ecfdf3' : '#f1f5f9', color: account.is_active ? '#16734b' : '#64748b' }}>{account.is_active ? 'Hai' : 'Imesimamishwa'}</span></div>
+                </div>
+                <button type="button" className="accounts-mobile-reset" disabled={!!resetting || account.user_id === currentUserId || !account.is_active} onClick={() => void resetPassword(account)} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', border: 0, borderRadius: 9, padding: '11px 12px', background: '#eaf1f7', color: '#173b5e', fontWeight: 700, opacity: account.user_id === currentUserId || !account.is_active ? .5 : 1 }}>
+                  <KeyRound size={16} /> {resetting === account.user_id ? 'Inatengeneza...' : 'Weka upya Password'}
+                </button>
+              </article>
+            ))}
+          </div>
         </div>
       )}
-      <p style={{ color: '#64748b', fontSize: 12, margin: 0 }}>Kila akaunti imepangwa kwenye mstari wake kwenda chini; taarifa zake ziko kwenye safu za kwenda kulia. Telezesha kushoto au kulia kuona taarifa zote. Kwa usalama, password za zamani hazionyeshwi. Password mpya ya muda hutolewa mara moja tu unapobonyeza “Weka upya Password”.</p>
+      <p style={{ color: '#64748b', fontSize: 12, margin: 0 }}>Kwenye simu, kila akaunti huonekana kwenye kadi yenye taarifa zote bila kuhitaji kusogeza jedwali. Kwenye kompyuta, unaweza kusogeza jedwali kwenda kulia kuona safu zote. Password za zamani hazionyeshwi; password mpya ya muda hutolewa mara moja tu unapobonyeza “Weka upya Password”.</p>
     </section>
   );
 }
